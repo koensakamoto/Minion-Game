@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minion Mission: Save the World</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Phaser 3 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.js"></script>
+</head>
+<body>
+    <!-- Background overlay for depth -->
+    <div class="background-overlay"></div>
+
+    <!-- Floating particles -->
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+
+    <div id="game-container">
+        <div id="game"></div>
+    </div>
+
+    <!-- Load game files -->
+    <script src="src/scenes/TitleScene.js"></script>
+    <script src="src/scenes/Scene1.js"></script>
+    <script src="src/scenes/Scene2.js"></script>
+    <script src="src/scenes/Scene3.js"></script>
+    <script src="src/scenes/Scene4.js"></script>
+    <script src="src/scenes/Scene5.js"></script>
+    <script src="src/scenes/ProposalScene.js"></script>
+    <script src="src/scenes/CelebrationScene.js"></script>
+    <script src="src/main.js"></script>
+</body>
+</html>

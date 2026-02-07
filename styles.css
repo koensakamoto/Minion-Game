@@ -1,0 +1,134 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    background-size: 100% 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Subtle geometric pattern overlay */
+body::after {
+    display: none;
+}
+
+
+/* Multi-layered radial gradient overlay for depth */
+.background-overlay {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 50%, rgba(79, 172, 254, 0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+
+#game-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        0 0 60px rgba(79, 172, 254, 0.15);
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    z-index: 10;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* Glassmorphism shine effect */
+#game-container::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(255, 255, 255, 0.1) 50%,
+        rgba(255, 255, 255, 0) 100%);
+    border-radius: 24px;
+    z-index: -1;
+    opacity: 0.2;
+}
+
+#game {
+    border-radius: 24px;
+}
+
+/* Floating particles */
+.particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 5;
+    filter: blur(1px);
+    width: 4px;
+    height: 4px;
+    background: radial-gradient(circle, rgba(79, 172, 254, 0.3) 0%, transparent 70%);
+}
+
+.particle:nth-child(1) {
+    top: 20%;
+    left: 10%;
+}
+
+.particle:nth-child(2) {
+    top: 60%;
+    left: 80%;
+}
+
+.particle:nth-child(3) {
+    top: 40%;
+    left: 30%;
+}
+
+.particle:nth-child(4) {
+    top: 80%;
+    left: 60%;
+}
+
+.particle:nth-child(5) {
+    top: 15%;
+    left: 70%;
+}
+
+.particle:nth-child(6) {
+    top: 50%;
+    left: 15%;
+}
+
+.particle:nth-child(7) {
+    top: 70%;
+    left: 40%;
+}
+
+.particle:nth-child(8) {
+    top: 25%;
+    left: 85%;
+}
+
+
+/* Loading text styling if needed */
+.loading {
+    color: white;
+    font-size: 24px;
+    text-align: center;
+}
