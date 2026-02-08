@@ -4,17 +4,27 @@ class Scene1 extends Phaser.Scene {
         super({ key: 'Scene1' });
         this.isTyping = false;
         this.typewriterEvent = null;
+        this.currentAudio = null;
     }
 
     preload() {
         // Load Bogo image
         this.load.image('bogo', 'assets/images/props/bogo_photo.jpg');
 
+        // Load voice audio files
+        this.load.audio('phone_ring', 'assets/audio/sfx/phone_ring.mp3');
+        this.load.audio('minion_oh_no', 'assets/audio/sfx/minion_oh_no.mp3');
+        this.load.audio('minion_bello', 'assets/audio/sfx/minion_bello.mp3');
+        this.load.audio('minion_ohhh', 'assets/audio/sfx/minion_ohhh.mp3');
+        this.load.audio('gru_mission', 'assets/audio/sfx/gru_mission.mp3');
+        this.load.audio('gru_environment', 'assets/audio/sfx/gru_environment.mp3');
+        this.load.audio('gru_scientists', 'assets/audio/sfx/gru_scientists.mp3');
+        this.load.audio('gru_forest', 'assets/audio/sfx/gru_forest.mp3');
+
         // TODO: Load other assets once we have them
         // this.load.image('scene1_bg', 'assets/images/backgrounds/scene1_livingroom.png');
         // this.load.image('minion', 'assets/images/minion/minion_sitting.png');
         // this.load.image('eiffel_partial', 'assets/images/props/eiffel_partial.png');
-        // this.load.audio('phone_ring', 'assets/audio/sfx/phone_ring.mp3');
     }
 
     create() {
@@ -32,14 +42,14 @@ class Scene1 extends Phaser.Scene {
         // Dialogue System Setup
         this.currentDialogueIndex = 0;
         this.dialogueSequence = [
-            { speaker: 'Minion', text: 'Oh no! Planet in trouble!', color: '#FFD700', type: 'minion' },
-            { speaker: 'Phone', text: '*RING RING*', color: '#FFFFFF', type: 'system' },
-            { speaker: 'Gru', text: "Minion! I need your help with a very important mission!", color: '#00BFFF', type: 'gru' },
-            { speaker: 'Minion', text: 'Bello! Me ready!', color: '#FFD700', type: 'minion' },
-            { speaker: 'Gru', text: "The environment needs saving... and someone very special is already working on this.", color: '#00BFFF', type: 'gru' },
-            { speaker: 'Gru', text: "You must learn from the best scientists!", color: '#00BFFF', type: 'gru' },
-            { speaker: 'Minion', text: 'Ohhh! Where me start?', color: '#FFD700', type: 'minion' },
-            { speaker: 'Gru', text: 'Follow the clues, Minion. Start with the forest!', color: '#00BFFF', type: 'gru' }
+            { speaker: 'Minion', text: 'Oh no! Planet in trouble!', color: '#FFD700', type: 'minion', audio: 'minion_oh_no' },
+            { speaker: 'Phone', text: '*RING RING*', color: '#FFFFFF', type: 'system', audio: 'phone_ring' },
+            { speaker: 'Gru', text: "Minion! I need your help with a very important mission!", color: '#00BFFF', type: 'gru', audio: 'gru_mission' },
+            { speaker: 'Minion', text: 'Bello! Me ready!', color: '#FFD700', type: 'minion', audio: 'minion_bello' },
+            { speaker: 'Gru', text: "The environment needs saving... and someone very special is already working on this.", color: '#00BFFF', type: 'gru', audio: 'gru_environment' },
+            { speaker: 'Gru', text: "You must learn from the best scientists!", color: '#00BFFF', type: 'gru', audio: 'gru_scientists' },
+            { speaker: 'Minion', text: 'Ohhh! Where me start?', color: '#FFD700', type: 'minion', audio: 'minion_ohhh' },
+            { speaker: 'Gru', text: 'Follow the clues, Minion. Start with the forest!', color: '#00BFFF', type: 'gru', audio: 'gru_forest' }
         ];
 
         // Create enhanced dialogue UI
@@ -1461,6 +1471,17 @@ class Scene1 extends Phaser.Scene {
         if (this.currentDialogueIndex < this.dialogueSequence.length) {
             const dialogue = this.dialogueSequence[this.currentDialogueIndex];
 
+            // Stop any currently playing audio
+            if (this.currentAudio) {
+                this.currentAudio.stop();
+            }
+
+            // Play audio for this dialogue line (if audio file exists)
+            if (dialogue.audio && this.cache.audio.exists(dialogue.audio)) {
+                this.currentAudio = this.sound.add(dialogue.audio);
+                this.currentAudio.play();
+            }
+
             // Update speaker
             this.speakerText.setText(dialogue.speaker);
 
@@ -1567,7 +1588,7 @@ class Scene1 extends Phaser.Scene {
         const { width, height } = this.cameras.main;
 
         // Dramatic mission ready text
-        const readyText = this.add.text(width / 2, height / 2 - 100, 'MISSION READY!', {
+        const readyText = this.add.text(width / 2, 900, 'MISSION READY!', {
             fontSize: '56px',
             fontFamily: 'Arial Black',
             color: '#FFD700',
@@ -1586,25 +1607,13 @@ class Scene1 extends Phaser.Scene {
 
         // Create big START MISSION button with effects
         this.time.delayedCall(800, () => {
-            const buttonContainer = this.add.container(width / 2, height / 2 + 50);
-
-            // Glow effect behind button
-            const glow = this.add.circle(0, 0, 80, 0xFFFF00, 0.3);
-            this.tweens.add({
-                targets: glow,
-                scale: 1.3,
-                alpha: 0.1,
-                duration: 1000,
-                yoyo: true,
-                repeat: -1,
-                ease: 'Sine.easeInOut'
-            });
+            const buttonContainer = this.add.container(width / 2, 1010);
 
             // Button shadow
-            const buttonShadow = this.add.rectangle(5, 5, 320, 85, 0x000000, 0.4);
+            const buttonShadow = this.add.rectangle(5, 5, 380, 85, 0x000000, 0.4);
 
             // Main button
-            const button = this.add.rectangle(0, 0, 320, 85, 0xFFD700);
+            const button = this.add.rectangle(0, 0, 380, 85, 0xFFD700);
             button.setStrokeStyle(6, 0x000000);
             button.setInteractive({ useHandCursor: true });
 
@@ -1614,13 +1623,7 @@ class Scene1 extends Phaser.Scene {
                 color: '#000000'
             }).setOrigin(0.5);
 
-            // Add shine effect
-            const shine = this.add.graphics();
-            shine.fillStyle(0xFFFFFF, 0.4);
-            shine.fillRect(-140, -35, 60, 70);
-            shine.setAlpha(0.6);
-
-            buttonContainer.add([glow, buttonShadow, button, buttonText, shine]);
+            buttonContainer.add([buttonShadow, button, buttonText]);
             buttonContainer.setAlpha(0);
 
             // Fade in button
@@ -1632,34 +1635,13 @@ class Scene1 extends Phaser.Scene {
                 ease: 'Back.easeOut'
             });
 
-            // Pulse animation
-            this.tweens.add({
-                targets: buttonContainer,
-                scale: 1.05,
-                duration: 1000,
-                yoyo: true,
-                repeat: -1,
-                ease: 'Sine.easeInOut'
-            });
-
             // Button hover effect
             button.on('pointerover', () => {
                 button.setFillStyle(0xFFFF00);
-                this.tweens.add({
-                    targets: buttonContainer,
-                    scale: 1.1,
-                    duration: 200,
-                    ease: 'Back.easeOut'
-                });
             });
 
             button.on('pointerout', () => {
                 button.setFillStyle(0xFFD700);
-                this.tweens.add({
-                    targets: buttonContainer,
-                    scale: 1,
-                    duration: 200
-                });
             });
 
             // Button click - smooth transition to Scene 2

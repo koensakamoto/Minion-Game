@@ -24,6 +24,9 @@ class TitleScene extends Phaser.Scene {
         this.time.delayedCall(2000, () => {
             this.createStartButton(width, height);
         });
+
+        // DEV MODE: Quick scene navigation buttons
+        this.createDevModeButtons(width, height);
     }
 
     createAnimatedBackground(width, height) {
@@ -619,5 +622,64 @@ class TitleScene extends Phaser.Scene {
                 ease: 'Power2'
             });
         }
+    }
+
+    createDevModeButtons(width, height) {
+        // DEV MODE: Quick navigation buttons for testing
+        const scenes = [
+            { name: 'Scene1', label: 'S1' },
+            { name: 'Scene2', label: 'S2' },
+            { name: 'Scene3', label: 'S3' },
+            { name: 'Scene4', label: 'S4' },
+            { name: 'Scene5', label: 'S5' },
+            { name: 'ProposalScene', label: 'PR' },
+            { name: 'CelebrationScene', label: 'CE' }
+        ];
+
+        // Title
+        const devTitle = this.add.text(width - 20, 20, 'DEV MODE', {
+            fontSize: '16px',
+            fontFamily: 'Arial Black',
+            color: '#FF0000',
+            stroke: '#000',
+            strokeThickness: 2
+        }).setOrigin(1, 0).setDepth(100);
+
+        // Create button for each scene
+        scenes.forEach((scene, index) => {
+            const y = 60 + (index * 45);
+            const x = width - 70;
+
+            // Button background
+            const button = this.add.rectangle(x, y, 60, 35, 0x000000, 0.8)
+                .setInteractive({ useHandCursor: true })
+                .setDepth(100);
+
+            // Button text
+            const text = this.add.text(x, y, scene.label, {
+                fontSize: '14px',
+                fontFamily: 'Arial Black',
+                color: '#00FF00'
+            }).setOrigin(0.5).setDepth(101);
+
+            // Hover effect
+            button.on('pointerover', () => {
+                button.setFillStyle(0x00FF00, 0.9);
+                text.setColor('#000000');
+            });
+
+            button.on('pointerout', () => {
+                button.setFillStyle(0x000000, 0.8);
+                text.setColor('#00FF00');
+            });
+
+            // Click to jump to scene
+            button.on('pointerdown', () => {
+                this.cameras.main.fadeOut(200, 0, 0, 0);
+                this.time.delayedCall(200, () => {
+                    this.scene.start(scene.name);
+                });
+            });
+        });
     }
 }
