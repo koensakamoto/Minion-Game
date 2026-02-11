@@ -313,23 +313,141 @@ class Scene4 extends Phaser.Scene {
         this.drawBeaker(g, 1430, 758, 44, 60, 0x88FF99, 0.4);
         this.drawBeaker(g, 1510, 758, 36, 50, 0xFF9988, 0.38);
 
-        // Petri dishes — evenly spaced at 110px intervals, centered on microscope
+        // Petri dishes — realistic lab specimens
+        // Each dish uses scientifically accurate agar media + colony morphology
         const dishPositions = [
-            { x: 740,  y: 750, color: 0xFFEEDD, r: 30 },
-            { x: 850,  y: 752, color: 0xDDEEFF, r: 27 },
-            { x: 960,  y: 750, color: 0xEEFFDD, r: 29 },
-            { x: 1070, y: 752, color: 0xFFDDEE, r: 26 },
-            { x: 1180, y: 750, color: 0xDDDDFF, r: 30 },
+            // E. coli on LB agar: warm cream broth agar, small off-white circular colonies
+            { x: 740,  y: 748, agar: 0xF0E2B0, agarDark: 0xC8B870, colonyColor: 0xFAF4DC, colonyAlpha: 0.9, colonies: 'ecoli'   },
+            // Lactobacillus on MRS agar: pale rose agar, tiny punctate white colonies
+            { x: 860,  y: 750, agar: 0xF5DDD0, agarDark: 0xC8A898, colonyColor: 0xFFF8F0, colonyAlpha: 0.85, colonies: 'lacto'   },
+            // Salmonella on XLD agar: rose-pink agar with characteristic black-centered colonies
+            { x: 980,  y: 748, agar: 0xE8A8A8, agarDark: 0xB87070, colonyColor: 0xFFDDDD, colonyAlpha: 0.9, colonies: 'salmon'  },
+            // Penicillium on PDA: cream agar, blue-green powdery mold with white margin
+            { x: 1100, y: 750, agar: 0xECE8D0, agarDark: 0xB8B490, colonyColor: 0x4A8C90, colonyAlpha: 1.0, colonies: 'penici'  },
+            // S. aureus on blood agar: deep red agar, golden glistening colonies + clearing halos
+            { x: 1220, y: 748, agar: 0xAA2828, agarDark: 0x771818, colonyColor: 0xE8B800, colonyAlpha: 1.0, colonies: 'staph'   },
         ];
         dishPositions.forEach(d => {
-            g.fillStyle(0xCCCCCC, 0.45);
-            g.fillEllipse(d.x, d.y + 5, d.r * 2 + 6, 14);
-            g.fillStyle(d.color, 0.65);
-            g.fillEllipse(d.x, d.y, d.r * 2, 12);
-            g.lineStyle(1.5, 0xAAAAAA, 0.75);
-            g.strokeEllipse(d.x, d.y, d.r * 2, 12);
-            g.fillStyle(d.color, 0.9);
-            g.fillEllipse(d.x, d.y, d.r * 2 - 8, 7);
+            const rw = 52;   // half-width
+            const rh = 30;   // half-height — rounder for realism
+            const cx = d.x, cy = d.y;
+
+            // ── 1. Soft drop shadow ──────────────────────────────────────────
+            g.fillStyle(0x000000, 0.22);
+            g.fillEllipse(cx + 4, cy + rh + 6, rw * 2 + 16, 16);
+            g.fillStyle(0x000000, 0.10);
+            g.fillEllipse(cx + 6, cy + rh + 9, rw * 2 + 28, 12);
+
+            // ── 2. Lid outer edge (slightly larger than base, translucent plastic) ──
+            g.fillStyle(0xDDDDEE, 0.7);
+            g.fillEllipse(cx, cy - 2, rw * 2 + 14, rh * 2 + 14);
+            g.lineStyle(1, 0xBBBBCC, 0.9);
+            g.strokeEllipse(cx, cy - 2, rw * 2 + 14, rh * 2 + 14);
+
+            // ── 3. Dish wall — dark outer ring shows wall thickness ──────────
+            g.fillStyle(0x999999, 0.6);
+            g.fillEllipse(cx, cy, rw * 2 + 8, rh * 2 + 8);
+
+            // ── 4. Dish wall inner face — lighter, shows depth ────────────────
+            g.fillStyle(0xCCCCCC, 0.5);
+            g.fillEllipse(cx, cy, rw * 2 + 3, rh * 2 + 3);
+
+            // ── 5. Agar surface ──────────────────────────────────────────────
+            g.fillStyle(d.agar, 1);
+            g.fillEllipse(cx, cy, rw * 2, rh * 2);
+
+            // ── 6. Agar meniscus — dark ring at edge where gel meets glass ───
+            g.lineStyle(4, d.agarDark, 0.55);
+            g.strokeEllipse(cx, cy, rw * 2 - 2, rh * 2 - 2);
+            g.lineStyle(2, d.agarDark, 0.3);
+            g.strokeEllipse(cx, cy, rw * 2 - 6, rh * 2 - 6);
+
+            // ── 7. Bacterial colonies ────────────────────────────────────────
+            g.fillStyle(d.colonyColor, d.colonyAlpha);
+
+            if (d.colonies === 'ecoli') {
+                // E. coli — many small, distinct circular colonies scattered across plate
+                const pts = [[-28,-8],[20,-14],[-6,-18],[32,4],[14,16],[-22,12],[4,4],
+                             [-14,-2],[26,-6],[-34,2],[8,-10],[22,10],[-18,18],[0,-22]];
+                pts.forEach(([ox, oy]) => {
+                    g.fillCircle(cx + ox * 0.88, cy + oy * 0.72, 3.5);
+                    // Slight shadow edge on each colony for 3D look
+                    g.fillStyle(d.agarDark, 0.25);
+                    g.fillCircle(cx + ox * 0.88 + 1, cy + oy * 0.72 + 1, 3.5);
+                    g.fillStyle(d.colonyColor, d.colonyAlpha);
+                });
+            } else if (d.colonies === 'lacto') {
+                // Lactobacillus — tiny punctate colonies, very small and dense
+                const pts = [[-30,-6],[24,-12],[-8,-20],[34,2],[16,14],[-24,10],[2,6],
+                             [-16,0],[28,-8],[-36,4],[10,-12],[20,12],[-10,20],[-2,-16],
+                             [38,-2],[12,4],[-28,16],[6,-4],[30,8],[-18,-14]];
+                pts.forEach(([ox, oy]) => g.fillCircle(cx + ox * 0.88, cy + oy * 0.72, 2));
+            } else if (d.colonies === 'salmon') {
+                // Salmonella on XLD — pink colonies with jet-black H2S centers
+                const pts = [[-24,-6],[18,-14],[0,-4],[28,6],[10,18],[-18,14],[-8,-16],[22,-2]];
+                pts.forEach(([ox, oy]) => {
+                    // Pink colony body
+                    g.fillStyle(0xFFCCCC, 0.95);
+                    g.fillCircle(cx + ox * 0.88, cy + oy * 0.72, 5);
+                    // Black H2S precipitate center (characteristic of Salmonella)
+                    g.fillStyle(0x111111, 0.9);
+                    g.fillCircle(cx + ox * 0.88, cy + oy * 0.72, 2.2);
+                    g.fillStyle(d.colonyColor, d.colonyAlpha);
+                });
+            } else if (d.colonies === 'penici') {
+                // Penicillium — large central mold colony, blue-green powdery center, white margin
+                // White outer margin (mycelium)
+                g.fillStyle(0xF5F0E0, 0.9);
+                g.fillEllipse(cx, cy, rw * 1.3, rh * 1.3);
+                // Blue-green conidial zone
+                g.fillStyle(0x3A7A80, 0.85);
+                g.fillEllipse(cx, cy, rw * 1.0, rh * 1.0);
+                // Darker blue-green center (sporulating mass)
+                g.fillStyle(0x1A5055, 1.0);
+                g.fillEllipse(cx, cy, rw * 0.6, rh * 0.6);
+                // Powdery texture dots
+                g.fillStyle(0x5AACB2, 0.6);
+                for (let i = 0; i < 14; i++) {
+                    const a = (i / 14) * Math.PI * 2;
+                    g.fillCircle(cx + Math.cos(a) * 22 * 0.88, cy + Math.sin(a) * 22 * 0.72, 3);
+                }
+                // Radial growth lines (hyphae direction)
+                g.lineStyle(1, 0x2A6065, 0.4);
+                for (let i = 0; i < 12; i++) {
+                    const a = (i / 12) * Math.PI * 2;
+                    g.beginPath();
+                    g.moveTo(cx + Math.cos(a) * 8 * 0.88,  cy + Math.sin(a) * 8 * 0.72);
+                    g.lineTo(cx + Math.cos(a) * 32 * 0.88, cy + Math.sin(a) * 32 * 0.72);
+                    g.strokePath();
+                }
+            } else if (d.colonies === 'staph') {
+                // S. aureus on blood agar — golden glistening colonies + beta-hemolysis clearing halos
+                const pts = [[-24,-8],[20,-12],[0,-2],[26,8],[8,18],[-18,12],[36,-4],[-8,-18]];
+                pts.forEach(([ox, oy]) => {
+                    const bx = cx + ox * 0.88, by = cy + oy * 0.72;
+                    // Hemolysis halo (clearing zone in blood agar — lighter red)
+                    g.fillStyle(0xCC5555, 0.6);
+                    g.fillCircle(bx, by, 9);
+                    // Golden colony
+                    g.fillStyle(0xE8B800, 1.0);
+                    g.fillCircle(bx, by, 5);
+                    // Specular shine on colony
+                    g.fillStyle(0xFFEE66, 0.8);
+                    g.fillCircle(bx - 1.5, by - 1.5, 2);
+                });
+            }
+
+            // ── 8. Lid edge inner shadow (reinforces the lid sitting on base) ─
+            g.lineStyle(2, 0x888888, 0.3);
+            g.strokeEllipse(cx, cy - 2, rw * 2 + 8, rh * 2 + 8);
+
+            // ── 9. Glass lid specular highlight ──────────────────────────────
+            // Large soft glare blob (top-left)
+            g.fillStyle(0xFFFFFF, 0.18);
+            g.fillEllipse(cx - rw * 0.38, cy - rh * 0.52, rw * 0.7, rh * 0.55);
+            // Small sharp specular spot
+            g.fillStyle(0xFFFFFF, 0.7);
+            g.fillEllipse(cx - rw * 0.44, cy - rh * 0.58, rw * 0.18, rh * 0.14);
         });
 
 
@@ -346,14 +464,49 @@ class Scene4 extends Phaser.Scene {
         }
 
         // Wall clock
-        g.fillStyle(0xFFFFFF, 0.92);
-        g.fillCircle(width - 165, 278, 42);
-        g.lineStyle(3, 0x555555, 1);
-        g.strokeCircle(width - 165, 278, 42);
-        g.lineStyle(3, 0x222222, 1);
-        g.beginPath(); g.moveTo(width - 165, 278); g.lineTo(width - 165, 247); g.strokePath();
-        g.lineStyle(2, 0x444444, 1);
-        g.beginPath(); g.moveTo(width - 165, 278); g.lineTo(width - 139, 278); g.strokePath();
+        const clkX = width - 165, clkY = 278, clkR = 44;
+        // Drop shadow
+        g.fillStyle(0x000000, 0.18);
+        g.fillCircle(clkX + 3, clkY + 4, clkR + 3);
+        // Outer bezel (dark ring)
+        g.fillStyle(0x2a2a2a, 1);
+        g.fillCircle(clkX, clkY, clkR + 5);
+        // Bezel highlight ring
+        g.lineStyle(2, 0x888888, 0.6);
+        g.strokeCircle(clkX, clkY, clkR + 4);
+        // Clock face (cream white)
+        g.fillStyle(0xFFFAF0, 1);
+        g.fillCircle(clkX, clkY, clkR);
+        // Face inner shadow ring
+        g.lineStyle(1.5, 0xcccccc, 0.5);
+        g.strokeCircle(clkX, clkY, clkR - 2);
+        // Hour tick marks
+        for (let i = 0; i < 12; i++) {
+            const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+            const isHour = (i % 3 === 0);
+            const innerR = isHour ? clkR - 10 : clkR - 7;
+            const outerR = clkR - 3;
+            const x1 = clkX + Math.cos(angle) * innerR;
+            const y1 = clkY + Math.sin(angle) * innerR;
+            const x2 = clkX + Math.cos(angle) * outerR;
+            const y2 = clkY + Math.sin(angle) * outerR;
+            g.lineStyle(isHour ? 2.5 : 1.5, isHour ? 0x222222 : 0x888888, 1);
+            g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokePath();
+        }
+        // Hour hand (pointing to 12)
+        g.lineStyle(3.5, 0x111111, 1);
+        g.beginPath(); g.moveTo(clkX, clkY); g.lineTo(clkX, clkY - clkR * 0.58); g.strokePath();
+        // Minute hand (pointing to 3)
+        g.lineStyle(2.5, 0x333333, 1);
+        g.beginPath(); g.moveTo(clkX, clkY); g.lineTo(clkX + clkR * 0.72, clkY); g.strokePath();
+        // Second hand (pointing to ~6, decorative red)
+        g.lineStyle(1.5, 0xDD2222, 1);
+        g.beginPath(); g.moveTo(clkX, clkY - clkR * 0.15); g.lineTo(clkX, clkY + clkR * 0.68); g.strokePath();
+        // Center cap
+        g.fillStyle(0x111111, 1);
+        g.fillCircle(clkX, clkY, 4);
+        g.fillStyle(0xDD2222, 1);
+        g.fillCircle(clkX, clkY, 2.5);
 
         g.setDepth(6);
     }
@@ -496,21 +649,38 @@ class Scene4 extends Phaser.Scene {
         bogoImg.setDisplaySize(100, 100);
         bogoImg.setDepth(5);
 
-        // ── STICKY NOTES ── (right portion of board, repositioned to fit)
+        // ── STICKY NOTES ── 2-column triangle layout on right half of board
+        // Board right region: x ~ 465–635, y ~ 385–555 (above safety strip)
         const notes = [
-            { x: cx + 60,  y: cy - 72, color: 0xFFEE88, lines: ['Lab Hrs:', '8am–5pm'] },
-            { x: cx + 90,  y: cy,      color: 0xAAEEAA, lines: ['Sample', 'prep TBD'] },
-            { x: cx + 58,  y: cy + 62, color: 0xFFBBAA, lines: ['Safety', '  first!'] },
+            { x: cx + 18,  y: cy - 55, color: 0xFFEE88, lines: ['Lab Hrs:', '8am–5pm'],  rot: -0.06 },
+            { x: cx + 110, y: cy - 48, color: 0xAAEEAA, lines: ['Sample', 'prep TBD'],   rot:  0.07 },
+            { x: cx + 62,  y: cy + 42, color: 0xFFBBAA, lines: ['Safety', 'first!'],     rot: -0.04 },
         ];
         notes.forEach(n => {
-            g.fillStyle(n.color, 0.92);
-            g.fillRect(n.x - 38, n.y - 30, 76, 66);
-            // Fold corner shadow
-            g.fillStyle(0x000000, 0.08);
-            g.fillTriangle(n.x + 17, n.y + 9, n.x + 38, n.y + 9, n.x + 38, n.y + 36);
-            // Push pin
-            g.fillStyle(0x3344AA, 0.9);
-            g.fillCircle(n.x, n.y - 30, 5);
+            const ng = this.add.graphics();
+            ng.setDepth(4);
+            // Drop shadow
+            ng.fillStyle(0x000000, 0.15);
+            ng.fillRect(-36, -28, 76, 66);
+            // Note body
+            ng.fillStyle(n.color, 0.95);
+            ng.fillRect(-38, -30, 76, 66);
+            // Top fold highlight (simulates paper top edge)
+            ng.fillStyle(0xFFFFFF, 0.3);
+            ng.fillRect(-38, -30, 76, 5);
+            // Bottom-right fold corner shadow
+            ng.fillStyle(0x000000, 0.12);
+            ng.fillTriangle(18, 12, 38, 12, 38, 36);
+            // Push pin needle
+            ng.fillStyle(0x888888, 1);
+            ng.fillRect(-1, -36, 2, 9);
+            // Push pin head
+            ng.fillStyle(0x2244BB, 1);
+            ng.fillCircle(0, -38, 6);
+            ng.fillStyle(0x6688EE, 0.55);
+            ng.fillCircle(-1.5, -41, 2.5);
+            ng.setPosition(n.x, n.y);
+            ng.setRotation(n.rot);
         });
 
         // Safety strip
@@ -526,11 +696,12 @@ class Scene4 extends Phaser.Scene {
 
         g.setDepth(4);
 
-        // Sticky note text
+        // Sticky note text (rotated to match each note's tilt)
         notes.forEach(n => {
-            this.add.text(n.x, n.y + 4, n.lines.join('\n'), {
-                fontSize: '13px', fontFamily: 'Arial', color: '#333333', align: 'center'
-            }).setOrigin(0.5).setDepth(5);
+            this.add.text(n.x, n.y + 6, n.lines.join('\n'), {
+                fontSize: '13px', fontFamily: 'Arial', color: '#333333',
+                align: 'center', lineSpacing: 4
+            }).setOrigin(0.5).setRotation(n.rot).setDepth(5);
         });
 
         this.add.text(cx, cy + bh / 2 - 25, '⚠  LAB SAFETY FIRST', {
@@ -613,16 +784,16 @@ class Scene4 extends Phaser.Scene {
         const g = this.add.graphics();
         this.drawMicroscope(g, 0, 0);
 
-        // Pulsing glow hint
-        const glow = this.add.circle(0, -95, 88, 0xFFDD44, 0.1);
+        // Pulsing glow hint — centered on the microscope body
+        const glow = this.add.circle(-6, -165, 125, 0xFFDD44, 0.1);
         this.microscopeGlow = glow;
         this.tweens.add({
             targets: glow, alpha: 0.04, scale: 1.18,
             duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
         });
 
-        // Invisible hit zone
-        const hit = this.add.rectangle(0, -100, 190, 270, 0x000000, 0);
+        // Invisible hit zone — covers full height including binocular top
+        const hit = this.add.rectangle(0, -160, 240, 340, 0x000000, 0);
         hit.setInteractive({ cursor: 'pointer' });
 
         hit.on('pointerover', () => this.tweens.add({ targets: this.microscopeContainer, scale: 1.04, duration: 150 }));
@@ -636,102 +807,286 @@ class Scene4 extends Phaser.Scene {
     }
 
     drawMicroscope(g, ox, oy) {
-        // Base
-        g.fillStyle(0x222233, 1);
-        g.fillRoundedRect(ox - 62, oy - 14, 124, 22, 6);
+        // White/silver modern lab microscope — high contrast so it reads clearly.
+        // Color palette: body = white/light-gray, accent = teal, shadows = mid-gray.
+        const W  = 0xF2F4F6;   // main body white
+        const WS = 0xD4D8DD;   // body shadow side
+        const WD = 0xB8BCC2;   // body dark underside / recesses
+        const AC = 0x3AAFCC;   // teal accent (knobs, collar rings)
+        const ACD= 0x2288AA;   // teal dark
+        const DK = 0x2A2E34;   // very dark gray for lens glass / apertures
+        const SH = 0x000000;   // shadow
 
-        // Column / arm
-        g.fillStyle(0x1A1A28, 1);
-        g.fillRect(ox - 14, oy - 225, 28, 211);
-        g.fillStyle(0x2A2A38, 0.7);
-        g.fillRect(ox - 8, oy - 225, 9, 211);
+        const tx = ox - 6;    // body tube / eyepiece center
+        const ax = ox + 18;   // arm pillar center
 
-        // Stage (specimen platform)
-        g.fillStyle(0x2A2A38, 1);
-        g.fillRoundedRect(ox - 58, oy - 148, 116, 16, 5);
-        g.fillStyle(0x3A3A48, 0.8);
-        g.fillRoundedRect(ox - 53, oy - 150, 106, 14, 4);
+        // ── SHADOW ────────────────────────────────────────────────────────────
+        g.fillStyle(SH, 0.28);
+        g.fillEllipse(ox, oy + 10, 160, 18);
 
+        // ── BASE ──────────────────────────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(ox - 74, oy - 22, 148, 30, 10);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(ox - 72, oy - 21, 144, 20, 8);
+        g.fillStyle(WS, 1);
+        g.fillRoundedRect(ox - 70, oy - 21, 140, 9, 6);  // top highlight band
+        // Rubber feet bumps
+        g.fillStyle(0x444A52, 1);
+        g.fillRoundedRect(ox - 66, oy + 4, 22, 7, 3);
+        g.fillRoundedRect(ox + 44, oy + 4, 22, 7, 3);
+
+        // ── ILLUMINATOR (LED condenser in base) ───────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillCircle(tx, oy - 8, 20);
+        g.fillStyle(0x1A3A55, 1);
+        g.fillCircle(tx, oy - 8, 14);
+        g.fillStyle(0x2B6AB0, 0.9);
+        g.fillCircle(tx, oy - 8, 9);
+        g.fillStyle(0x66AAEE, 1);
+        g.fillCircle(tx, oy - 8, 5);
+        g.fillStyle(0xCCEEFF, 1);
+        g.fillCircle(tx, oy - 8, 2.5);
+        // Light beam suggestion
+        g.fillStyle(0x88BBFF, 0.07);
+        g.fillTriangle(tx - 12, oy - 20, tx + 12, oy - 20, tx, oy - 160);
+
+        // ── ARM PILLAR ────────────────────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillRect(ax - 15, oy - 262, 30, 245);
+        g.fillStyle(W, 1);
+        g.fillRect(ax - 13, oy - 262, 16, 245);  // lit face
+        g.fillStyle(WS, 1);
+        g.fillRect(ax - 13, oy - 262, 6, 245);   // highlight strip
+        // Arm-base bracket
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(ax - 20, oy - 36, 52, 26, 7);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(ax - 18, oy - 35, 36, 12, 5);
+
+        // ── C-ARM HORIZONTAL BRIDGE ───────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(tx - 18, oy - 272, (ax + 18) - (tx - 18), 32, 10);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(tx - 16, oy - 271, (ax + 14) - (tx - 16), 13, 7);
+        g.fillStyle(WS, 1);
+        g.fillRoundedRect(tx - 16, oy - 245, (ax + 16) - (tx - 16), 5, 3);
+
+        // ── STAGE PLATFORM ────────────────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(ox - 72, oy - 165, 144, 28, 7);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(ox - 70, oy - 164, 140, 16, 6);
+        g.fillStyle(WS, 1);
+        g.fillRoundedRect(ox - 68, oy - 163, 100, 6, 3);
+        // Stage rail
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(ox - 72, oy - 140, 144, 7, 3);
+        // Glass slide
+        g.fillStyle(0xBBDDFF, 0.35);
+        g.fillRoundedRect(tx - 32, oy - 163, 64, 15, 2);
+        g.lineStyle(1, 0x88AACC, 0.6);
+        g.strokeRoundedRect(tx - 32, oy - 163, 64, 15, 2);
+        // Stage aperture
+        g.fillStyle(DK, 1);
+        g.fillCircle(tx, oy - 153, 16);
+        g.fillStyle(0x060810, 1);
+        g.fillCircle(tx, oy - 153, 11);
         // Stage clips
-        g.fillStyle(0x555566, 1);
-        g.fillRect(ox - 53, oy - 152, 20, 9);
-        g.fillRect(ox + 33, oy - 152, 20, 9);
-
-        // Aperture hole
-        g.fillStyle(0x000000, 1);
-        g.fillCircle(ox, oy - 140, 16);
-
-        // Coarse focus knob (left)
-        g.fillStyle(0x444455, 1);
-        g.fillCircle(ox - 50, oy - 104, 20);
-        g.fillStyle(0x555566, 1);
-        g.fillCircle(ox - 50, oy - 104, 15);
-        g.lineStyle(2, 0x666677, 0.75);
+        g.fillStyle(AC, 1);
+        g.fillRoundedRect(tx - 68, oy - 169, 26, 14, 3);
+        g.fillStyle(ACD, 1);
+        g.fillRoundedRect(tx - 66, oy - 167, 22, 5, 2);
+        g.fillStyle(AC, 1);
+        g.fillRoundedRect(tx + 42, oy - 169, 26, 14, 3);
+        g.fillStyle(ACD, 1);
+        g.fillRoundedRect(tx + 44, oy - 167, 22, 5, 2);
+        // XY knob
+        g.fillStyle(AC, 1);
+        g.fillCircle(ox + 78, oy - 154, 14);
+        g.fillStyle(ACD, 1);
+        g.fillCircle(ox + 78, oy - 154, 10);
+        g.lineStyle(1.5, 0x55CCEE, 0.7);
         for (let k = 0; k < 8; k++) {
-            const angle = (k / 8) * Math.PI * 2;
+            const a = (k / 8) * Math.PI * 2;
             g.beginPath();
-            g.moveTo(ox - 50 + Math.cos(angle) * 9,  oy - 104 + Math.sin(angle) * 9);
-            g.lineTo(ox - 50 + Math.cos(angle) * 15, oy - 104 + Math.sin(angle) * 15);
+            g.moveTo(ox + 78 + Math.cos(a) * 5, oy - 154 + Math.sin(a) * 5);
+            g.lineTo(ox + 78 + Math.cos(a) * 10, oy - 154 + Math.sin(a) * 10);
             g.strokePath();
         }
 
-        // Fine focus knob (left, smaller)
-        g.fillStyle(0x444455, 1);
-        g.fillCircle(ox - 50, oy - 70, 13);
-        g.fillStyle(0x555566, 1);
-        g.fillCircle(ox - 50, oy - 70, 10);
+        // ── CONDENSER ─────────────────────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(tx - 17, oy - 138, 34, 26, 6);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(tx - 14, oy - 137, 28, 11, 4);
+        g.fillStyle(DK, 1);
+        g.fillCircle(tx, oy - 121, 8);
 
-        // Mirror knob (right)
-        g.fillStyle(0x444455, 1);
-        g.fillCircle(ox + 50, oy - 104, 20);
-        g.fillStyle(0x555566, 1);
-        g.fillCircle(ox + 50, oy - 104, 15);
+        // ── FOCUS KNOBS ───────────────────────────────────────────────────────
+        const drawKnob = (kx, ky, r, ridges) => {
+            g.fillStyle(WD, 1);
+            g.fillCircle(kx, ky, r + 2);
+            g.fillStyle(AC, 1);
+            g.fillCircle(kx, ky, r);
+            g.fillStyle(ACD, 1);
+            g.fillCircle(kx, ky, r - 4);
+            g.fillStyle(WD, 1);
+            g.fillCircle(kx, ky, r - 9);
+            g.lineStyle(1.5, 0x55CCEE, 0.6);
+            for (let k = 0; k < ridges; k++) {
+                const a = (k / ridges) * Math.PI * 2;
+                g.beginPath();
+                g.moveTo(kx + Math.cos(a) * (r - 8), ky + Math.sin(a) * (r - 8));
+                g.lineTo(kx + Math.cos(a) * (r + 1), ky + Math.sin(a) * (r + 1));
+                g.strokePath();
+            }
+        };
+        drawKnob(ax - 38, oy - 198, 23, 14);
+        drawKnob(ax + 38, oy - 198, 23, 14);
+        drawKnob(ax - 38, oy - 158, 14, 10);
+        drawKnob(ax + 38, oy - 158, 14, 10);
 
-        // Nosepiece (revolving)
-        g.fillStyle(0x1A1A28, 1);
-        g.fillCircle(ox, oy - 162, 28);
-        g.fillStyle(0x2A2A38, 0.9);
-        g.fillCircle(ox, oy - 162, 22);
+        // ── BODY TUBE ─────────────────────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillRect(tx - 15, oy - 264, 30, 74);
+        g.fillStyle(W, 1);
+        g.fillRect(tx - 13, oy - 264, 17, 74);
+        g.fillStyle(WS, 1);
+        g.fillRect(tx - 13, oy - 264, 6, 74);
+        // Diopter ring
+        g.fillStyle(AC, 1);
+        g.fillRect(tx - 16, oy - 232, 32, 11);
+        g.fillStyle(ACD, 1);
+        g.fillRect(tx - 14, oy - 231, 28, 4);
+        g.lineStyle(1.5, 0x55CCEE, 0.5);
+        for (let k = 0; k < 9; k++) {
+            g.beginPath();
+            g.moveTo(tx - 12 + k * 3.2, oy - 225);
+            g.lineTo(tx - 12 + k * 3.2, oy - 221);
+            g.strokePath();
+        }
 
-        // Objective lenses (3)
-        const objAngles  = [-Math.PI / 2, -Math.PI / 6, Math.PI / 6];
-        const objLengths = [58, 42, 28];
-        const objColors  = [0x3344AA, 0x33AA44, 0xAA4433];
-        objAngles.forEach((ang, i) => {
-            const ex = ox + Math.cos(ang) * 22;
-            const ey = oy - 162 + Math.sin(ang) * 22;
-            g.fillStyle(objColors[i], 1);
-            g.fillRect(ex - 5, ey, 10, objLengths[i]);
-            g.fillStyle(0x111122, 1);
-            g.fillCircle(ex, ey + objLengths[i], 7);
-            g.lineStyle(1, objColors[i], 0.5);
-            g.strokeCircle(ex, ey + objLengths[i], 7);
+        // ── NOSEPIECE (revolving turret) ──────────────────────────────────────
+        const noy = oy - 178;
+        g.fillStyle(WD, 1);
+        g.fillCircle(tx, noy, 32);
+        g.fillStyle(W, 1);
+        g.fillCircle(tx, noy, 27);
+        g.lineStyle(2, WD, 1);
+        g.strokeCircle(tx, noy, 20);
+        g.lineStyle(1.5, WS, 0.8);
+        g.strokeCircle(tx, noy, 13);
+        [Math.PI / 2, Math.PI / 2 + 2.09, Math.PI / 2 - 2.09].forEach(a => {
+            g.fillStyle(AC, 1);
+            g.fillCircle(tx + Math.cos(a) * 22, noy + Math.sin(a) * 22, 5);
+        });
+        g.fillStyle(DK, 1);
+        g.fillCircle(tx, noy, 7);
+
+        // ── OBJECTIVE LENSES ──────────────────────────────────────────────────
+        const objectives = [
+            { ang: Math.PI / 2,        len: 68, color: 0x2255BB, hi: 0x4488EE }, // 40x
+            { ang: Math.PI / 2 + 0.62, len: 48, color: 0x226633, hi: 0x44AA66 }, // 10x
+            { ang: Math.PI / 2 - 0.62, len: 32, color: 0x882222, hi: 0xCC4444 }, // 4x
+        ];
+        objectives.forEach(({ ang, len, color, hi }) => {
+            const nx   = -Math.sin(ang);
+            const ny   =  Math.cos(ang);
+            const bx   = tx + Math.cos(ang) * 27;
+            const by   = noy + Math.sin(ang) * 27;
+            const tipx = tx + Math.cos(ang) * (27 + len);
+            const tipy = noy + Math.sin(ang) * (27 + len);
+            const w1 = 8, w2 = 3.5;
+            g.fillStyle(color, 1);
+            g.fillPoints([
+                { x: bx + nx * w1, y: by + ny * w1 },
+                { x: bx - nx * w1, y: by - ny * w1 },
+                { x: tipx - nx * w2, y: tipy - ny * w2 },
+                { x: tipx + nx * w2, y: tipy + ny * w2 },
+            ], true);
+            g.fillStyle(hi, 0.55);
+            g.fillPoints([
+                { x: bx + nx * w1,       y: by + ny * w1 },
+                { x: bx + nx * (w1 - 3), y: by + ny * (w1 - 3) },
+                { x: tipx + nx * (w2+1), y: tipy + ny * (w2+1) },
+                { x: tipx + nx * w2,     y: tipy + ny * w2 },
+            ], true);
+            // Collar ring (white band)
+            g.lineStyle(3, W, 0.85);
+            g.strokeCircle(bx, by, 7);
+            // Lens tip
+            g.fillStyle(DK, 1);
+            g.fillCircle(tipx, tipy, 5.5);
+            g.fillStyle(0x1A3A6A, 0.9);
+            g.fillCircle(tipx, tipy, 3.5);
+            g.fillStyle(0xAADDFF, 0.7);
+            g.fillCircle(tipx - 1, tipy - 1, 1.5);
         });
 
-        // Eyepiece tube
-        g.fillStyle(0x1A1A28, 1);
-        g.fillRect(ox - 15, oy - 288, 30, 66);
-        g.fillStyle(0x2A2A38, 1);
-        g.fillRect(ox - 10, oy - 290, 20, 66);
+        // ── BINOCULAR HEAD ────────────────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(tx - 32, oy - 282, 64, 22, 8);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(tx - 30, oy - 281, 46, 10, 5);
+        g.fillStyle(DK, 0.4);
+        g.fillRect(tx - 2, oy - 282, 4, 20);  // center groove
 
-        // Eyepiece top
-        g.fillStyle(0x111122, 1);
-        g.fillCircle(ox, oy - 288, 22);
-        g.lineStyle(3, 0x444455, 1);
-        g.strokeCircle(ox, oy - 288, 22);
-        g.fillStyle(0x334466, 0.7);
-        g.fillCircle(ox, oy - 288, 15);
-        g.fillStyle(0x88AACC, 0.4);
-        g.fillCircle(ox - 5, oy - 294, 7);
+        // ── LEFT EYEPIECE TUBE ────────────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillPoints([
+            { x: tx - 6,  y: oy - 276 },
+            { x: tx - 18, y: oy - 276 },
+            { x: tx - 34, y: oy - 320 },
+            { x: tx - 22, y: oy - 320 },
+        ], true);
+        g.fillStyle(W, 1);
+        g.fillPoints([
+            { x: tx - 6,  y: oy - 276 },
+            { x: tx - 10, y: oy - 276 },
+            { x: tx - 26, y: oy - 320 },
+            { x: tx - 22, y: oy - 320 },
+        ], true);
+        // Left collar
+        g.fillStyle(AC, 1);
+        g.fillRoundedRect(tx - 42, oy - 325, 24, 11, 4);
 
-        // Illuminator (bottom light)
-        g.fillStyle(0x222233, 1);
-        g.fillCircle(ox, oy, 20);
-        g.fillStyle(0xFFEE88, 0.6);
-        g.fillCircle(ox, oy, 14);
-        // Light beam triangle
-        g.fillStyle(0xFFFF88, 0.1);
-        g.fillTriangle(ox - 13, oy - 12, ox + 13, oy - 12, ox, oy - 135);
+        // ── RIGHT EYEPIECE TUBE ───────────────────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillPoints([
+            { x: tx + 6,  y: oy - 276 },
+            { x: tx + 18, y: oy - 276 },
+            { x: tx + 34, y: oy - 320 },
+            { x: tx + 22, y: oy - 320 },
+        ], true);
+        g.fillStyle(W, 1);
+        g.fillPoints([
+            { x: tx + 6,  y: oy - 276 },
+            { x: tx + 10, y: oy - 276 },
+            { x: tx + 26, y: oy - 320 },
+            { x: tx + 22, y: oy - 320 },
+        ], true);
+        // Right collar
+        g.fillStyle(AC, 1);
+        g.fillRoundedRect(tx + 18, oy - 325, 24, 11, 4);
+
+        // ── OCULAR LENSES ─────────────────────────────────────────────────────
+        [[tx - 28, oy - 323], [tx + 28, oy - 323]].forEach(([lx, ly]) => {
+            g.fillStyle(0x333A42, 1);
+            g.fillCircle(lx, ly, 14);    // rubber eye guard
+            g.fillStyle(WS, 1);
+            g.fillCircle(lx, ly, 11);    // chrome ring
+            g.lineStyle(2, W, 0.8);
+            g.strokeCircle(lx, ly, 11);
+            g.fillStyle(DK, 1);
+            g.fillCircle(lx, ly, 8);     // lens glass
+            g.fillStyle(0x1A3A60, 0.9);
+            g.fillCircle(lx, ly, 5);     // AR coating
+            g.fillStyle(0xAADDFF, 0.65);
+            g.fillEllipse(lx - 2, ly - 2, 6, 4);
+            g.fillStyle(0xFFFFFF, 0.9);
+            g.fillCircle(lx - 3, ly - 3, 1.8);
+        });
     }
 
     // ─── PROGRESS UI ─────────────────────────────────────────────────────────
@@ -919,151 +1274,192 @@ class Scene4 extends Phaser.Scene {
 
         // Dark lab overlay
         this.labOverlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0).setDepth(30);
-        this.tweens.add({ targets: this.labOverlay, alpha: 0.84, duration: 380 });
+        this.tweens.add({ targets: this.labOverlay, alpha: 0.92, duration: 380 });
 
-        // Main microscope view container (centered)
+        // Main container centered on screen
         this.microscopeViewContainer = this.add.container(width / 2, height / 2);
-        this.microscopeViewContainer.setDepth(35).setAlpha(0).setScale(0.82);
+        this.microscopeViewContainer.setDepth(35).setAlpha(0).setScale(0.88);
         this.tweens.add({ targets: this.microscopeViewContainer, alpha: 1, scale: 1, duration: 380, ease: 'Back.easeOut' });
 
         // ── Layout constants ──
-        // Left panel: circular viewport
-        const vpX = -410;  // viewport center X (relative to container)
-        const vpY = 10;    // viewport center Y
-        const vpR = 270;   // viewport radius
-        // Right panel: controls
-        const panelX  = 330;  // panel center X
-        const panelW  = 700;  // panel width
-        const panelH  = 880;  // panel height
-        const panelL  = panelX - panelW / 2;  // panel left edge  = -20
-        const panelT  = -panelH / 2;          // panel top edge   = -440
+        const vpX = -330;   // viewport center X (relative to container)
+        const vpY = -40;    // viewport center Y
+        const vpR = 240;    // viewport radius
+        const pX  = 215;    // right panel center X
+        const pW  = 450;    // right panel width
+        const pH  = 680;    // right panel height
+        const pL  = pX - pW / 2;
+        const pT  = -pH / 2;
 
-        // ── LEFT PANEL: Circular viewport ──
-        const viewBg = this.add.graphics();
-        viewBg.fillStyle(0x080810, 1);
-        viewBg.fillCircle(vpX, vpY, vpR);
-        viewBg.lineStyle(12, 0x1A1A2A, 1);
-        viewBg.strokeCircle(vpX, vpY, vpR);
-        viewBg.lineStyle(4, 0x2A3A55, 1);
-        viewBg.strokeCircle(vpX, vpY, vpR - 14);
+        // ── OUTER FRAME ──
+        const frame = this.add.graphics();
+        frame.fillStyle(0x020A06, 0.98);
+        frame.fillRoundedRect(-width / 2 + 18, -height / 2 + 18, width - 36, height - 36, 22);
+        frame.lineStyle(2, 0x0D3A1E, 1);
+        frame.strokeRoundedRect(-width / 2 + 18, -height / 2 + 18, width - 36, height - 36, 22);
+        this.microscopeViewContainer.add(frame);
 
-        // Crosshair / reticle (centered on viewport)
-        const reticle = this.add.graphics();
-        reticle.lineStyle(1, 0x334466, 0.35);
-        reticle.beginPath(); reticle.moveTo(vpX - vpR + 8, vpY); reticle.lineTo(vpX + vpR - 8, vpY); reticle.strokePath();
-        reticle.beginPath(); reticle.moveTo(vpX, vpY - vpR + 8); reticle.lineTo(vpX, vpY + vpR - 8); reticle.strokePath();
-        reticle.strokeCircle(vpX, vpY, 72);
-        reticle.strokeCircle(vpX, vpY, 144);
-        reticle.strokeCircle(vpX, vpY, 216);
+        // Top bar
+        const topBar = this.add.graphics();
+        topBar.fillStyle(0x041408, 1);
+        topBar.fillRoundedRect(-width / 2 + 18, -height / 2 + 18, width - 36, 66, { tl: 22, tr: 22, bl: 0, br: 0 });
+        topBar.lineStyle(1, 0x1A6635, 0.7);
+        topBar.beginPath();
+        topBar.moveTo(-width / 2 + 36, -height / 2 + 84);
+        topBar.lineTo(width / 2 - 36, -height / 2 + 84);
+        topBar.strokePath();
+        this.microscopeViewContainer.add(topBar);
 
-        // "Microscope" label above viewport
-        const microscopeLabel = this.add.text(vpX, vpY - vpR - 30, '🔬  MICROSCOPE VIEW', {
-            fontSize: '20px', fontFamily: 'Arial Black',
-            color: '#88AACC', stroke: '#000', strokeThickness: 3
+        const titleText = this.add.text(pX / 2, -height / 2 + 51, '🔬  MICROBIOLOGY LAB  —  SPECIMEN ANALYSIS', {
+            fontSize: '18px', fontFamily: 'Arial Black',
+            color: '#55EE99', stroke: '#001108', strokeThickness: 3
         }).setOrigin(0.5);
+        this.microscopeViewContainer.add(titleText);
 
-        this.microscopeViewContainer.add([viewBg, reticle, microscopeLabel]);
+        // ── VIEWPORT (left column) ──
+        // Outer glow ring
+        const vpGlow = this.add.graphics();
+        vpGlow.lineStyle(18, 0x1A6635, 0.15);
+        vpGlow.strokeCircle(vpX, vpY, vpR + 22);
+        this.microscopeViewContainer.add(vpGlow);
 
-        // Organism graphic — positioned at viewport center, scaled to fit inside
+        // Bezel rings
+        const viewBg = this.add.graphics();
+        viewBg.fillStyle(0x060E08, 1);
+        viewBg.fillCircle(vpX, vpY, vpR + 14);
+        viewBg.lineStyle(8, 0x0B2A14, 1);
+        viewBg.strokeCircle(vpX, vpY, vpR + 10);
+        viewBg.lineStyle(2, 0x22774A, 0.9);
+        viewBg.strokeCircle(vpX, vpY, vpR + 3);
+        // Dark-field interior
+        viewBg.fillStyle(0x030A05, 1);
+        viewBg.fillCircle(vpX, vpY, vpR);
+        this.microscopeViewContainer.add(viewBg);
+
+        // Reticle grid
+        const reticle = this.add.graphics();
+        reticle.lineStyle(1, 0x1A4428, 0.45);
+        reticle.beginPath(); reticle.moveTo(vpX - vpR + 12, vpY); reticle.lineTo(vpX + vpR - 12, vpY); reticle.strokePath();
+        reticle.beginPath(); reticle.moveTo(vpX, vpY - vpR + 12); reticle.lineTo(vpX, vpY + vpR - 12); reticle.strokePath();
+        reticle.strokeCircle(vpX, vpY, vpR * 0.32);
+        reticle.strokeCircle(vpX, vpY, vpR * 0.62);
+        reticle.strokeCircle(vpX, vpY, vpR * 0.90);
+        // Corner crosshair ticks
+        for (let a = 0; a < 4; a++) {
+            const ang = (a / 4) * Math.PI * 2;
+            const ix = vpX + Math.cos(ang) * (vpR - 20);
+            const iy = vpY + Math.sin(ang) * (vpR - 20);
+            const ox = vpX + Math.cos(ang) * (vpR - 4);
+            const oy = vpY + Math.sin(ang) * (vpR - 4);
+            reticle.lineStyle(1.5, 0x33AA66, 0.6);
+            reticle.beginPath(); reticle.moveTo(ix, iy); reticle.lineTo(ox, oy); reticle.strokePath();
+        }
+        this.microscopeViewContainer.add(reticle);
+
+        // Magnification badge (bottom-left of viewport)
+        const magBg = this.add.graphics();
+        magBg.fillStyle(0x041408, 0.88);
+        magBg.fillRoundedRect(vpX - vpR + 8, vpY + vpR - 32, 88, 24, 5);
+        magBg.lineStyle(1, 0x22774A, 0.7);
+        magBg.strokeRoundedRect(vpX - vpR + 8, vpY + vpR - 32, 88, 24, 5);
+        this.microscopeViewContainer.add(magBg);
+        this.microscopeViewContainer.add(
+            this.add.text(vpX - vpR + 52, vpY + vpR - 20, '400×  OIL', {
+                fontSize: '11px', fontFamily: 'Arial Black', color: '#44CC77'
+            }).setOrigin(0.5)
+        );
+
+        // Organism graphic — positioned at viewport center, scaled to fit
         this.currentOrganismGraphic = this.add.graphics();
         this.currentOrganismGraphic.x = vpX;
         this.currentOrganismGraphic.y = vpY;
-        this.currentOrganismGraphic.setScale((vpR - 8) / 300);
+        this.currentOrganismGraphic.setScale((vpR - 10) / 300);
         this.microscopeViewContainer.add(this.currentOrganismGraphic);
 
-        // ── RIGHT PANEL: dark background ──
+        // ── DISH SELECTOR (below viewport) ──
+        const dishRowY = vpY + vpR + 78;
+        const dishLabel = this.add.text(vpX, dishRowY - 42, 'SELECT SAMPLE DISH', {
+            fontSize: '11px', fontFamily: 'Arial Black',
+            color: '#2A6644', letterSpacing: 3
+        }).setOrigin(0.5);
+        this.microscopeViewContainer.add(dishLabel);
+        this.createDishSelector(vpX, dishRowY);
+
+        // ── RIGHT PANEL ──
         const panelBg = this.add.graphics();
-        panelBg.fillStyle(0x06060F, 0.96);
-        panelBg.fillRoundedRect(panelL, panelT, panelW, panelH, 20);
-        panelBg.lineStyle(2, 0x2A3A5A, 0.9);
-        panelBg.strokeRoundedRect(panelL, panelT, panelW, panelH, 20);
+        panelBg.fillStyle(0x040D07, 0.97);
+        panelBg.fillRoundedRect(pL, pT, pW, pH, 16);
+        panelBg.lineStyle(2, 0x1A5530, 0.9);
+        panelBg.strokeRoundedRect(pL, pT, pW, pH, 16);
         this.microscopeViewContainer.add(panelBg);
 
-        // Panel header band
-        const headerBg = this.add.graphics();
-        headerBg.fillStyle(0x112244, 0.85);
-        headerBg.fillRoundedRect(panelL, panelT, panelW, 72, { tl: 20, tr: 20, bl: 0, br: 0 });
-        this.microscopeViewContainer.add(headerBg);
+        // Panel header
+        const panelHeader = this.add.graphics();
+        panelHeader.fillStyle(0x081C0E, 1);
+        panelHeader.fillRoundedRect(pL, pT, pW, 62, { tl: 16, tr: 16, bl: 0, br: 0 });
+        panelHeader.lineStyle(1, 0x226640, 0.8);
+        panelHeader.beginPath();
+        panelHeader.moveTo(pL + 20, pT + 62); panelHeader.lineTo(pL + pW - 20, pT + 62);
+        panelHeader.strokePath();
+        this.microscopeViewContainer.add(panelHeader);
 
-        const headerText = this.add.text(panelX, panelT + 36, 'SPECIMEN ANALYSIS', {
-            fontSize: '21px', fontFamily: 'Arial Black',
-            color: '#88CCFF', stroke: '#001133', strokeThickness: 3
-        }).setOrigin(0.5);
-        this.microscopeViewContainer.add(headerText);
+        this.microscopeViewContainer.add(
+            this.add.text(pX, pT + 31, 'ORGANISM PROFILE', {
+                fontSize: '13px', fontFamily: 'Arial Black',
+                color: '#44DD88', letterSpacing: 4
+            }).setOrigin(0.5)
+        );
 
-        // ── Section: Select dish ──
-        const dishSectionLabel = this.add.text(panelX, panelT + 96, 'SELECT SAMPLE DISH', {
-            fontSize: '13px', fontFamily: 'Arial Black', color: '#4466AA',
-            letterSpacing: 2
-        }).setOrigin(0.5);
-        this.microscopeViewContainer.add(dishSectionLabel);
+        // Organism name section
+        this.microscopeViewContainer.add(
+            this.add.text(pX, pT + 100, 'SPECIMEN IDENTIFIED', {
+                fontSize: '10px', fontFamily: 'Arial Black',
+                color: '#1F5535', letterSpacing: 3
+            }).setOrigin(0.5)
+        );
 
-        // Dish selector row
-        this.createDishSelector(panelX, panelT + 170);
-
-        // Divider
-        const div1 = this.add.graphics();
-        div1.lineStyle(1, 0x1A2A44, 1);
-        div1.beginPath();
-        div1.moveTo(panelL + 30, panelT + 240); div1.lineTo(panelL + panelW - 30, panelT + 240);
-        div1.strokePath();
-        this.microscopeViewContainer.add(div1);
-
-        // ── Section: Organism identity ──
-        const identLabel = this.add.text(panelX, panelT + 268, 'ORGANISM UNDER EXAMINATION', {
-            fontSize: '13px', fontFamily: 'Arial Black', color: '#4466AA',
-            letterSpacing: 1
-        }).setOrigin(0.5);
-        this.microscopeViewContainer.add(identLabel);
-
-        this.organismNameText = this.add.text(panelX, panelT + 316, '', {
-            fontSize: '36px', fontFamily: 'Arial Black',
-            color: '#88CCFF', stroke: '#000C22', strokeThickness: 5
+        this.organismNameText = this.add.text(pX, pT + 148, '', {
+            fontSize: '28px', fontFamily: 'Arial Black',
+            color: '#88FFCC', stroke: '#010E06', strokeThickness: 4,
+            align: 'center'
         }).setOrigin(0.5);
         this.microscopeViewContainer.add(this.organismNameText);
 
         // Divider
+        const div1 = this.add.graphics();
+        div1.lineStyle(1, 0x163322, 1);
+        div1.beginPath(); div1.moveTo(pL + 30, pT + 200); div1.lineTo(pL + pW - 30, pT + 200); div1.strokePath();
+        this.microscopeViewContainer.add(div1);
+
+        // Classification section
+        this.microscopeViewContainer.add(
+            this.add.text(pX, pT + 232, 'CLASSIFY THIS ORGANISM', {
+                fontSize: '10px', fontFamily: 'Arial Black',
+                color: '#1F5535', letterSpacing: 3
+            }).setOrigin(0.5)
+        );
+
+        this.createIdentificationButtons(pX, pT + 310);
+
+        // Divider before feedback area
         const div2 = this.add.graphics();
-        div2.lineStyle(1, 0x1A2A44, 1);
-        div2.beginPath();
-        div2.moveTo(panelL + 30, panelT + 360); div2.lineTo(panelL + panelW - 30, panelT + 360);
-        div2.strokePath();
+        div2.lineStyle(1, 0x163322, 1);
+        div2.beginPath(); div2.moveTo(pL + 30, pT + 380); div2.lineTo(pL + pW - 30, pT + 380); div2.strokePath();
         this.microscopeViewContainer.add(div2);
 
-        // ── Section: Classification ──
-        const classifyLabel = this.add.text(panelX, panelT + 390, 'CLASSIFY THIS ORGANISM', {
-            fontSize: '13px', fontFamily: 'Arial Black', color: '#4466AA',
-            letterSpacing: 2
-        }).setOrigin(0.5);
-        this.microscopeViewContainer.add(classifyLabel);
-
-        // Identification buttons
-        this.createIdentificationButtons(panelX, panelT + 466);
-
-        // Divider before feedback
-        const div3 = this.add.graphics();
-        div3.lineStyle(1, 0x1A2A44, 1);
-        div3.beginPath();
-        div3.moveTo(panelL + 30, panelT + 530); div3.lineTo(panelL + panelW - 30, panelT + 530);
-        div3.strokePath();
-        this.microscopeViewContainer.add(div3);
-
-        // ── Back button (top-left of screen) ──
+        // ── BACK BUTTON ──
         const backBtn = this.add.text(
-            -width / 2 + 80, -height / 2 + 38,
-            '← Back to Lab', {
-                fontSize: '20px', fontFamily: 'Arial Black',
-                color: '#FFD700', stroke: '#000', strokeThickness: 3,
-                backgroundColor: '#00000099',
-                padding: { x: 14, y: 8 }
+            -width / 2 + 76, -height / 2 + 51,
+            '← Back', {
+                fontSize: '15px', fontFamily: 'Arial Black',
+                color: '#88FFBB', stroke: '#000', strokeThickness: 3,
+                backgroundColor: '#00000077',
+                padding: { x: 12, y: 7 }
             }
         ).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
-
-        backBtn.on('pointerover', () => this.tweens.add({ targets: backBtn, scale: 1.06, duration: 100 }));
+        backBtn.on('pointerover', () => this.tweens.add({ targets: backBtn, scale: 1.08, duration: 100 }));
         backBtn.on('pointerout',  () => this.tweens.add({ targets: backBtn, scale: 1.0,  duration: 100 }));
-        backBtn.on('pointerdown', () => {
-            if (this.inMicroscopeView) this.exitMicroscopeView();
-        });
+        backBtn.on('pointerdown', () => { if (this.inMicroscopeView) this.exitMicroscopeView(); });
         this.microscopeViewContainer.add(backBtn);
 
         // Show first organism
@@ -1317,20 +1713,20 @@ class Scene4 extends Phaser.Scene {
     // ─── IDENTIFICATION BUTTONS ───────────────────────────────────────────────
 
     createIdentificationButtons(panelCenterX, btnY) {
-        const gap = 168;
+        const gap = 112;
 
         this.beneficialBtn = this.add.text(panelCenterX - gap, btnY, '✓  BENEFICIAL', {
-            fontSize: '24px', fontFamily: 'Arial Black',
-            color: '#FFFFFF', stroke: '#003300', strokeThickness: 4,
-            backgroundColor: '#1A6630',
-            padding: { x: 22, y: 14 }
+            fontSize: '18px', fontFamily: 'Arial Black',
+            color: '#CCFFDD', stroke: '#001A08', strokeThickness: 3,
+            backgroundColor: '#0D4A20',
+            padding: { x: 18, y: 13 }
         }).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
 
         this.harmfulBtn = this.add.text(panelCenterX + gap, btnY, '✗  HARMFUL', {
-            fontSize: '24px', fontFamily: 'Arial Black',
-            color: '#FFFFFF', stroke: '#330000', strokeThickness: 4,
-            backgroundColor: '#662222',
-            padding: { x: 22, y: 14 }
+            fontSize: '18px', fontFamily: 'Arial Black',
+            color: '#FFCCCC', stroke: '#1A0000', strokeThickness: 3,
+            backgroundColor: '#4A0D0D',
+            padding: { x: 18, y: 13 }
         }).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
 
         this.beneficialBtn.on('pointerover', () => this.tweens.add({ targets: this.beneficialBtn, scale: 1.06, duration: 100 }));
@@ -1396,34 +1792,35 @@ class Scene4 extends Phaser.Scene {
         if (this.feedbackBox) { this.feedbackBox.destroy(); this.feedbackBox = null; }
 
         // Positioned in the right panel below the classification buttons
-        const panelX  = 330;
-        const feedY   = 200;   // final resting Y (relative to container center)
-        const slideY  = 228;   // starting Y for slide-in
+        const panelX  = 215;
+        const feedY   = 110;   // final resting Y (relative to container center)
+        const slideY  = 140;   // starting Y for slide-in
 
         this.feedbackBox = this.add.container(panelX, slideY);
 
-        const bgColor     = correct ? 0x001A0A : 0x1A0000;
+        const bgColor     = correct ? 0x021408 : 0x140202;
         const borderColor = correct ? 0x44FF88 : 0xFF4444;
+        const boxW = 410, boxH = 220;
 
-        const boxBg = this.add.rectangle(0, 0, 640, 165, bgColor, 0.97);
+        const boxBg = this.add.rectangle(0, 0, boxW, boxH, bgColor, 0.97);
         const boxBorder = this.add.graphics();
-        boxBorder.lineStyle(3, borderColor, 1);
-        boxBorder.strokeRect(-320, -82, 640, 165);
+        boxBorder.lineStyle(2, borderColor, 1);
+        boxBorder.strokeRect(-boxW / 2, -boxH / 2, boxW, boxH);
 
-        const statusIcon = this.add.text(-285, -22, correct ? '✓' : '✗', {
-            fontSize: '42px', color: correct ? '#44FF88' : '#FF4444'
+        const statusIcon = this.add.text(-boxW / 2 + 34, -14, correct ? '✓' : '✗', {
+            fontSize: '36px', color: correct ? '#44FF88' : '#FF4444'
         }).setOrigin(0.5);
 
-        const quoteText = this.add.text(-240, -36, `Minion: "${org.minionQuote}"`, {
-            fontSize: '15px', fontFamily: 'Arial',
-            color: '#FFFFFF', align: 'left',
-            wordWrap: { width: 520 }
+        const quoteText = this.add.text(-boxW / 2 + 68, -boxH / 2 + 20, `Minion: "${org.minionQuote}"`, {
+            fontSize: '13px', fontFamily: 'Arial',
+            color: '#DDFFEE', align: 'left',
+            wordWrap: { width: boxW - 90 }
         }).setOrigin(0, 0);
 
-        const factText = this.add.text(0, 44, org.fact, {
-            fontSize: '14px', fontFamily: 'Arial',
-            color: correct ? '#88FFBB' : '#FF8888',
-            align: 'center', wordWrap: { width: 610 }
+        const factText = this.add.text(0, boxH / 2 - 36, org.fact, {
+            fontSize: '12px', fontFamily: 'Arial',
+            color: correct ? '#77EEB0' : '#FF8888',
+            align: 'center', wordWrap: { width: boxW - 30 }
         }).setOrigin(0.5);
 
         this.feedbackBox.add([boxBg, boxBorder, statusIcon, quoteText, factText]);
