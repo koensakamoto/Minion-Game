@@ -25,8 +25,8 @@ class ProposalScene extends Phaser.Scene {
 
         // Build the orchestra
         const words = ['Will', 'you', 'be', 'my', 'girlfriend?'];
-        // align feet (localY=57 * scale=0.68 = 38.8) to stage lip (height*0.785)
-        const minionBaseY = height * 0.785 - 57 * 0.68;
+        // align feet (localY=57 * scale=0.82 = 46.7) to stage lip (height*0.785)
+        const minionBaseY = height * 0.785 - 57 * 0.82;
         const margin = width * 0.10;
         const usableWidth = width - margin * 2;
 
@@ -144,164 +144,152 @@ class ProposalScene extends Phaser.Scene {
 
     createMinionWithSign(x, y, word) {
         const container = this.add.container(x, y);
-        container.setScale(0.68);
+        container.setScale(0.82);
 
         const isLong = word === 'girlfriend?';
-        const sw = isLong ? 168 : 140;
-        const sh = 74;
+        const sw = isLong ? 130 : 120;
+        const sh = 68;
         const sx = -sw / 2;
-        const signTopY = -252;
-        const signBotY = signTopY + sh;   // -178
-        const signCenterY = signTopY + sh / 2; // -215
+        const signTopY    = -200;
+        const signBotY    = signTopY + sh;  // -132
+        const signCenterY = signTopY + sh / 2; // -166
 
-        // ── SIGN GRAPHICS ──────────────────────────────────────────────
+        // Hand grip positions: bottom corners of the sign
+        const hGripY = signBotY;           // -132 — hands sit at sign bottom
+        const hGripLx = sx + 18;           // left hand x  (inset from corner)
+        const hGripRx = -sx - 18;          // right hand x (inset from corner)
+
+        // ── CARDBOARD SIGN ────────────────────────────────────────────────
         const signG = this.add.graphics();
 
-        // Wooden pole (behind minion) — reaches down to hand-grip at y=-120
-        const poleTop = signBotY;   // -178
-        const poleBot = -120;       // clearly above head top (y=-78)
-        const poleH   = poleBot - poleTop; // 58
-        signG.fillStyle(0x8B5A2B);
-        signG.fillRect(-5, poleTop, 10, poleH);
-        signG.fillStyle(0x6B4520);
-        signG.fillRect(-5, poleTop, 4, poleH);   // left-edge shadow
-        signG.fillStyle(0xAA7040);
-        signG.fillRect(3, poleTop, 3, poleH);    // right-edge highlight
+        // Drop shadow
+        signG.fillStyle(0x000000, 0.22);
+        signG.fillRect(sx + 5, signTopY + 5, sw, sh);
 
-        // Sign shadow
-        signG.fillStyle(0x000000, 0.18);
-        signG.fillRoundedRect(sx + 4, signTopY + 4, sw, sh, 9);
+        // Card face — warm tan/kraft colour
+        signG.fillStyle(0xC8A96E);
+        signG.fillRect(sx, signTopY, sw, sh);
 
-        // Sign board
-        signG.fillStyle(0xFFF5FA);
-        signG.fillRoundedRect(sx, signTopY, sw, sh, 9);
-
-        // Sign inner tint
-        signG.fillStyle(0xFFDDEE, 0.35);
-        signG.fillRoundedRect(sx + 4, signTopY + 4, sw - 8, sh - 8, 6);
-
-        // Sign border
-        signG.lineStyle(3, 0xDD1177, 1);
-        signG.strokeRoundedRect(sx, signTopY, sw, sh, 9);
-
-        // Dot decorations top & bottom edge
-        signG.fillStyle(0xFF69B4);
-        const dotCount = isLong ? 7 : 6;
-        for (let i = 0; i <= dotCount; i++) {
-            const dx = sx + (sw / dotCount) * i;
-            signG.fillCircle(dx, signTopY, 3.5);
-            signG.fillCircle(dx, signTopY + sh, 3.5);
+        // Subtle horizontal grain lines
+        signG.fillStyle(0xAD8D52, 0.45);
+        for (let gy = signTopY + 10; gy < signBotY - 6; gy += 12) {
+            signG.fillRect(sx + 4, gy, sw - 8, 2);
         }
 
-        // ── GROUND SHADOW ───────────────────────────────────────────────
+        // Light face highlight (top-left catch)
+        signG.fillStyle(0xEDD89A, 0.35);
+        signG.fillRect(sx + 3, signTopY + 3, sw - 6, sh / 2 - 4);
+
+        // Dark border
+        signG.lineStyle(3, 0x7A5C28, 1);
+        signG.strokeRect(sx, signTopY, sw, sh);
+
+        // Inner inset border
+        signG.lineStyle(1.5, 0x7A5C28, 0.5);
+        signG.strokeRect(sx + 5, signTopY + 5, sw - 10, sh - 10);
+
+        // ── GROUND SHADOW ─────────────────────────────────────────────────
         const groundShadow = this.add.ellipse(0, 60, 72, 24, 0x000000, 0.3);
 
-        // ── ARMS (raised up to grip pole above head) ──────────────────────
-        // Centered at x=±28 to align with hands at ±26, y=-50 spans shoulder to hands
-        const armL       = this.add.ellipse(-28, -50, 17, 82, 0xFFE135);
-        const armLShadow = this.add.ellipse(-31, -48, 11, 78, 0xD4A01E).setAlpha(0.6);
-        const armR       = this.add.ellipse(28, -50, 17, 82, 0xFFE135);
-        const armRHL     = this.add.ellipse(31, -52, 11, 76, 0xFFF9C4).setAlpha(0.4);
+        // ── ARMS — angled outward from shoulders to sign corners ──────────
+        // Shoulder origin ~(±28, -15); hand grip at (hGripLx/Rx, hGripY)
+        // Midpoint gives arm centre; slight outward rotation for the angle
+        const armCY = ((-15) + hGripY) / 2;   // ≈ -73
+        const armH  = Math.abs(hGripY - (-15)) + 10; // ≈ 127
 
-        // ── BODY ────────────────────────────────────────────────────────
+        const armL       = this.add.ellipse(hGripLx - 4, armCY, 18, armH, 0xFFE135);
+        const armLShadow = this.add.ellipse(hGripLx - 7, armCY + 2, 12, armH - 4, 0xD4A01E).setAlpha(0.6);
+        const armR       = this.add.ellipse(hGripRx + 4, armCY, 18, armH, 0xFFE135);
+        const armRHL     = this.add.ellipse(hGripRx + 7, armCY - 2, 12, armH - 4, 0xFFF9C4).setAlpha(0.4);
+
+        // Tilt arms inward slightly so they angle from wide shoulders to sign corners
+        armL.setRotation(-0.10);
+        armLShadow.setRotation(-0.10);
+        armR.setRotation(0.10);
+        armRHL.setRotation(0.10);
+
+        // ── BODY ──────────────────────────────────────────────────────────
         const bodyBack      = this.add.ellipse(0, 0, 86, 106, 0xD4B81E);
         const bodyMain      = this.add.ellipse(0, 0, 82, 102, 0xFFE135);
         const bodyShadow    = this.add.ellipse(-21, 2, 36, 96, 0xC89A18).setAlpha(0.65);
         const bodyHighlight = this.add.ellipse(19, -6, 32, 82, 0xFFF9C4).setAlpha(0.5);
         const bodyShine     = this.add.ellipse(24, -18, 18, 42, 0xFFFFDD).setAlpha(0.6);
 
-        // ── OVERALLS ────────────────────────────────────────────────────
+        // ── OVERALLS ──────────────────────────────────────────────────────
         const overallsBot  = this.add.rectangle(0, 27, 76, 56, 0x2C5AA0);
         const overallsMain = this.add.rectangle(0, 24, 72, 52, 0x4169E1);
         const overallsSh   = this.add.rectangle(-16, 24, 32, 52, 0x2C5AA0).setAlpha(0.6);
         const overallsHL   = this.add.rectangle(16, 20, 26, 47, 0x6B9AFF).setAlpha(0.45);
 
-        // Pocket
         const pocket    = this.add.rectangle(0, 33, 37, 22, 0x2C5AA0);
         const pocketTop = this.add.rectangle(0, 23, 37, 3, 0x1a4080);
 
-        // Straps
         const strapL = this.add.rectangle(-19, -7, 13, 37, 0x2C5AA0);
         const strapR = this.add.rectangle(19, -7, 13, 37, 0x2C5AA0);
 
-        // Strap buttons (rivets)
         const btnL   = this.add.circle(-19, 11, 5, 0x1a1a1a);
         const btnLHL = this.add.circle(-18, 10, 2, 0x4a4a4a);
         const btnR   = this.add.circle(19, 11, 5, 0x1a1a1a);
         const btnRHL = this.add.circle(20, 10, 2, 0x4a4a4a);
 
-        // ── FEET ────────────────────────────────────────────────────────
+        // ── FEET ──────────────────────────────────────────────────────────
         const footL      = this.add.ellipse(-16, 57, 30, 15, 0x1A1A1A);
         const footR      = this.add.ellipse(16, 57, 30, 15, 0x1A1A1A);
         const footShineL = this.add.ellipse(-14, 53, 13, 7, 0x555555).setAlpha(0.38);
         const footShineR = this.add.ellipse(14, 53, 13, 7, 0x555555).setAlpha(0.38);
 
-        // ── HANDS (black gloves gripping pole) ────────────────────────────
-        const handL   = this.add.ellipse(-26, -80, 32, 16, 0x1A1A1A);
-        const handLSh = this.add.ellipse(-29, -81, 22, 14, 0x000000).setAlpha(0.5);
-        const handR   = this.add.ellipse(26, -80, 32, 16, 0x1A1A1A);
-        const handRHL = this.add.ellipse(29, -81, 22, 14, 0x444444).setAlpha(0.4);
+        // ── HANDS — black gloves gripping the bottom corners of the sign ──
+        const handL   = this.add.ellipse(hGripLx, hGripY, 30, 18, 0x1A1A1A);
+        const handLSh = this.add.ellipse(hGripLx - 3, hGripY + 1, 20, 16, 0x000000).setAlpha(0.5);
+        const handR   = this.add.ellipse(hGripRx, hGripY, 30, 18, 0x1A1A1A);
+        const handRHL = this.add.ellipse(hGripRx + 3, hGripY - 1, 20, 16, 0x444444).setAlpha(0.4);
 
-        // 3-finger bumps on each hand pointing up toward pole
-        const f1L = this.add.circle(-36, -84, 5, 0x1A1A1A);
-        const f2L = this.add.circle(-26, -87, 5, 0x1A1A1A);
-        const f3L = this.add.circle(-16, -84, 5, 0x1A1A1A);
-        const f1R = this.add.circle(16,  -84, 5, 0x1A1A1A);
-        const f2R = this.add.circle(26,  -87, 5, 0x1A1A1A);
-        const f3R = this.add.circle(36,  -84, 5, 0x1A1A1A);
+        // 3-finger bumps pointing up into the sign bottom
+        const f1L = this.add.circle(hGripLx - 10, hGripY - 5, 5, 0x1A1A1A);
+        const f2L = this.add.circle(hGripLx,      hGripY - 8, 5, 0x1A1A1A);
+        const f3L = this.add.circle(hGripLx + 10, hGripY - 5, 5, 0x1A1A1A);
+        const f1R = this.add.circle(hGripRx - 10, hGripY - 5, 5, 0x1A1A1A);
+        const f2R = this.add.circle(hGripRx,      hGripY - 8, 5, 0x1A1A1A);
+        const f3R = this.add.circle(hGripRx + 10, hGripY - 5, 5, 0x1A1A1A);
 
-        // ── HEAD ─────────────────────────────────────────────────────────
+        // ── HEAD ──────────────────────────────────────────────────────────
         const headBack = this.add.circle(0, -53, 27, 0xD4B81E);
         const headMain = this.add.circle(0, -53, 25, 0xFFE135);
         const headSh   = this.add.ellipse(-13, -53, 16, 46, 0xC89A18).setAlpha(0.5);
         const headHL   = this.add.ellipse(11, -60, 12, 20, 0xFFF9C4).setAlpha(0.4);
 
-        // Hair nubs
         const hairBase  = this.add.ellipse(0, -77, 11, 8, 0x3B2D12);
         const hairLeft  = this.add.ellipse(-5, -80, 7, 12, 0x3B2D12);
         const hairRight = this.add.ellipse(5, -80, 7, 12, 0x3B2D12);
 
-        // ── GOGGLES (sized to fit head radius=25) ────────────────────────
-        // Strap: just slightly wider than head diameter (54px vs 50px)
+        // ── GOGGLES ───────────────────────────────────────────────────────
         const goggleStrap  = this.add.rectangle(0, -53, 54, 8, 0x1a1a1a);
         const goggleFOuter = this.add.circle(0, -53, 17, 0x2a2a2a);
         const goggleFInner = this.add.circle(0, -53, 15, 0x1a1a1a);
         const goggleLens   = this.add.circle(0, -53, 12, 0xE8F4F8);
+        const lensGrad     = this.add.ellipse(-3, -57, 15, 9, 0xB0D8F0).setAlpha(0.5);
+        const lensRefl1    = this.add.ellipse(-4, -58, 7, 5, 0xFFFFFF).setAlpha(0.75);
+        const lensRefl2    = this.add.circle(5, -49, 3.5, 0xFFFFFF).setAlpha(0.4);
+        const iris         = this.add.circle(1, -52, 6.5, 0x4A2810);
+        const pupil        = this.add.circle(2, -51, 4, 0x000000);
+        const pupilHL      = this.add.circle(3, -53, 1.6, 0xFFFFFF).setAlpha(0.9);
 
-        // Lens tint gradient
-        const lensGrad  = this.add.ellipse(-3, -57, 15, 9, 0xB0D8F0).setAlpha(0.5);
-
-        // Lens reflections
-        const lensRefl1 = this.add.ellipse(-4, -58, 7, 5, 0xFFFFFF).setAlpha(0.75);
-        const lensRefl2 = this.add.circle(5, -49, 3.5, 0xFFFFFF).setAlpha(0.4);
-
-        // Iris and pupil
-        const iris    = this.add.circle(1, -52, 6.5, 0x4A2810);
-        const pupil   = this.add.circle(2, -51, 4,   0x000000);
-        const pupilHL = this.add.circle(3, -53, 1.6, 0xFFFFFF).setAlpha(0.9);
-
-        // ── MOUTH (Graphics) ─────────────────────────────────────────────
+        // ── MOUTH ─────────────────────────────────────────────────────────
         const mouthG = this.add.graphics();
-
-        // Open mouth cavity
         mouthG.fillStyle(0x1a1a1a, 1);
         mouthG.fillEllipse(0, -35, 26, 13);
         mouthG.fillStyle(0xFFE135, 1);
         mouthG.fillEllipse(0, -33, 26, 9);
-
-        // Teeth (3 white rectangles)
         mouthG.fillStyle(0xFFFFFF, 1);
         mouthG.fillRect(-9, -37, 6, 5);
         mouthG.fillRect(-1.5, -37, 6, 5);
         mouthG.fillRect(6, -37, 6, 5);
-
-        // Smile outline arc
         mouthG.lineStyle(2.5, 0x1a1a1a, 1);
         mouthG.beginPath();
         mouthG.arc(0, -35, 13, 0.25, Math.PI - 0.25, false);
         mouthG.strokePath();
 
-        // ── Z-ORDER ASSEMBLY ─────────────────────────────────────────────
+        // ── Z-ORDER ASSEMBLY ──────────────────────────────────────────────
         container.add([
             signG,
             groundShadow,
@@ -322,17 +310,16 @@ class ProposalScene extends Phaser.Scene {
             mouthG
         ]);
 
-        // Store blink targets for idle animation
         container.blinkTargets = [goggleLens, lensGrad, lensRefl1, lensRefl2, iris, pupil, pupilHL];
 
         // ── WORD TEXT ON SIGN ─────────────────────────────────────────────
-        const fontSize = isLong ? '22px' : '30px';
+        const fontSize = isLong ? '20px' : '28px';
         const wordText = this.add.text(0, signCenterY, word, {
             fontSize,
             fontFamily: 'Arial Black',
-            color: '#CC0055',
-            stroke: '#FFD0EC',
-            strokeThickness: 3
+            color: '#3D1F00',
+            stroke: '#C8A96E',
+            strokeThickness: 2
         }).setOrigin(0.5).setAlpha(0).setScale(0);
 
         container.add(wordText);
