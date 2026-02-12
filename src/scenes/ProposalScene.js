@@ -14,19 +14,19 @@ class ProposalScene extends Phaser.Scene {
 
         // Title fades in
         const title = this.add.text(width / 2, 58, 'MINION HAS A QUESTION...', {
-            fontSize: '36px',
+            fontSize: '34px',
             fontFamily: 'Arial Black',
             color: '#FFFFFF',
-            stroke: '#AA0055',
-            strokeThickness: 7
+            stroke: '#880033',
+            strokeThickness: 6
         }).setOrigin(0.5).setAlpha(0);
 
         this.tweens.add({ targets: title, alpha: 1, duration: 1100, ease: 'Power2' });
 
         // Build the orchestra
         const words = ['Will', 'you', 'be', 'my', 'girlfriend?'];
-        // align feet (localY=57 * scale=0.82 = 46.7) to stage lip (height*0.785)
-        const minionBaseY = height * 0.785 - 57 * 0.82;
+        // align feet (localY=57 * scale=0.92 = 52.4) to stage lip (height*0.785)
+        const minionBaseY = height * 0.785 - 57 * 0.92;
         const margin = width * 0.10;
         const usableWidth = width - margin * 2;
 
@@ -53,33 +53,241 @@ class ProposalScene extends Phaser.Scene {
 
     createBackground(width, height) {
         const g = this.add.graphics();
+        this.drawPastelGradient(g, width, height);
+        this.drawVignette(width, height);
+        this.drawBackgroundFlowers(width, height);
+        this.drawBackgroundHearts(width, height);
+        this.drawSparkles(width, height);
+        this.drawTitleBanner(width, height);
+    }
 
-        // Pink gradient bands
-        const bands = [0xFF9FCE, 0xFF74BA, 0xFF4DA6, 0xFF2692, 0xDD0077];
-        const bandH = height / bands.length;
-        bands.forEach((c, i) => {
-            g.fillStyle(c);
-            g.fillRect(0, i * bandH, width, bandH + 2);
-        });
+    drawVignette(width, height) {
+        // Soft dark edge fade on the sides and top to add depth
+        const vg = this.add.graphics();
+        const edgeW = width * 0.18;
 
-        // Sparkle dots
-        g.fillStyle(0xFFFFFF, 0.5);
-        for (let i = 0; i < 45; i++) {
-            const x = Phaser.Math.Between(0, width);
-            const y = Phaser.Math.Between(0, height * 0.72);
-            g.fillCircle(x, y, Phaser.Math.Between(1, 3.5));
+        // Left fade
+        for (let i = 0; i < 20; i++) {
+            const t = 1 - (i / 20);
+            vg.fillStyle(0xCC4488, t * 0.12);
+            vg.fillRect(i * (edgeW / 20), 0, edgeW / 20 + 1, height * 0.80);
+        }
+        // Right fade
+        for (let i = 0; i < 20; i++) {
+            const t = i / 20;
+            vg.fillStyle(0xCC4488, t * 0.12);
+            vg.fillRect(width - edgeW + i * (edgeW / 20), 0, edgeW / 20 + 1, height * 0.80);
+        }
+        // Top fade
+        for (let i = 0; i < 14; i++) {
+            const t = 1 - (i / 14);
+            vg.fillStyle(0xAA2266, t * 0.10);
+            vg.fillRect(0, i * 6, width, 6);
+        }
+        // Bottom fade — blends sky into stage
+        const fadeH = height * 0.12;
+        const fadeY = height * 0.74;
+        for (let i = 0; i < 24; i++) {
+            const t = i / 24;
+            vg.fillStyle(0x880044, t * 0.28);
+            vg.fillRect(0, fadeY + i * (fadeH / 24), width, fadeH / 24 + 1);
+        }
+    }
+
+    drawSparkles(width, height) {
+        // Small glitter dots scattered across the background
+        const sg = this.add.graphics();
+        const sparkleColors = [0xFFFFFF, 0xFFDDEE, 0xFFAACC, 0xFFEEFF];
+        for (let i = 0; i < 55; i++) {
+            const sx = Phaser.Math.Between(0, width);
+            const sy = Phaser.Math.Between(0, height * 0.73);
+            const sr = Phaser.Math.FloatBetween(1.2, 3.5);
+            const sa = Phaser.Math.FloatBetween(0.3, 0.75);
+            const col = sparkleColors[i % sparkleColors.length];
+            sg.fillStyle(col, sa);
+            sg.fillCircle(sx, sy, sr);
         }
 
-        // Corner ribbon decorations
-        const ribbonColors = [0xCC0066, 0xFF69B4];
-        [0, width].forEach((cx, si) => {
-            ribbonColors.forEach((rc, ri) => {
-                g.fillStyle(rc, 0.5);
-                g.fillTriangle(
-                    cx, 0,
-                    cx + (si === 0 ? 80 : -80), 0,
-                    cx, 80 + ri * 30
-                );
+        // Gentle slow pulse on the whole sparkle layer
+        this.tweens.add({
+            targets: sg,
+            alpha: { from: 1, to: 0.45 },
+            duration: 2800,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+        });
+    }
+
+    drawTitleBanner(width, height) {
+        // Decorative ribbon banner behind the title text
+        const bg = this.add.graphics();
+        const bw = 620;
+        const bh = 64;
+        const bx = width / 2 - bw / 2;
+        const by = 26;
+
+        // Drop shadow
+        bg.fillStyle(0x000000, 0.18);
+        bg.fillRoundedRect(bx + 4, by + 4, bw, bh, 16);
+
+        // Banner fill — deep rose with gradient effect
+        bg.fillStyle(0xCC2266, 0.82);
+        bg.fillRoundedRect(bx, by, bw, bh, 16);
+
+        // Inner highlight
+        bg.fillStyle(0xFF88BB, 0.30);
+        bg.fillRoundedRect(bx + 6, by + 5, bw - 12, bh / 2 - 2, 10);
+
+        // Border
+        bg.lineStyle(2.5, 0xFF44AA, 0.9);
+        bg.strokeRoundedRect(bx, by, bw, bh, 16);
+
+        // Small heart accents on each end of the banner
+        const heartG = this.add.graphics();
+        [[bx + 22, by + bh / 2], [bx + bw - 22, by + bh / 2]].forEach(([hx, hy]) => {
+            this.drawHeart(heartG, hx, hy, 18, 0xFF99CC, 0.9);
+        });
+    }
+
+    drawPastelGradient(g, width, height) {
+        const STEPS = 60;
+        const bandH = height / STEPS;
+        // Soft pastel: light blush → soft pink → gentle rose
+        const stops = [
+            { r: 255, g: 235, b: 245 }, // 0xFFEBF5 very light blush
+            { r: 255, g: 182, b: 220 }, // 0xFFB6DC soft pink
+            { r: 255, g: 140, b: 190 }  // 0xFF8CBE gentle rose
+        ];
+        for (let i = 0; i < STEPS; i++) {
+            const t = i / (STEPS - 1);
+            let r, gv, b;
+            if (t < 0.5) {
+                const t2 = t / 0.5;
+                r  = Math.round(stops[0].r + (stops[1].r - stops[0].r) * t2);
+                gv = Math.round(stops[0].g + (stops[1].g - stops[0].g) * t2);
+                b  = Math.round(stops[0].b + (stops[1].b - stops[0].b) * t2);
+            } else {
+                const t2 = (t - 0.5) / 0.5;
+                r  = Math.round(stops[1].r + (stops[2].r - stops[1].r) * t2);
+                gv = Math.round(stops[1].g + (stops[2].g - stops[1].g) * t2);
+                b  = Math.round(stops[1].b + (stops[2].b - stops[1].b) * t2);
+            }
+            const color = (r << 16) | (gv << 8) | b;
+            g.fillStyle(color, 1);
+            g.fillRect(0, i * bandH, width, bandH + 1);
+        }
+    }
+
+    // Draw a smooth heart using the parametric heart curve
+    drawHeart(g, cx, cy, size, color, alpha) {
+        g.fillStyle(color, alpha);
+        const pts = [];
+        const steps = 64;
+        for (let i = 0; i < steps; i++) {
+            const t = (i / steps) * Math.PI * 2;
+            const px = 16 * Math.pow(Math.sin(t), 3);
+            const py = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            pts.push({ x: cx + px * (size / 17), y: cy + py * (size / 15) });
+        }
+        g.fillPoints(pts, true);
+    }
+
+    // Draw a 5-petal flower
+    drawFlower(g, cx, cy, petalSize, color, centerColor, alpha) {
+        g.fillStyle(color, alpha);
+        for (let p = 0; p < 5; p++) {
+            const angle = (p / 5) * Math.PI * 2 - Math.PI / 2;
+            const px = cx + Math.cos(angle) * petalSize * 0.7;
+            const py = cy + Math.sin(angle) * petalSize * 0.7;
+            // Use a circle per petal — fillEllipse does not support rotation
+            g.fillCircle(px, py, petalSize * 0.5);
+        }
+    }
+
+    drawBackgroundFlowers(width, height) {
+        const flowerData = [
+            { x: width * 0.06, y: height * 0.62, size: 52, color: 0xFFB3DE },
+            { x: width * 0.18, y: height * 0.62, size: 38, color: 0xDDA0DD },
+            { x: width * 0.28, y: height * 0.58, size: 44, color: 0xFFCCF0 },
+            { x: width * 0.48, y: height * 0.66, size: 30, color: 0xFFAACC },
+            { x: width * 0.62, y: height * 0.60, size: 48, color: 0xEEBBFF },
+            { x: width * 0.75, y: height * 0.58, size: 36, color: 0xFFB8D4 },
+            { x: width * 0.88, y: height * 0.64, size: 56, color: 0xFFCCE8 },
+            { x: width * 0.93, y: height * 0.68, size: 34, color: 0xDDB8FF },
+            { x: width * 0.10, y: height * 0.38, size: 28, color: 0xFFAADD },
+            { x: width * 0.38, y: height * 0.30, size: 24, color: 0xFFBBDD },
+            { x: width * 0.82, y: height * 0.38, size: 32, color: 0xEECCFF },
+        ];
+
+        flowerData.forEach((fd, idx) => {
+            const fg = this.add.graphics();
+
+            // Stem
+            const stemH = fd.size * 1.4;
+            fg.lineStyle(fd.size * 0.12, 0x66BB66, 0.55);
+            fg.beginPath();
+            fg.moveTo(fd.x, fd.y + fd.size * 0.4);
+            fg.lineTo(fd.x, fd.y + fd.size * 0.4 + stemH);
+            fg.strokePath();
+
+            // Small leaf off the stem
+            fg.fillStyle(0x55AA55, 0.45);
+            fg.fillEllipse(fd.x + fd.size * 0.22, fd.y + fd.size * 0.85 + stemH * 0.3, fd.size * 0.55, fd.size * 0.22);
+
+            this.drawFlower(fg, fd.x, fd.y, fd.size, fd.color, null, 0.55);
+
+            // Pivot sway from bottom of stem
+            fg.x = 0;
+            fg.y = 0;
+            this.tweens.add({
+                targets: fg,
+                angle: Phaser.Math.Between(-6, 6),
+                duration: 3200 + idx * 380,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut',
+                delay: idx * 150
+            });
+        });
+    }
+
+    drawBackgroundHearts(width, height) {
+        // Large static decorative hearts scattered in background
+        const heartData = [
+            { x: width * 0.05, y: height * 0.25, size: 70,  color: 0xFF85B3, alpha: 0.30 },
+            { x: width * 0.14, y: height * 0.50, size: 48,  color: 0xFF69B4, alpha: 0.25 },
+            { x: width * 0.22, y: height * 0.18, size: 38,  color: 0xFFAACC, alpha: 0.35 },
+            { x: width * 0.33, y: height * 0.62, size: 56,  color: 0xFF1493, alpha: 0.18 },
+            { x: width * 0.45, y: height * 0.12, size: 44,  color: 0xFF69B4, alpha: 0.28 },
+            { x: width * 0.58, y: height * 0.55, size: 62,  color: 0xFF85B3, alpha: 0.22 },
+            { x: width * 0.68, y: height * 0.22, size: 36,  color: 0xFFAACC, alpha: 0.32 },
+            { x: width * 0.78, y: height * 0.48, size: 50,  color: 0xFF69B4, alpha: 0.24 },
+            { x: width * 0.88, y: height * 0.28, size: 66,  color: 0xFF85B3, alpha: 0.26 },
+            { x: width * 0.95, y: height * 0.58, size: 42,  color: 0xFF1493, alpha: 0.20 },
+            // A few smaller accent hearts
+            { x: width * 0.30, y: height * 0.32, size: 22,  color: 0xFFCCDD, alpha: 0.50 },
+            { x: width * 0.55, y: height * 0.35, size: 18,  color: 0xFFBBCC, alpha: 0.45 },
+            { x: width * 0.70, y: height * 0.65, size: 26,  color: 0xFFCCEE, alpha: 0.40 },
+            { x: width * 0.42, y: height * 0.44, size: 20,  color: 0xFFAABB, alpha: 0.38 },
+        ];
+
+        heartData.forEach((hd, idx) => {
+            const hg = this.add.graphics();
+            this.drawHeart(hg, hd.x, hd.y, hd.size, hd.color, hd.alpha);
+
+            // Gentle floating drift
+            const driftY  = Phaser.Math.Between(12, 28);
+            const driftX  = Phaser.Math.Between(-15, 15);
+            this.tweens.add({
+                targets: hg,
+                y: `-=${driftY}`,
+                x: `+=${driftX}`,
+                duration: 3500 + idx * 350,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut',
+                delay: idx * 200
             });
         });
     }
@@ -96,23 +304,6 @@ class ProposalScene extends Phaser.Scene {
         g.fillStyle(0xBB2277);
         g.fillRect(0, stageY, width, 10);
 
-        // Footlights
-        const numLights = 8;
-        for (let i = 0; i < numLights; i++) {
-            const lx = (width / (numLights + 1)) * (i + 1);
-
-            // Glow halo
-            g.fillStyle(0xFFFF99, 0.2);
-            g.fillCircle(lx, stageY + 5, 24);
-
-            // Bulb
-            g.fillStyle(0xFFEE00, 0.95);
-            g.fillCircle(lx, stageY + 5, 9);
-
-            // Rim
-            g.lineStyle(2, 0xBBAA00, 1);
-            g.strokeCircle(lx, stageY + 5, 9);
-        }
     }
 
     createFloatingHearts(width, height) {
@@ -121,18 +312,16 @@ class ProposalScene extends Phaser.Scene {
             callback: () => {
                 if (!this.scene.isActive('ProposalScene')) return;
                 const x = Phaser.Math.Between(30, width - 30);
-                const size = Phaser.Math.Between(13, 26);
-                const heart = this.add.text(x, height * 0.76, '♥', {
-                    fontSize: `${size}px`,
-                    color: '#FF69B4',
-                    stroke: '#FF1493',
-                    strokeThickness: 1
-                });
+                const size = Phaser.Math.Between(14, 28);
+                const colors = [0xFF69B4, 0xFF1493, 0xFF85C2, 0xFF4DAA];
+                const color = colors[Phaser.Math.Between(0, colors.length - 1)];
+                const heart = this.add.graphics();
+                this.drawHeart(heart, x, height * 0.76, size, color, 0.85);
                 this.tweens.add({
                     targets: heart,
-                    y: 10,
+                    y: `-=${height * 0.70}`,
                     alpha: { from: 0.85, to: 0 },
-                    x: x + Phaser.Math.Between(-55, 55),
+                    x: `+=${Phaser.Math.Between(-55, 55)}`,
                     duration: Phaser.Math.Between(3200, 5200),
                     ease: 'Power1',
                     onComplete: () => heart.destroy()
@@ -144,7 +333,7 @@ class ProposalScene extends Phaser.Scene {
 
     createMinionWithSign(x, y, word) {
         const container = this.add.container(x, y);
-        container.setScale(0.82);
+        container.setScale(0.92);
 
         const isLong = word === 'girlfriend?';
         const sw = isLong ? 130 : 120;
@@ -274,19 +463,12 @@ class ProposalScene extends Phaser.Scene {
         const pupil        = this.add.circle(2, -51, 4, 0x000000);
         const pupilHL      = this.add.circle(3, -53, 1.6, 0xFFFFFF).setAlpha(0.9);
 
-        // ── MOUTH ─────────────────────────────────────────────────────────
+        // ── MOUTH — simple curved smile matching minion reference style ────
         const mouthG = this.add.graphics();
-        mouthG.fillStyle(0x1a1a1a, 1);
-        mouthG.fillEllipse(0, -35, 26, 13);
-        mouthG.fillStyle(0xFFE135, 1);
-        mouthG.fillEllipse(0, -33, 26, 9);
-        mouthG.fillStyle(0xFFFFFF, 1);
-        mouthG.fillRect(-9, -37, 6, 5);
-        mouthG.fillRect(-1.5, -37, 6, 5);
-        mouthG.fillRect(6, -37, 6, 5);
+        // Thin smile arc in the lower quarter of the head (head bottom = y=-28)
         mouthG.lineStyle(2.5, 0x1a1a1a, 1);
         mouthG.beginPath();
-        mouthG.arc(0, -35, 13, 0.25, Math.PI - 0.25, false);
+        mouthG.arc(0, -34, 9, 0.2, Math.PI - 0.2, false);
         mouthG.strokePath();
 
         // ── Z-ORDER ASSEMBLY ──────────────────────────────────────────────
@@ -400,106 +582,177 @@ class ProposalScene extends Phaser.Scene {
         const buttonY = height * 0.875;
 
         // === YES BUTTON ===
-        const yesContainer = this.add.container(width / 2, height + 130);
+        const yesContainer = this.add.container(width * 0.30, height + 130);
 
         const yesBg = this.add.graphics();
-        yesBg.fillStyle(0x00BB44, 1);
-        yesBg.fillRoundedRect(-130, -42, 260, 84, 20);
-        yesBg.lineStyle(5, 0x007722, 1);
-        yesBg.strokeRoundedRect(-130, -42, 260, 84, 20);
 
-        // Inner highlight shine
-        yesBg.fillStyle(0x44FF88, 0.28);
-        yesBg.fillRoundedRect(-118, -36, 236, 36, 12);
+        // Outer glow ring
+        yesBg.fillStyle(0xFF4499, 0.20);
+        yesBg.fillRoundedRect(-148, -52, 296, 104, 30);
 
-        const yesLabel = this.add.text(0, 1, '💛  YES!  💛', {
-            fontSize: '40px',
+        // Drop shadow
+        yesBg.fillStyle(0x880033, 0.35);
+        yesBg.fillRoundedRect(-132, -38, 264, 84, 22);
+
+        // Main body — deep rose
+        yesBg.fillStyle(0xEE2277, 1);
+        yesBg.fillRoundedRect(-136, -44, 272, 88, 22);
+
+        // Lighter middle band
+        yesBg.fillStyle(0xFF4499, 1);
+        yesBg.fillRoundedRect(-136, -44, 272, 52, 22);
+
+        // Top shine highlight
+        yesBg.fillStyle(0xFFAACC, 0.45);
+        yesBg.fillRoundedRect(-122, -38, 244, 28, 14);
+
+        // Border
+        yesBg.lineStyle(3, 0xFF88BB, 0.9);
+        yesBg.strokeRoundedRect(-136, -44, 272, 88, 22);
+
+        // Heart accents on each side (drawn into the button)
+        const btnHeartG = this.add.graphics();
+        this.drawHeart(btnHeartG, -100, 0, 28, 0xFFCCDD, 0.75);
+        this.drawHeart(btnHeartG,  100, 0, 28, 0xFFCCDD, 0.75);
+
+        const yesLabel = this.add.text(0, 2, 'YES!', {
+            fontSize: '46px',
             fontFamily: 'Arial Black',
             color: '#FFFFFF',
-            stroke: '#005522',
+            stroke: '#AA0044',
             strokeThickness: 5
         }).setOrigin(0.5);
 
-        yesContainer.add([yesBg, yesLabel]);
-        yesContainer.setSize(260, 84);
+        yesContainer.add([yesBg, btnHeartG, yesLabel]);
+        yesContainer.setSize(272, 88);
         yesContainer.setInteractive({ useHandCursor: true });
 
         // Slide in from below
         this.tweens.add({
             targets: yesContainer,
             y: buttonY,
-            duration: 650,
+            duration: 700,
             ease: 'Back.Out'
         });
 
-        yesContainer.on('pointerover', () => {
+        // Gentle idle pulse after arrival
+        this.time.delayedCall(900, () => {
             this.tweens.add({
                 targets: yesContainer,
-                scaleX: 1.08, scaleY: 1.08,
-                duration: 110, ease: 'Power1'
+                scaleX: 1.04, scaleY: 1.04,
+                duration: 700,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut'
+            });
+        });
+
+        yesContainer.on('pointerover', () => {
+            this.tweens.killTweensOf(yesContainer);
+            this.tweens.add({
+                targets: yesContainer,
+                scaleX: 1.12, scaleY: 1.12,
+                duration: 120, ease: 'Back.Out'
             });
         });
         yesContainer.on('pointerout', () => {
+            this.tweens.killTweensOf(yesContainer);
             this.tweens.add({
                 targets: yesContainer,
                 scaleX: 1, scaleY: 1,
-                duration: 110, ease: 'Power1'
+                duration: 120, ease: 'Power1'
             });
         });
         yesContainer.on('pointerdown', () => {
             this.scene.start('CelebrationScene');
         });
 
-        // === NO BUTTON ===
-        const noX = width * 0.76;
-        const noY = height * 0.935;
+        // === ENTHUSIASTIC YES BUTTON ===
+        const ohYesContainer = this.add.container(width * 0.70, height + 130);
 
-        const noButton = this.add.rectangle(noX, height + 60, 88, 36, 0x777777);
-        noButton.setStrokeStyle(2, 0x444444);
-        noButton.setAlpha(0.8);
-        noButton.setInteractive({ useHandCursor: true });
+        const ohYesBg = this.add.graphics();
 
-        const noLabel = this.add.text(noX, height + 60, 'No...', {
-            fontSize: '18px',
-            fontFamily: 'Arial',
-            color: '#DDDDDD'
+        // Outer glow ring — bigger/brighter than regular yes
+        ohYesBg.fillStyle(0xFF1177, 0.25);
+        ohYesBg.fillRoundedRect(-158, -58, 316, 116, 30);
+
+        // Drop shadow
+        ohYesBg.fillStyle(0x660022, 0.40);
+        ohYesBg.fillRoundedRect(-142, -44, 284, 96, 24);
+
+        // Main body — brighter, more saturated pink
+        ohYesBg.fillStyle(0xFF0066, 1);
+        ohYesBg.fillRoundedRect(-146, -50, 292, 100, 24);
+
+        // Lighter mid band
+        ohYesBg.fillStyle(0xFF3388, 1);
+        ohYesBg.fillRoundedRect(-146, -50, 292, 58, 24);
+
+        // Top shine
+        ohYesBg.fillStyle(0xFF99CC, 0.50);
+        ohYesBg.fillRoundedRect(-130, -44, 260, 30, 14);
+
+        // Border — bright pink
+        ohYesBg.lineStyle(3.5, 0xFFAADD, 1);
+        ohYesBg.strokeRoundedRect(-146, -50, 292, 100, 24);
+
+        // Heart accents — larger than regular yes
+        const ohHeartG = this.add.graphics();
+        this.drawHeart(ohHeartG, -108, 0, 34, 0xFFDDEE, 0.80);
+        this.drawHeart(ohHeartG,  108, 0, 34, 0xFFDDEE, 0.80);
+
+        const ohYesLabel = this.add.text(0, 2, 'OF COURSE!!!', {
+            fontSize: '38px',
+            fontFamily: 'Arial Black',
+            color: '#FFFFFF',
+            stroke: '#990033',
+            strokeThickness: 5
         }).setOrigin(0.5);
 
-        // Slide in from below (delayed)
+        ohYesContainer.add([ohYesBg, ohHeartG, ohYesLabel]);
+        ohYesContainer.setSize(292, 100);
+        ohYesContainer.setInteractive({ useHandCursor: true });
+
+        // Slide in from below — slightly more delay for drama
         this.tweens.add({
-            targets: [noButton, noLabel],
-            y: noY,
-            duration: 450,
-            delay: 350,
-            ease: 'Power2.Out'
+            targets: ohYesContainer,
+            y: buttonY,
+            duration: 750,
+            delay: 120,
+            ease: 'Back.Out'
         });
 
-        // NO button runs away on hover
-        noButton.on('pointerover', () => {
-            const nx = Phaser.Math.Between(80, this.cameras.main.width - 80);
-            const ny = Phaser.Math.Between(
-                this.cameras.main.height * 0.8,
-                this.cameras.main.height - 28
-            );
+        // More energetic idle pulse
+        this.time.delayedCall(1100, () => {
             this.tweens.add({
-                targets: [noButton, noLabel],
-                x: nx, y: ny,
-                duration: 270,
-                ease: 'Power2'
+                targets: ohYesContainer,
+                scaleX: 1.06, scaleY: 1.06,
+                duration: 550,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut'
             });
         });
 
-        noButton.on('pointerdown', () => {
-            const { width: w, height: h } = this.cameras.main;
-            this.add.text(w / 2, h * 0.74, 'Minion sad... but will try again!', {
-                fontSize: '22px',
-                fontFamily: 'Arial Black',
-                color: '#FFFFFF',
-                stroke: '#880044',
-                strokeThickness: 4
-            }).setOrigin(0.5);
-
-            this.time.delayedCall(2000, () => this.scene.restart());
+        ohYesContainer.on('pointerover', () => {
+            this.tweens.killTweensOf(ohYesContainer);
+            this.tweens.add({
+                targets: ohYesContainer,
+                scaleX: 1.14, scaleY: 1.14,
+                duration: 110, ease: 'Back.Out'
+            });
         });
+        ohYesContainer.on('pointerout', () => {
+            this.tweens.killTweensOf(ohYesContainer);
+            this.tweens.add({
+                targets: ohYesContainer,
+                scaleX: 1, scaleY: 1,
+                duration: 110, ease: 'Power1'
+            });
+        });
+        ohYesContainer.on('pointerdown', () => {
+            this.scene.start('CelebrationScene');
+        });
+
     }
 }

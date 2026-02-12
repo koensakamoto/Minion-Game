@@ -1289,90 +1289,117 @@ class Scene1 extends Phaser.Scene {
         const minionContainer = this.add.container(width * 0.667, height * 0.537);
         minionContainer.setScale(1.0); // Increased size - secondary focus character
 
-        // Shadow on floor (extends left-down, larger and softer as foreground element)
-        const minionShadow = this.add.ellipse(-8, 58, 75, 28, 0x000000, 0.35);
+        // Shadow on floor
+        const minionShadow = this.add.ellipse(-5, 94, 90, 14, 0x000000, 0.3);
 
-        // Minion body with realistic shading
-        const bodyBack = this.add.ellipse(0, 0, 84, 104, 0xD4B81E, 1);
-        const bodyMain = this.add.ellipse(0, 0, 80, 100, 0xFFE135, 1);
+        // Legs - denim blue (overalls covering legs), visible below body
+        const minionLegLeft = this.add.rectangle(-16, 72, 18, 22, 0x7AADDB, 1);
+        const minionLegRight = this.add.rectangle(16, 72, 18, 22, 0x7AADDB, 1);
 
-        // Left shadow side
-        const bodyShadow = this.add.ellipse(-20, 0, 35, 95, 0xD4A01E, 0.7);
+        // Black boots
+        const bootLeft = this.add.ellipse(-18, 89, 30, 22, 0x111111, 1);
+        const bootRight = this.add.ellipse(18, 89, 30, 22, 0x111111, 1);
 
-        // Right highlight
-        const bodyHighlight = this.add.ellipse(18, -5, 30, 80, 0xFFF9C4, 0.5);
+        // Minion body - pill/capsule shape (taller than wide)
+        const bodyBack = this.add.ellipse(0, -3, 90, 118, 0xD4B81E, 1);
+        const bodyMain = this.add.ellipse(0, -3, 86, 114, 0xFFE135, 1);
+        const bodyShadow = this.add.ellipse(-20, -1, 28, 108, 0xD4A01E, 0.6);
+        const bodyHighlight = this.add.ellipse(18, -8, 24, 88, 0xFFF9C4, 0.45);
+        const bodyShine = this.add.ellipse(22, -22, 14, 44, 0xFFFFDD, 0.55);
 
-        // Specular highlight
-        const bodyShine = this.add.ellipse(22, -15, 18, 40, 0xFFFFDD, 0.6);
+        // Hair - small black spiky tufts on top of head (body top is ~y=-60)
+        const hairGraphics = this.add.graphics();
+        hairGraphics.fillStyle(0x111111, 1);
+        // Left spike
+        hairGraphics.beginPath();
+        hairGraphics.moveTo(-12, -56);
+        hairGraphics.lineTo(-8, -69);
+        hairGraphics.lineTo(-3, -56);
+        hairGraphics.closePath();
+        hairGraphics.fillPath();
+        // Center spike (tallest)
+        hairGraphics.beginPath();
+        hairGraphics.moveTo(-4, -58);
+        hairGraphics.lineTo(0, -74);
+        hairGraphics.lineTo(5, -58);
+        hairGraphics.closePath();
+        hairGraphics.fillPath();
+        // Right spike
+        hairGraphics.beginPath();
+        hairGraphics.moveTo(4, -56);
+        hairGraphics.lineTo(9, -69);
+        hairGraphics.lineTo(13, -56);
+        hairGraphics.closePath();
+        hairGraphics.fillPath();
 
-        // Overalls with detailed shading
-        const overallsBottom = this.add.rectangle(0, 25, 74, 54, 0x2C5AA0, 1);
-        const overallsMain = this.add.rectangle(0, 22, 70, 50, 0x4169E1, 1);
-        const overallsShadow = this.add.rectangle(-15, 22, 30, 50, 0x2C5AA0, 0.6);
-        const overallsHighlight = this.add.rectangle(15, 18, 25, 45, 0x6B9AFF, 0.5);
+        // Overalls - light denim blue, starts at y=22 leaving chin gap below goggles (y=4)
+        // Dark top border creates clear separation between face and overalls
+        const overallsBorder = this.add.rectangle(0, 22, 60, 4, 0x2a2a2a, 1);
+        const overallsBottom = this.add.rectangle(0, 46, 60, 48, 0x5B8DB8, 1);
+        const overallsMain = this.add.rectangle(0, 44, 56, 44, 0x7AADDB, 1);
+        const overallsShadow = this.add.rectangle(-12, 44, 20, 44, 0x5B8DB8, 0.55);
+        const overallsHighlight = this.add.rectangle(12, 40, 16, 36, 0x9DC4E8, 0.5);
 
-        // Overall straps
-        const strapLeft = this.add.rectangle(-18, -8, 12, 35, 0x2C5AA0, 1);
-        const strapRight = this.add.rectangle(18, -8, 12, 35, 0x2C5AA0, 1);
+        // Straps - run from shoulder (y=0) down to bib top (y=22)
+        const strapLeft = this.add.rectangle(-14, 11, 9, 24, 0x5B8DB8, 1);
+        const strapRight = this.add.rectangle(14, 11, 9, 24, 0x5B8DB8, 1);
 
-        // Strap buttons
-        const buttonLeft = this.add.circle(-18, 10, 5, 0x1a1a1a);
-        const buttonLeftHighlight = this.add.circle(-17, 9, 2, 0x4a4a4a);
-        const buttonRight = this.add.circle(18, 10, 5, 0x1a1a1a);
-        const buttonRightHighlight = this.add.circle(19, 9, 2, 0x4a4a4a);
+        // Strap buttons at top of bib
+        const buttonLeft = this.add.circle(-14, 24, 4, 0x1a1a1a);
+        const buttonLeftHighlight = this.add.circle(-13, 23, 2, 0x4a4a4a);
+        const buttonRight = this.add.circle(14, 24, 4, 0x1a1a1a);
+        const buttonRightHighlight = this.add.circle(15, 23, 2, 0x4a4a4a);
 
-        // Pocket detail
-        const pocket = this.add.rectangle(0, 30, 35, 20, 0x2C5AA0, 1);
-        const pocketTop = this.add.rectangle(0, 21, 35, 3, 0x1a4080, 1);
+        // Pocket
+        const pocket = this.add.rectangle(0, 50, 26, 14, 0x5B8DB8, 1);
+        const pocketTop = this.add.rectangle(0, 43, 26, 3, 0x4a7aa0, 1);
 
-        // Goggles with realistic glass effect
-        const goggleStrap = this.add.rectangle(0, -15, 85, 8, 0x1a1a1a, 1);
-        const goggleFrameOuter = this.add.circle(0, -15, 22, 0x2a2a2a, 1);
-        const goggleFrame = this.add.circle(0, -15, 20, 0x1a1a1a, 1);
-        const goggleLens = this.add.circle(0, -15, 17, 0xE8F4F8, 1);
-
-        // Lens reflection
-        const lensReflection = this.add.circle(-4, -19, 8, 0xFFFFFF, 0.7);
-        const lensReflection2 = this.add.circle(6, -12, 4, 0xFFFFFF, 0.4);
+        // Goggles - single eye (Stuart-style), centered on upper face
+        const goggleStrap = this.add.rectangle(0, -24, 90, 7, 0x1a1a1a, 1);
+        const goggleFrameOuter = this.add.circle(0, -24, 22, 0x2a2a2a, 1);
+        const goggleFrame = this.add.circle(0, -24, 20, 0x888888, 1);
+        const goggleLens = this.add.circle(0, -24, 17, 0xE8F4F8, 1);
+        const lensReflection = this.add.circle(-5, -28, 7, 0xFFFFFF, 0.7);
+        const lensReflection2 = this.add.circle(6, -20, 4, 0xFFFFFF, 0.4);
 
         // Pupil and iris
-        const iris = this.add.circle(2, -14, 9, 0x4A2810, 1);
-        const pupil = this.add.circle(3, -13, 5, 0x000000, 1);
-        const pupilHighlight = this.add.circle(4, -14, 2, 0xFFFFFF, 0.9);
+        const iris = this.add.circle(2, -23, 10, 0x4A2810, 1);
+        const pupil = this.add.circle(3, -22, 6, 0x000000, 1);
+        const pupilHighlight = this.add.circle(5, -24, 2, 0xFFFFFF, 0.9);
 
-        // Mouth with expression
+        // Mouth - smile in chin area between goggle bottom (y=-4) and overalls top (y=22)
         const mouthGraphics = this.add.graphics();
-        mouthGraphics.fillStyle(0x1a1a1a, 1);
-        mouthGraphics.fillEllipse(0, 5, 28, 12);
-        mouthGraphics.fillStyle(0xFFE135, 1);
-        mouthGraphics.fillEllipse(0, 3, 28, 8);
+        mouthGraphics.lineStyle(3.5, 0x1a1a1a, 1);
+        mouthGraphics.beginPath();
+        mouthGraphics.arc(0, 6, 11, 0.25, Math.PI - 0.25, false);
+        mouthGraphics.strokePath();
 
-        // Teeth
-        mouthGraphics.fillStyle(0xFFFFFF, 1);
-        mouthGraphics.fillRect(-8, 3, 6, 4);
-        mouthGraphics.fillRect(-1, 3, 6, 4);
-        mouthGraphics.fillRect(6, 3, 6, 4);
+        // Arms - stubby yellow nubs sticking out from sides
+        const armLeft = this.add.ellipse(-44, 10, 18, 34, 0xFFE135, 1);
+        const armLeftShadow = this.add.ellipse(-47, 11, 10, 32, 0xD4A01E, 0.65);
+        const armRight = this.add.ellipse(44, 10, 18, 34, 0xFFE135, 1);
+        const armRightHighlight = this.add.ellipse(47, 7, 10, 30, 0xFFF9C4, 0.45);
 
-        // Arms
-        const armLeft = this.add.ellipse(-35, 15, 20, 45, 0xFFE135, 1);
-        const armLeftShadow = this.add.ellipse(-38, 15, 10, 43, 0xD4A01E, 0.7);
-        const handLeft = this.add.ellipse(-35, 35, 18, 22, 0xFFE135, 1);
-        const handLeftShadow = this.add.ellipse(-38, 36, 10, 18, 0xD4A01E, 0.6);
-
-        const armRight = this.add.ellipse(35, 15, 20, 45, 0xFFE135, 1);
-        const armRightHighlight = this.add.ellipse(37, 12, 10, 40, 0xFFF9C4, 0.5);
-        const handRight = this.add.ellipse(35, 35, 18, 22, 0xFFE135, 1);
-        const handRightHighlight = this.add.ellipse(37, 33, 9, 18, 0xFFF9C4, 0.4);
+        // Black gloves
+        const gloveLeft = this.add.ellipse(-44, 26, 22, 18, 0x111111, 1);
+        const gloveLeftShine = this.add.ellipse(-42, 23, 8, 6, 0x444444, 0.7);
+        const gloveRight = this.add.ellipse(44, 26, 22, 18, 0x111111, 1);
+        const gloveRightShine = this.add.ellipse(46, 23, 8, 6, 0x444444, 0.7);
 
         // Add all parts to container
         minionContainer.add([
-            minionShadow, bodyBack, bodyMain, bodyShadow, bodyHighlight, bodyShine,
-            armLeft, armLeftShadow, handLeft, handLeftShadow,
-            armRight, armRightHighlight, handRight, handRightHighlight,
-            overallsBottom, overallsMain, overallsShadow, overallsHighlight,
+            minionShadow,
+            minionLegLeft, minionLegRight, bootLeft, bootRight,
+            bodyBack, bodyMain, bodyShadow, bodyHighlight, bodyShine,
+            hairGraphics,
+            armLeft, armLeftShadow, armRight, armRightHighlight,
+            overallsBottom, overallsMain, overallsShadow, overallsHighlight, overallsBorder,
             strapLeft, strapRight, buttonLeft, buttonLeftHighlight, buttonRight, buttonRightHighlight,
-            pocket, pocketTop, goggleStrap, goggleFrameOuter, goggleFrame, goggleLens,
-            lensReflection, lensReflection2, iris, pupil, pupilHighlight, mouthGraphics
+            pocket, pocketTop,
+            goggleStrap, goggleFrameOuter, goggleFrame, goggleLens,
+            lensReflection, lensReflection2, iris, pupil, pupilHighlight,
+            mouthGraphics,
+            gloveLeft, gloveLeftShine, gloveRight, gloveRightShine
         ]);
         minionContainer.setDepth(25); // Foreground layer - most prominent character
 

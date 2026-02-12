@@ -54,7 +54,6 @@ class Scene3 extends Phaser.Scene {
         this.createPollutionParticles();
         this.createBubbleAmbience();
         this.createDraggableItems();
-        this.createMinionDiver();
         this.createProgressUI();
         this.createInstructionHint();
         this.startIdleAnimations();
@@ -795,74 +794,6 @@ class Scene3 extends Phaser.Scene {
                 targets: hint, alpha: 0, duration: 800,
                 onComplete: () => hint.destroy()
             });
-        });
-    }
-
-    // ─── MINION DIVER ─────────────────────────────────────────────────────────
-
-    createMinionDiver() {
-        const minionContainer = this.add.container(960, 870);
-        minionContainer.setScale(0.72);
-
-        const shadow       = this.add.ellipse(0, 72, 80, 28, 0x000000, 0.25);
-        const bodyBack     = this.add.ellipse(0, 0, 84, 104, 0xD4B81E, 1);
-        const bodyMain     = this.add.ellipse(0, 0, 80, 100, 0xFFE135, 1);
-        const bodyShadow   = this.add.ellipse(-20, 0, 35, 95, 0xD4A01E, 0.7);
-        const bodyHighlight= this.add.ellipse(20, 0, 25, 90, 0xFFFF88, 0.4);
-
-        const armLeft  = this.add.ellipse(-50, 20, 20, 45, 0xFFE135, 1);
-        const armRight = this.add.ellipse(50, 20, 20, 45, 0xFFE135, 1);
-        const handLeft = this.add.ellipse(-50, 45, 22, 18, 0xFFE135, 1);
-        const handRight= this.add.ellipse(50, 45, 22, 18, 0xFFE135, 1);
-
-        const overallsMain   = this.add.rectangle(0, 35, 68, 38, 0x2563EB, 1);
-        const overallsShadow = this.add.rectangle(-18, 35, 25, 38, 0x1E40AF, 0.6);
-        const strapLeft  = this.add.rectangle(-15, 0, 12, 50, 0x1E3A8A, 1);
-        const strapRight = this.add.rectangle(15, 0, 12, 50, 0x1E3A8A, 1);
-
-        const flipperLeft  = this.add.ellipse(-28, 68, 65, 16, 0x2A2A2A, 1);
-        const flipperRight = this.add.ellipse(28, 68, 65, 16, 0x2A2A2A, 1);
-
-        const helmetOuter = this.add.circle(0, -15, 48, 0x3A3A3A, 1);
-        const helmetInner = this.add.circle(0, -15, 44, 0x222222, 1);
-        const visor       = this.add.circle(0, -15, 36, 0x87CEEB, 0.38);
-
-        const visorRim = this.add.graphics();
-        visorRim.lineStyle(4, 0x555555, 1);
-        visorRim.strokeCircle(0, -15, 36);
-
-        const visorHighlight = this.add.graphics();
-        visorHighlight.lineStyle(3, 0xFFFFFF, 0.5);
-        visorHighlight.beginPath();
-        visorHighlight.arc(0, -15, 28, -2.4, -0.7, false);
-        visorHighlight.strokePath();
-
-        const hose = this.add.graphics();
-        hose.lineStyle(7, 0x555555, 1);
-        hose.beginPath();
-        hose.moveTo(-48, -15); hose.lineTo(-68, -5);
-        hose.lineTo(-82, 8);   hose.lineTo(-96, 5);
-        hose.strokePath();
-
-        const eye          = this.add.circle(0, -18, 10, 0x78350F, 1);
-        const pupil        = this.add.circle(2, -18, 5, 0x000000, 1);
-        const eyeHighlight = this.add.circle(3, -20, 2, 0xFFFFFF, 1);
-
-        minionContainer.add([
-            shadow, bodyBack, bodyMain, bodyShadow, bodyHighlight,
-            armLeft, handLeft, armRight, handRight,
-            overallsMain, overallsShadow, strapLeft, strapRight,
-            flipperLeft, flipperRight,
-            helmetOuter, helmetInner, visor, visorRim, visorHighlight,
-            hose, eye, pupil, eyeHighlight
-        ]);
-        minionContainer.setDepth(22);
-
-        this.tweens.add({
-            targets: minionContainer,
-            y: 858, duration: 2200,
-            yoyo: true, repeat: -1,
-            ease: 'Sine.easeInOut'
         });
     }
 
