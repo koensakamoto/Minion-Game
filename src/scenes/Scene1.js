@@ -1290,7 +1290,7 @@ class Scene1 extends Phaser.Scene {
         minionContainer.setScale(1.0); // Increased size - secondary focus character
 
         // Shadow on floor
-        const minionShadow = this.add.ellipse(-5, 94, 90, 14, 0x000000, 0.3);
+        const minionShadow = this.add.ellipse(-5, 100, 90, 14, 0x000000, 0.3);
 
         // Legs - denim blue (overalls covering legs), visible below body
         const minionLegLeft = this.add.rectangle(-16, 72, 18, 22, 0x7AADDB, 1);
@@ -1332,27 +1332,124 @@ class Scene1 extends Phaser.Scene {
         hairGraphics.closePath();
         hairGraphics.fillPath();
 
-        // Overalls - light denim blue, starts at y=22 leaving chin gap below goggles (y=4)
-        // Dark top border creates clear separation between face and overalls
-        const overallsBorder = this.add.rectangle(0, 22, 60, 4, 0x2a2a2a, 1);
-        const overallsBottom = this.add.rectangle(0, 46, 60, 48, 0x5B8DB8, 1);
-        const overallsMain = this.add.rectangle(0, 44, 56, 44, 0x7AADDB, 1);
-        const overallsShadow = this.add.rectangle(-12, 44, 20, 44, 0x5B8DB8, 0.55);
-        const overallsHighlight = this.add.rectangle(12, 40, 16, 36, 0x9DC4E8, 0.5);
+        // Overalls - curved polygon following the body's elliptical contour
+        // Body half-width at y=20 is ~39px, tapering to ~0 at y=54 (body bottom)
+        const overallsGraphics = this.add.graphics();
 
-        // Straps - run from shoulder (y=0) down to bib top (y=22)
-        const strapLeft = this.add.rectangle(-14, 11, 9, 24, 0x5B8DB8, 1);
-        const strapRight = this.add.rectangle(14, 11, 9, 24, 0x5B8DB8, 1);
+        // Outer/dark border layer
+        // Sides taper with body to ~y=48, then drop straight down as leg tubes.
+        // This prevents the "pinch" that occurs when following the body all the way to its narrow bottom.
+        overallsGraphics.fillStyle(0x4A7AA0, 1);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(-37, 20);
+        overallsGraphics.lineTo(37, 20);
+        overallsGraphics.lineTo(35, 27);   // right side tapers with body
+        overallsGraphics.lineTo(32, 34);
+        overallsGraphics.lineTo(27, 42);
+        overallsGraphics.lineTo(25, 48);   // stop taper here — body is ~50px wide at this point
+        overallsGraphics.lineTo(25, 83);   // straight down right leg tube
+        overallsGraphics.lineTo(7, 83);    // crotch bottom right
+        overallsGraphics.lineTo(7, 60);    // crotch inner right
+        overallsGraphics.lineTo(-7, 60);   // crotch inner left
+        overallsGraphics.lineTo(-7, 83);   // crotch bottom left
+        overallsGraphics.lineTo(-25, 83);  // left leg bottom
+        overallsGraphics.lineTo(-25, 48);  // straight up left leg tube
+        overallsGraphics.lineTo(-27, 42);  // resume body taper
+        overallsGraphics.lineTo(-32, 34);
+        overallsGraphics.lineTo(-35, 27);
+        overallsGraphics.closePath();
+        overallsGraphics.fillPath();
 
-        // Strap buttons at top of bib
-        const buttonLeft = this.add.circle(-14, 24, 4, 0x1a1a1a);
-        const buttonLeftHighlight = this.add.circle(-13, 23, 2, 0x4a4a4a);
-        const buttonRight = this.add.circle(14, 24, 4, 0x1a1a1a);
-        const buttonRightHighlight = this.add.circle(15, 23, 2, 0x4a4a4a);
+        // Main lighter blue fill (inset ~2px)
+        overallsGraphics.fillStyle(0x7AADDB, 1);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(-35, 21);
+        overallsGraphics.lineTo(35, 21);
+        overallsGraphics.lineTo(33, 28);
+        overallsGraphics.lineTo(30, 35);
+        overallsGraphics.lineTo(25, 43);
+        overallsGraphics.lineTo(23, 49);   // taper stops
+        overallsGraphics.lineTo(23, 82);   // straight down right leg
+        overallsGraphics.lineTo(8, 82);
+        overallsGraphics.lineTo(8, 61);
+        overallsGraphics.lineTo(-8, 61);
+        overallsGraphics.lineTo(-8, 82);
+        overallsGraphics.lineTo(-23, 82);
+        overallsGraphics.lineTo(-23, 49);  // straight up left leg
+        overallsGraphics.lineTo(-25, 43);  // resume taper
+        overallsGraphics.lineTo(-30, 35);
+        overallsGraphics.lineTo(-33, 28);
+        overallsGraphics.closePath();
+        overallsGraphics.fillPath();
+
+        // Left side shadow for roundness
+        overallsGraphics.fillStyle(0x5B8DB8, 0.45);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(-35, 21);
+        overallsGraphics.lineTo(-5, 21);
+        overallsGraphics.lineTo(-5, 60);
+        overallsGraphics.lineTo(-8, 61);
+        overallsGraphics.lineTo(-8, 82);
+        overallsGraphics.lineTo(-23, 82);
+        overallsGraphics.lineTo(-23, 49);
+        overallsGraphics.lineTo(-25, 43);
+        overallsGraphics.lineTo(-30, 35);
+        overallsGraphics.lineTo(-33, 28);
+        overallsGraphics.closePath();
+        overallsGraphics.fillPath();
+
+        // Right highlight
+        overallsGraphics.fillStyle(0x9DC4E8, 0.30);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(8, 21);
+        overallsGraphics.lineTo(28, 21);
+        overallsGraphics.lineTo(33, 28);
+        overallsGraphics.lineTo(30, 35);
+        overallsGraphics.lineTo(23, 46);
+        overallsGraphics.lineTo(15, 49);
+        overallsGraphics.lineTo(8, 44);
+        overallsGraphics.closePath();
+        overallsGraphics.fillPath();
+
+        // Top edge dark separator between face and overalls
+        overallsGraphics.lineStyle(3, 0x2a2a2a, 1);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(-37, 20);
+        overallsGraphics.lineTo(37, 20);
+        overallsGraphics.strokePath();
+
+        // Straps - angled outward to wrap over the rounded shoulders
+        // Bottom attaches to bib, top splays out toward body edge
+        const strapGraphics = this.add.graphics();
+        strapGraphics.fillStyle(0x5B8DB8, 1);
+
+        // Left strap - parallelogram: narrow at bib, fans out to shoulder
+        strapGraphics.beginPath();
+        strapGraphics.moveTo(-18, 20);   // inner bottom (bib)
+        strapGraphics.lineTo(-26, 20);   // outer bottom (bib)
+        strapGraphics.lineTo(-37, -2);   // outer top (shoulder)
+        strapGraphics.lineTo(-29, -2);   // inner top (shoulder)
+        strapGraphics.closePath();
+        strapGraphics.fillPath();
+
+        // Right strap (mirror)
+        strapGraphics.beginPath();
+        strapGraphics.moveTo(18, 20);    // inner bottom (bib)
+        strapGraphics.lineTo(26, 20);    // outer bottom (bib)
+        strapGraphics.lineTo(37, -2);    // outer top (shoulder)
+        strapGraphics.lineTo(29, -2);    // inner top (shoulder)
+        strapGraphics.closePath();
+        strapGraphics.fillPath();
+
+        // Strap buttons at bib connection
+        const buttonLeft = this.add.circle(-22, 21, 4, 0x1a1a1a);
+        const buttonLeftHighlight = this.add.circle(-21, 20, 2, 0x4a4a4a);
+        const buttonRight = this.add.circle(22, 21, 4, 0x1a1a1a);
+        const buttonRightHighlight = this.add.circle(23, 20, 2, 0x4a4a4a);
 
         // Pocket
-        const pocket = this.add.rectangle(0, 50, 26, 14, 0x5B8DB8, 1);
-        const pocketTop = this.add.rectangle(0, 43, 26, 3, 0x4a7aa0, 1);
+        const pocket = this.add.rectangle(0, 48, 28, 14, 0x5B8DB8, 1);
+        const pocketTop = this.add.rectangle(0, 41, 28, 3, 0x4a7aa0, 1);
 
         // Goggles - single eye (Stuart-style), centered on upper face
         const goggleStrap = this.add.rectangle(0, -24, 90, 7, 0x1a1a1a, 1);
@@ -1367,34 +1464,53 @@ class Scene1 extends Phaser.Scene {
         const pupil = this.add.circle(3, -22, 6, 0x000000, 1);
         const pupilHighlight = this.add.circle(5, -24, 2, 0xFFFFFF, 0.9);
 
-        // Mouth - smile in chin area between goggle bottom (y=-4) and overalls top (y=22)
+        // Mouth - smile centered in the chin gap (goggle bottom y=-4, overalls top y=20)
+        // Center at y=8 puts the arc midpoint in the face gap with room above and below
         const mouthGraphics = this.add.graphics();
         mouthGraphics.lineStyle(3.5, 0x1a1a1a, 1);
         mouthGraphics.beginPath();
-        mouthGraphics.arc(0, 6, 11, 0.25, Math.PI - 0.25, false);
+        mouthGraphics.arc(0, 4, 9, 0.2, Math.PI - 0.2, false);
         mouthGraphics.strokePath();
 
-        // Arms - stubby yellow nubs sticking out from sides
-        const armLeft = this.add.ellipse(-44, 10, 18, 34, 0xFFE135, 1);
-        const armLeftShadow = this.add.ellipse(-47, 11, 10, 32, 0xD4A01E, 0.65);
-        const armRight = this.add.ellipse(44, 10, 18, 34, 0xFFE135, 1);
-        const armRightHighlight = this.add.ellipse(47, 7, 10, 30, 0xFFF9C4, 0.45);
+        // Arms - rendered BEHIND the body in z-order so the body naturally
+        // covers the inner edges, creating an organic shoulder connection with no joint visible.
+        const armGraphics = this.add.graphics();
 
-        // Black gloves
-        const gloveLeft = this.add.ellipse(-44, 26, 22, 18, 0x111111, 1);
-        const gloveLeftShine = this.add.ellipse(-42, 23, 8, 6, 0x444444, 0.7);
-        const gloveRight = this.add.ellipse(44, 26, 22, 18, 0x111111, 1);
-        const gloveRightShine = this.add.ellipse(46, 23, 8, 6, 0x444444, 0.7);
+        // Left arm
+        armGraphics.fillStyle(0xD4B81E, 1);          // dark border
+        armGraphics.fillEllipse(-44, 15, 24, 40);
+        armGraphics.fillStyle(0xFFE135, 1);           // main yellow
+        armGraphics.fillEllipse(-43, 14, 22, 38);
+        armGraphics.fillStyle(0xD4A01E, 0.55);        // outer shadow
+        armGraphics.fillEllipse(-50, 16, 10, 36);
+        armGraphics.fillStyle(0xFFF9C4, 0.4);         // inner highlight
+        armGraphics.fillEllipse(-38, 11, 8, 24);
+
+        // Right arm
+        armGraphics.fillStyle(0xD4B81E, 1);
+        armGraphics.fillEllipse(44, 15, 24, 40);
+        armGraphics.fillStyle(0xFFE135, 1);
+        armGraphics.fillEllipse(43, 14, 22, 38);
+        armGraphics.fillStyle(0xFFF9C4, 0.45);        // outer highlight (right side lit)
+        armGraphics.fillEllipse(50, 11, 10, 30);
+        armGraphics.fillStyle(0xD4A01E, 0.4);         // inner shadow
+        armGraphics.fillEllipse(38, 16, 8, 34);
+
+        // Black gloves — at arm bottom (arm center y=14, height 38 → bottom ~y=33)
+        const gloveLeft = this.add.ellipse(-44, 34, 22, 18, 0x111111, 1);
+        const gloveLeftShine = this.add.ellipse(-42, 31, 8, 6, 0x444444, 0.7);
+        const gloveRight = this.add.ellipse(44, 34, 22, 18, 0x111111, 1);
+        const gloveRightShine = this.add.ellipse(46, 31, 8, 6, 0x444444, 0.7);
 
         // Add all parts to container
         minionContainer.add([
             minionShadow,
-            minionLegLeft, minionLegRight, bootLeft, bootRight,
+            bootLeft, bootRight,
+            armGraphics,
             bodyBack, bodyMain, bodyShadow, bodyHighlight, bodyShine,
             hairGraphics,
-            armLeft, armLeftShadow, armRight, armRightHighlight,
-            overallsBottom, overallsMain, overallsShadow, overallsHighlight, overallsBorder,
-            strapLeft, strapRight, buttonLeft, buttonLeftHighlight, buttonRight, buttonRightHighlight,
+            overallsGraphics,
+            strapGraphics, buttonLeft, buttonLeftHighlight, buttonRight, buttonRightHighlight,
             pocket, pocketTop,
             goggleStrap, goggleFrameOuter, goggleFrame, goggleLens,
             lensReflection, lensReflection2, iris, pupil, pupilHighlight,

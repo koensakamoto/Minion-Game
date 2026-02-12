@@ -276,80 +276,162 @@ class Scene5 extends Phaser.Scene {
         this.minionG = g;
         g.setDepth(5);
         this.minionX = 360;
-        this.drawMinionAt(g, this.minionX, 620);
+        // my=545 puts shadow at y=645 (at floor) and hair top at y=471
+        this.drawMinionAt(g, this.minionX, 545);
     }
 
+    // All coordinates relative to (mx, my) — same layout as Scene1 container origin.
     drawMinionAt(g, mx, my) {
         g.clear();
-        // Shadow
-        g.fillStyle(0x000000, 0.2);
-        g.fillEllipse(mx, my + 4, 80, 16);
-        // Body (yellow)
-        g.fillStyle(0xFFD700, 1);
-        g.fillEllipse(mx, my - 55, 74, 110);
-        // Body shading
-        g.fillStyle(0xE6B800, 0.4);
-        g.fillEllipse(mx + 14, my - 50, 28, 90);
-        // Overalls (blue denim)
-        g.fillStyle(0x2255AA, 1);
-        g.fillRoundedRect(mx - 30, my - 22, 60, 38, 6);
-        g.fillStyle(0x1A4488, 0.5);
-        g.fillRoundedRect(mx - 28, my - 22, 18, 38, 4);
-        // Overall straps
-        g.fillStyle(0x2255AA, 1);
-        g.fillRoundedRect(mx - 18, my - 50, 12, 30, 3);
-        g.fillRoundedRect(mx + 6, my - 50, 12, 30, 3);
-        // Overall pocket buttons
-        g.fillStyle(0xCCDDFF, 1);
-        g.fillCircle(mx - 7, my - 32, 3);
-        g.fillCircle(mx + 7, my - 32, 3);
-        // Legs
-        g.fillStyle(0x2255AA, 1);
-        g.fillRoundedRect(mx - 26, my + 14, 22, 38, 6);
-        g.fillRoundedRect(mx + 4, my + 14, 22, 38, 6);
-        // Shoes
+
+        // Shadow on floor
+        g.fillStyle(0x000000, 0.25);
+        g.fillEllipse(mx - 5, my + 100, 90, 14);
+
+        // === BOOTS ===
         g.fillStyle(0x111111, 1);
-        g.fillEllipse(mx - 17, my + 50, 34, 16);
-        g.fillEllipse(mx + 17, my + 50, 34, 16);
-        g.fillStyle(0x333333, 0.5);
-        g.fillEllipse(mx - 15, my + 48, 20, 8);
-        g.fillEllipse(mx + 19, my + 48, 20, 8);
-        // Arms (raised slightly, pointing at desk)
-        g.fillStyle(0xFFD700, 1);
-        g.fillRoundedRect(mx + 28, my - 42, 16, 50, 6);
-        g.fillRoundedRect(mx - 44, my - 38, 16, 44, 6);
-        // Hands
-        g.fillCircle(mx + 36, my + 10, 10);
-        g.fillCircle(mx - 36, my + 8, 10);
-        // Goggles
-        g.fillStyle(0x888888, 1);
-        g.fillRoundedRect(mx - 32, my - 92, 64, 28, 14);
-        g.fillStyle(0xCCEEFF, 0.85);
-        g.fillCircle(mx - 14, my - 79, 12);
-        g.fillCircle(mx + 14, my - 79, 12);
-        g.fillStyle(0x66AADD, 0.4);
-        g.fillCircle(mx - 14, my - 79, 12);
-        g.fillCircle(mx + 14, my - 79, 12);
-        g.fillStyle(0xFFFFFF, 0.7);
-        g.fillCircle(mx - 18, my - 83, 4);
-        g.fillCircle(mx + 10, my - 83, 4);
-        // Goggle bridge
-        g.fillStyle(0x888888, 1);
-        g.fillRect(mx - 3, my - 80, 6, 5);
-        // Head (yellow)
-        g.fillStyle(0xFFD700, 1);
-        g.fillEllipse(mx, my - 95, 70, 44);
-        g.fillStyle(0xE6B800, 0.35);
-        g.fillEllipse(mx + 12, my - 92, 22, 32);
-        // Mouth (happy / surprised)
+        g.fillEllipse(mx - 18, my + 89, 30, 22);
+        g.fillEllipse(mx + 18, my + 89, 30, 22);
+
+        // === ARMS (behind body — body covers inner edges naturally) ===
+        g.fillStyle(0xD4B81E, 1);
+        g.fillEllipse(mx - 44, my + 15, 24, 40);
+        g.fillStyle(0xFFE135, 1);
+        g.fillEllipse(mx - 43, my + 14, 22, 38);
+        g.fillStyle(0xD4A01E, 0.55);
+        g.fillEllipse(mx - 50, my + 16, 10, 36);
+        g.fillStyle(0xFFF9C4, 0.4);
+        g.fillEllipse(mx - 38, my + 11, 8, 24);
+
+        g.fillStyle(0xD4B81E, 1);
+        g.fillEllipse(mx + 44, my + 15, 24, 40);
+        g.fillStyle(0xFFE135, 1);
+        g.fillEllipse(mx + 43, my + 14, 22, 38);
+        g.fillStyle(0xFFF9C4, 0.45);
+        g.fillEllipse(mx + 50, my + 11, 10, 30);
+        g.fillStyle(0xD4A01E, 0.4);
+        g.fillEllipse(mx + 38, my + 16, 8, 34);
+
+        // === BODY (pill/capsule shape) ===
+        g.fillStyle(0xD4B81E, 1);
+        g.fillEllipse(mx, my - 3, 90, 118);
+        g.fillStyle(0xFFE135, 1);
+        g.fillEllipse(mx, my - 3, 86, 114);
+        g.fillStyle(0xD4A01E, 0.6);
+        g.fillEllipse(mx - 20, my - 1, 28, 108);
+        g.fillStyle(0xFFF9C4, 0.45);
+        g.fillEllipse(mx + 18, my - 8, 24, 88);
+        g.fillStyle(0xFFFFDD, 0.55);
+        g.fillEllipse(mx + 22, my - 22, 14, 44);
+
+        // === HAIR (3 black spikes) ===
         g.fillStyle(0x111111, 1);
-        g.fillEllipse(mx, my - 68, 24, 14);
-        g.fillStyle(0xFF6688, 1);
-        g.fillEllipse(mx, my - 66, 18, 8);
-        // Ear
-        g.fillStyle(0xFFD700, 1);
-        g.fillCircle(mx - 34, my - 93, 8);
-        g.fillCircle(mx + 34, my - 93, 8);
+        g.beginPath();
+        g.moveTo(mx - 12, my - 56); g.lineTo(mx - 8, my - 69); g.lineTo(mx - 3, my - 56);
+        g.closePath(); g.fillPath();
+        g.beginPath();
+        g.moveTo(mx - 4, my - 58); g.lineTo(mx, my - 74); g.lineTo(mx + 5, my - 58);
+        g.closePath(); g.fillPath();
+        g.beginPath();
+        g.moveTo(mx + 4, my - 56); g.lineTo(mx + 9, my - 69); g.lineTo(mx + 13, my - 56);
+        g.closePath(); g.fillPath();
+
+        // === OVERALLS (curved polygon following body contour) ===
+        // Outer border
+        g.fillStyle(0x4A7AA0, 1);
+        g.beginPath();
+        g.moveTo(mx - 37, my + 20); g.lineTo(mx + 37, my + 20);
+        g.lineTo(mx + 35, my + 27); g.lineTo(mx + 32, my + 34);
+        g.lineTo(mx + 27, my + 42); g.lineTo(mx + 25, my + 48);
+        g.lineTo(mx + 25, my + 83); g.lineTo(mx + 7,  my + 83);
+        g.lineTo(mx + 7,  my + 60); g.lineTo(mx - 7,  my + 60);
+        g.lineTo(mx - 7,  my + 83); g.lineTo(mx - 25, my + 83);
+        g.lineTo(mx - 25, my + 48); g.lineTo(mx - 27, my + 42);
+        g.lineTo(mx - 32, my + 34); g.lineTo(mx - 35, my + 27);
+        g.closePath(); g.fillPath();
+        // Main fill
+        g.fillStyle(0x7AADDB, 1);
+        g.beginPath();
+        g.moveTo(mx - 35, my + 21); g.lineTo(mx + 35, my + 21);
+        g.lineTo(mx + 33, my + 28); g.lineTo(mx + 30, my + 35);
+        g.lineTo(mx + 25, my + 43); g.lineTo(mx + 23, my + 49);
+        g.lineTo(mx + 23, my + 82); g.lineTo(mx + 8,  my + 82);
+        g.lineTo(mx + 8,  my + 61); g.lineTo(mx - 8,  my + 61);
+        g.lineTo(mx - 8,  my + 82); g.lineTo(mx - 23, my + 82);
+        g.lineTo(mx - 23, my + 49); g.lineTo(mx - 25, my + 43);
+        g.lineTo(mx - 30, my + 35); g.lineTo(mx - 33, my + 28);
+        g.closePath(); g.fillPath();
+        // Left shadow
+        g.fillStyle(0x5B8DB8, 0.45);
+        g.beginPath();
+        g.moveTo(mx - 35, my + 21); g.lineTo(mx - 5, my + 21);
+        g.lineTo(mx - 5,  my + 60); g.lineTo(mx - 8, my + 61);
+        g.lineTo(mx - 8,  my + 82); g.lineTo(mx - 23, my + 82);
+        g.lineTo(mx - 23, my + 49); g.lineTo(mx - 25, my + 43);
+        g.lineTo(mx - 30, my + 35); g.lineTo(mx - 33, my + 28);
+        g.closePath(); g.fillPath();
+        // Right highlight
+        g.fillStyle(0x9DC4E8, 0.30);
+        g.beginPath();
+        g.moveTo(mx + 8, my + 21); g.lineTo(mx + 28, my + 21);
+        g.lineTo(mx + 33, my + 28); g.lineTo(mx + 30, my + 35);
+        g.lineTo(mx + 23, my + 46); g.lineTo(mx + 15, my + 49);
+        g.lineTo(mx + 8,  my + 44);
+        g.closePath(); g.fillPath();
+        // Top dark separator
+        g.lineStyle(3, 0x2a2a2a, 1);
+        g.beginPath(); g.moveTo(mx - 37, my + 20); g.lineTo(mx + 37, my + 20); g.strokePath();
+
+        // === STRAPS (angled outward over shoulders) ===
+        g.fillStyle(0x5B8DB8, 1);
+        g.beginPath();
+        g.moveTo(mx - 18, my + 20); g.lineTo(mx - 26, my + 20);
+        g.lineTo(mx - 37, my - 2);  g.lineTo(mx - 29, my - 2);
+        g.closePath(); g.fillPath();
+        g.beginPath();
+        g.moveTo(mx + 18, my + 20); g.lineTo(mx + 26, my + 20);
+        g.lineTo(mx + 37, my - 2);  g.lineTo(mx + 29, my - 2);
+        g.closePath(); g.fillPath();
+
+        // Strap buttons
+        g.fillStyle(0x1a1a1a, 1); g.fillCircle(mx - 22, my + 21, 4);
+        g.fillStyle(0x4a4a4a, 1); g.fillCircle(mx - 21, my + 20, 2);
+        g.fillStyle(0x1a1a1a, 1); g.fillCircle(mx + 22, my + 21, 4);
+        g.fillStyle(0x4a4a4a, 1); g.fillCircle(mx + 23, my + 20, 2);
+
+        // Pocket
+        g.fillStyle(0x5B8DB8, 1); g.fillRect(mx - 14, my + 41, 28, 14);
+        g.fillStyle(0x4a7aa0, 1); g.fillRect(mx - 14, my + 38, 28, 3);
+
+        // === GOGGLE STRAP ===
+        g.fillStyle(0x1a1a1a, 1);
+        g.fillRect(mx - 45, my - 28, 90, 7);
+
+        // === GOGGLE FRAME ===
+        g.fillStyle(0x2a2a2a, 1); g.fillCircle(mx, my - 24, 22);
+        g.fillStyle(0x888888, 1); g.fillCircle(mx, my - 24, 20);
+
+        // === LENS ===
+        g.fillStyle(0xE8F4F8, 1); g.fillCircle(mx, my - 24, 17);
+        g.fillStyle(0xFFFFFF, 0.7); g.fillCircle(mx - 5, my - 28, 7);
+        g.fillStyle(0xFFFFFF, 0.4); g.fillCircle(mx + 6, my - 20, 4);
+
+        // Iris + pupil
+        g.fillStyle(0x4A2810, 1); g.fillCircle(mx + 2, my - 23, 10);
+        g.fillStyle(0x000000, 1); g.fillCircle(mx + 3, my - 22, 6);
+        g.fillStyle(0xFFFFFF, 0.9); g.fillCircle(mx + 5, my - 24, 2);
+
+        // === MOUTH ===
+        g.lineStyle(3.5, 0x1a1a1a, 1);
+        g.beginPath();
+        g.arc(mx, my + 4, 9, 0.2, Math.PI - 0.2, false);
+        g.strokePath();
+
+        // === GLOVES ===
+        g.fillStyle(0x111111, 1); g.fillEllipse(mx - 44, my + 34, 22, 18);
+        g.fillStyle(0x444444, 0.7); g.fillEllipse(mx - 42, my + 31, 8, 6);
+        g.fillStyle(0x111111, 1); g.fillEllipse(mx + 44, my + 34, 22, 18);
+        g.fillStyle(0x444444, 0.7); g.fillEllipse(mx + 46, my + 31, 8, 6);
     }
 
     // ─── DIALOGUE SYSTEM (same as Scene 4) ───────────────────────────────────

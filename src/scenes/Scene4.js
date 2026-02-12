@@ -95,61 +95,257 @@ class Scene4 extends Phaser.Scene {
         const { width, height } = this.cameras.main;
         const g = this.add.graphics();
 
-        // Ceiling — off-white
-        g.fillGradientStyle(0xF5F5F2, 0xF5F5F2, 0xEAEAE5, 0xEAEAE5, 1);
-        g.fillRect(0, 0, width, 200);
-
-        // Upper wall — cool light gray
-        g.fillGradientStyle(0xDDE4EC, 0xDDE4EC, 0xCDD4DC, 0xCDD4DC, 1);
-        g.fillRect(0, 200, width, 560);
-
-        // Wainscoting band
-        g.fillStyle(0xC8D0D8, 1);
-        g.fillRect(0, 720, width, 32);
-        g.lineStyle(2, 0xB0B8C0, 1);
-        g.beginPath(); g.moveTo(0, 720); g.lineTo(width, 720); g.strokePath();
-        g.beginPath(); g.moveTo(0, 752); g.lineTo(width, 752); g.strokePath();
-
-        // Floor — light tile
-        g.fillGradientStyle(0xE8E8E4, 0xE8E8E4, 0xD8D8D4, 0xD8D8D4, 1);
-        g.fillRect(0, 780, width, height - 780);
-
-        // Floor tile grid
-        g.lineStyle(1, 0xCCCCC8, 0.55);
-        for (let fx = 0; fx < width; fx += 120) {
-            g.beginPath(); g.moveTo(fx, 780); g.lineTo(fx, height); g.strokePath();
+        // ═══════════════════════════════════════════════
+        //  CEILING — institutional drop ceiling tiles
+        // ═══════════════════════════════════════════════
+        const tileW = 120, tileH = 60;
+        const ceilH = 200;
+        // Tile faces
+        for (let tx = 0; tx < width; tx += tileW) {
+            for (let ty = 0; ty < ceilH; ty += tileH) {
+                g.fillStyle(0xF0F0EC, 1);
+                g.fillRect(tx + 1, ty + 1, tileW - 2, tileH - 2);
+                // Subtle inner texture
+                g.fillStyle(0xE8E8E4, 0.4);
+                g.fillRect(tx + 4, ty + 4, tileW - 8, tileH - 8);
+            }
         }
-        for (let fy = 780; fy < height; fy += 120) {
+        // T-bar grid (ceiling frame rails)
+        g.lineStyle(3, 0xC8C8C4, 1);
+        for (let tx = 0; tx <= width; tx += tileW) {
+            g.beginPath(); g.moveTo(tx, 0); g.lineTo(tx, ceilH); g.strokePath();
+        }
+        for (let ty = 0; ty <= ceilH; ty += tileH) {
+            g.beginPath(); g.moveTo(0, ty); g.lineTo(width, ty); g.strokePath();
+        }
+        // T-bar shadow (gives rails a 3D raised look)
+        g.lineStyle(1, 0xB0B0AC, 0.7);
+        for (let tx = 0; tx <= width; tx += tileW) {
+            g.beginPath(); g.moveTo(tx + 2, 0); g.lineTo(tx + 2, ceilH); g.strokePath();
+        }
+        for (let ty = 0; ty <= ceilH; ty += tileH) {
+            g.beginPath(); g.moveTo(0, ty + 2); g.lineTo(width, ty + 2); g.strokePath();
+        }
+
+        // Ceiling-to-wall crown shadow
+        g.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0.22, 0.22, 0, 0);
+        g.fillRect(0, ceilH - 2, width, 16);
+
+        // ═══════════════════════════════════════════════
+        //  WALL — clean pale institutional off-white/sage
+        //  (classic lab / hospital wall color)
+        // ═══════════════════════════════════════════════
+        // Upper wall: light from above fades down
+        g.fillGradientStyle(0xEAEEEB, 0xEAEEEB, 0xD6DDD8, 0xD6DDD8, 1);
+        g.fillRect(0, 214, width, 506);
+
+        // ── Frosted window (upper-right — between shelves & right wall) ──
+        const winX = 1390, winY = 240, winW = 220, winH = 190;
+        // Exterior wall reveal (depth around window)
+        g.fillStyle(0xC4C8C2, 1);
+        g.fillRect(winX - 14, winY - 14, winW + 28, winH + 28);
+        // Frame
+        g.fillStyle(0xD8DCD4, 1);
+        g.fillRect(winX - 8, winY - 8, winW + 16, winH + 16);
+        // Glass panes — frosted blue-white (overcast daylight)
+        g.fillGradientStyle(0xC8DCF0, 0xD4E8F8, 0xB8CCE4, 0xC4D8F0, 1);
+        g.fillRect(winX, winY, winW, winH);
+        // Subtle cloud smear highlight
+        g.fillStyle(0xE8F4FF, 0.35);
+        g.fillRect(winX + 10, winY + 12, winW - 30, 40);
+        // Window cross dividers
+        g.lineStyle(5, 0xCACEC6, 1);
+        g.beginPath(); g.moveTo(winX + winW / 2, winY); g.lineTo(winX + winW / 2, winY + winH); g.strokePath();
+        g.beginPath(); g.moveTo(winX, winY + winH / 2); g.lineTo(winX + winW, winY + winH / 2); g.strokePath();
+        // Frame inner bevel
+        g.lineStyle(2, 0xE8ECE4, 0.8);
+        g.strokeRect(winX, winY, winW, winH);
+        // Window sill
+        g.fillGradientStyle(0xCCCEC8, 0xCCCEC8, 0xB4B6B0, 0xB4B6B0, 1);
+        g.fillRect(winX - 14, winY + winH + 8, winW + 28, 14);
+        g.lineStyle(1, 0xE0E2DC, 0.7);
+        g.beginPath(); g.moveTo(winX - 14, winY + winH + 8); g.lineTo(winX + winW + 14, winY + winH + 8); g.strokePath();
+        // Daylight bleed on wall from window
+        g.fillGradientStyle(0xD8EEFF, 0xD8EEFF, 0xD8EEFF, 0xD8EEFF, 0.09, 0.09, 0, 0);
+        g.fillRect(winX - 60, winY, winW + 120, 300);
+
+        // ── Biohazard awareness poster (upper-left wall) ──
+        const pX = 155, pY = 250, pW = 96, pH = 128;
+        // Poster backing (slight shadow)
+        g.fillStyle(0x000000, 0.12);
+        g.fillRect(pX + 3, pY + 3, pW, pH);
+        // Poster face
+        g.fillStyle(0xFAF6E8, 1);
+        g.fillRect(pX, pY, pW, pH);
+        // Header bar — yellow warning
+        g.fillStyle(0xFFCC00, 1);
+        g.fillRect(pX, pY, pW, 24);
+        // Header text lines (implied)
+        g.fillStyle(0x1A1A00, 1);
+        g.fillRect(pX + 10, pY + 7, 52, 5);
+        g.fillRect(pX + 10, pY + 15, 38, 4);
+        // Biohazard symbol body
+        const bx = pX + pW / 2, by = pY + 76;
+        g.fillStyle(0xFF6600, 1);
+        g.fillCircle(bx, by, 22);
+        g.fillStyle(0xFAF6E8, 1);
+        g.fillCircle(bx, by, 13);
+        g.fillCircle(bx, by, 5);
+        // Three lobes
+        g.fillStyle(0xFF6600, 1);
+        g.fillCircle(bx,      by - 17, 11);
+        g.fillCircle(bx - 15, by + 8,  11);
+        g.fillCircle(bx + 15, by + 8,  11);
+        // Center cutout
+        g.fillStyle(0xFAF6E8, 1);
+        g.fillCircle(bx, by, 7);
+        // Footer text lines
+        g.fillStyle(0xB8A888, 0.7);
+        g.fillRect(pX + 10, pY + 106, pW - 20, 4);
+        g.fillRect(pX + 14, pY + 114, pW - 28, 4);
+        // Poster border
+        g.lineStyle(1, 0xC8C0A0, 1);
+        g.strokeRect(pX, pY, pW, pH);
+        // Tape on corners (masking tape look)
+        g.fillStyle(0xFFFFCC, 0.6);
+        g.fillRect(pX - 4, pY - 6, 20, 8);
+        g.fillRect(pX + pW - 16, pY - 6, 20, 8);
+
+        // ── Emergency eyewash station marker (green sign, right wall) ──
+        const eX = width - 110, eY = 300;
+        g.fillStyle(0x228822, 1);
+        g.fillRect(eX, eY, 72, 44);
+        g.fillStyle(0x00CC00, 0.3);
+        g.fillRect(eX + 2, eY + 2, 68, 20);
+        // Eye icon
+        g.fillStyle(0xFFFFFF, 1);
+        g.fillEllipse(eX + 22, eY + 22, 24, 14);
+        g.fillStyle(0x228822, 1);
+        g.fillCircle(eX + 22, eY + 22, 5);
+        // Water droplets
+        g.fillStyle(0x88DDFF, 1);
+        g.fillCircle(eX + 22, eY + 34, 3);
+        g.fillCircle(eX + 16, eY + 36, 2);
+        g.fillCircle(eX + 28, eY + 36, 2);
+        // Text lines
+        g.fillStyle(0xFFFFFF, 0.9);
+        g.fillRect(eX + 46, eY + 12, 20, 3);
+        g.fillRect(eX + 46, eY + 18, 20, 3);
+        g.fillRect(eX + 46, eY + 24, 14, 3);
+        g.lineStyle(1, 0x116611, 1);
+        g.strokeRect(eX, eY, 72, 44);
+
+        // ═══════════════════════════════════════════════
+        //  WAINSCOTING — raised panel molding
+        // ═══════════════════════════════════════════════
+        g.fillStyle(0xC0C8CA, 1);
+        g.fillRect(0, 720, width, 32);
+        g.lineStyle(2, 0xD8E0E2, 1);
+        g.beginPath(); g.moveTo(0, 720); g.lineTo(width, 720); g.strokePath();
+        g.lineStyle(1, 0xA0A8AA, 0.8);
+        g.beginPath(); g.moveTo(0, 723); g.lineTo(width, 723); g.strokePath();
+        g.lineStyle(2, 0x909899, 1);
+        g.beginPath(); g.moveTo(0, 751); g.lineTo(width, 751); g.strokePath();
+        g.lineStyle(1, 0xC8D0D2, 0.7);
+        g.beginPath(); g.moveTo(0, 748); g.lineTo(width, 748); g.strokePath();
+
+        // ═══════════════════════════════════════════════
+        //  BASEBOARD
+        // ═══════════════════════════════════════════════
+        g.fillGradientStyle(0xA0A6A8, 0xA0A6A8, 0x828888, 0x828888, 1);
+        g.fillRect(0, 752, width, 18);
+        g.lineStyle(1, 0xBEC4C6, 0.9);
+        g.beginPath(); g.moveTo(0, 753); g.lineTo(width, 753); g.strokePath();
+        g.lineStyle(1, 0x686E70, 0.9);
+        g.beginPath(); g.moveTo(0, 769); g.lineTo(width, 769); g.strokePath();
+
+        // ═══════════════════════════════════════════════
+        //  FLOOR — classic lab vinyl checkerboard tile
+        // ═══════════════════════════════════════════════
+        const floorTile = 110;
+        const floorY = 770;
+        const fCols = Math.ceil(width / floorTile) + 1;
+        const fRows = Math.ceil((height - floorY) / floorTile) + 1;
+        for (let row = 0; row < fRows; row++) {
+            for (let col = 0; col < fCols; col++) {
+                const isLight = (row + col) % 2 === 0;
+                g.fillStyle(isLight ? 0xECECE8 : 0xD8D8D4, 1);
+                g.fillRect(col * floorTile, floorY + row * floorTile, floorTile, floorTile);
+            }
+        }
+        // Grout lines
+        g.lineStyle(1, 0xBCBCB8, 0.55);
+        for (let fx = 0; fx <= width; fx += floorTile) {
+            g.beginPath(); g.moveTo(fx, floorY); g.lineTo(fx, height); g.strokePath();
+        }
+        for (let fy = floorY; fy <= height; fy += floorTile) {
             g.beginPath(); g.moveTo(0, fy); g.lineTo(width, fy); g.strokePath();
         }
-
-        // Vignette edges
-        const vig = this.add.graphics();
-        vig.fillStyle(0x000000, 0.16);
-        vig.fillRect(0, 0, 160, height);
-        vig.fillRect(width - 160, 0, 160, height);
-        vig.setDepth(0);
+        // Floor front shadow (bench base)
+        g.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0.14, 0.14, 0, 0);
+        g.fillRect(130, 968, width - 260, 18);
 
         g.setDepth(0);
 
-        // Overhead fluorescent lights
+        // ═══════════════════════════════════════════════
+        //  FLUORESCENT LIGHTS — fixtures + cone beams
+        // ═══════════════════════════════════════════════
         for (let lx = 240; lx < width; lx += 480) {
+            // Light cone — trapezoid shape, faint warm white
+            const coneG = this.add.graphics();
+            // Inner bright core cone
+            coneG.fillStyle(0xFFFFF0, 0.09);
+            coneG.fillPoints([
+                { x: lx - 70,  y: 32 },
+                { x: lx + 70,  y: 32 },
+                { x: lx + 240, y: 760 },
+                { x: lx - 240, y: 760 }
+            ], true);
+            // Outer diffuse halo cone
+            coneG.fillStyle(0xFFFFF0, 0.04);
+            coneG.fillPoints([
+                { x: lx - 100, y: 32 },
+                { x: lx + 100, y: 32 },
+                { x: lx + 350, y: 760 },
+                { x: lx - 350, y: 760 }
+            ], true);
+            coneG.setDepth(0);
+
+            // Fixture housing
             const fixture = this.add.graphics();
-            // Housing
-            fixture.fillStyle(0xD0D0CC, 1);
-            fixture.fillRect(lx - 90, 8, 180, 24);
-            // Bulb panel
+            fixture.fillStyle(0xCCCCC8, 1);
+            fixture.fillRect(lx - 92, 6, 184, 26);
+            // End caps
+            fixture.fillStyle(0xB8B8B4, 1);
+            fixture.fillRect(lx - 92, 6, 10, 26);
+            fixture.fillRect(lx + 82, 6, 10, 26);
+            // Bulb tube
             fixture.fillStyle(0xFFFFF8, 1);
-            fixture.fillRect(lx - 86, 10, 172, 18);
+            fixture.fillRect(lx - 82, 9, 164, 18);
+            // Fixture frame
+            fixture.lineStyle(1, 0xAAAAAA, 1);
+            fixture.strokeRect(lx - 92, 6, 184, 26);
             fixture.setDepth(1);
 
-            // Soft glow
-            const glow = this.add.rectangle(lx, 19, 170, 16, 0xFFFFDD, 0.3).setDepth(1);
+            // Animated flicker glow
+            const glow = this.add.rectangle(lx, 18, 162, 16, 0xFFFFCC, 0.32).setDepth(1);
             this.tweens.add({
-                targets: glow, alpha: 0.12,
-                duration: 3200 + lx * 0.4, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+                targets: glow, alpha: 0.10,
+                duration: 2800 + lx * 0.5, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
             });
         }
+
+        // ═══════════════════════════════════════════════
+        //  VIGNETTE (corners/edges darken)
+        // ═══════════════════════════════════════════════
+        const vig = this.add.graphics();
+        vig.fillStyle(0x000000, 0.20);
+        vig.fillRect(0, 0, 140, height);
+        vig.fillRect(width - 140, 0, 140, height);
+        // Top corner darkening
+        vig.fillStyle(0x000000, 0.10);
+        vig.fillRect(0, 0, width, 30);
+        vig.setDepth(0);
     }
 
     // ─── LAB BENCH ───────────────────────────────────────────────────────────
@@ -158,43 +354,93 @@ class Scene4 extends Phaser.Scene {
         const { width } = this.cameras.main;
         const g = this.add.graphics();
 
-        // Bench top surface
-        g.fillGradientStyle(0x4A4A52, 0x4A4A52, 0x3A3A42, 0x3A3A42, 1);
-        g.fillRect(110, 758, width - 220, 42);
+        // ── Backsplash (back wall strip behind bench top) ──
+        g.fillGradientStyle(0xC8C8CC, 0xC8C8CC, 0xB0B0B4, 0xB0B0B4, 1);
+        g.fillRect(110, 730, width - 220, 30);
+        g.lineStyle(1, 0xA0A0A4, 0.8);
+        g.strokeRect(110, 730, width - 220, 30);
 
-        // Surface edge highlight
-        g.lineStyle(2, 0x6A6A72, 1);
-        g.beginPath(); g.moveTo(110, 758); g.lineTo(width - 110, 758); g.strokePath();
+        // ── Bench top surface (lighter epoxy-resin lab gray) ──
+        g.fillGradientStyle(0xD4D4D8, 0xD4D4D8, 0xBCBCC0, 0xBCBCC0, 1);
+        g.fillRect(110, 758, width - 220, 38);
+
+        // Top surface highlight line
+        g.lineStyle(2, 0xE8E8EC, 0.9);
+        g.beginPath(); g.moveTo(110, 759); g.lineTo(width - 110, 759); g.strokePath();
 
         // Reflection strip
-        g.fillStyle(0x5A5A62, 0.45);
-        g.fillRect(120, 760, width - 240, 9);
+        g.fillStyle(0xE0E0E4, 0.5);
+        g.fillRect(120, 761, width - 240, 8);
 
-        // Bench front panel
-        g.fillGradientStyle(0x383840, 0x383840, 0x2A2A32, 0x2A2A32, 1);
-        g.fillRect(110, 800, width - 220, 175);
+        // ── Surface front edge (gives thickness) ──
+        g.fillGradientStyle(0xA8A8AC, 0xA8A8AC, 0x909094, 0x909094, 1);
+        g.fillRect(110, 796, width - 220, 10);
+        g.lineStyle(1, 0x808084, 0.8);
+        g.strokeRect(110, 796, width - 220, 10);
 
-        // Bench legs
-        g.fillStyle(0x2A2A32, 1);
+        // ── Bench front panel ──
+        g.fillGradientStyle(0x3C3C44, 0x3C3C44, 0x2C2C34, 0x2C2C34, 1);
+        g.fillRect(110, 806, width - 220, 162);
+
+        // Horizontal seam lines dividing the panel
+        g.lineStyle(1, 0x505058, 0.6);
+        for (const sy of [860, 914]) {
+            g.beginPath(); g.moveTo(118, sy); g.lineTo(width - 118, sy); g.strokePath();
+        }
+
+        // Vertical seam lines
+        g.lineStyle(1, 0x484850, 0.5);
+        for (const sx of [width / 2 - 140, width / 2 + 140]) {
+            g.beginPath(); g.moveTo(sx, 806); g.lineTo(sx, 968); g.strokePath();
+        }
+
+        // ── Bench legs ──
+        g.fillStyle(0x28282E, 1);
         for (const lx of [220, width - 220]) {
-            g.fillRect(lx - 20, 800, 40, 175);
+            g.fillRect(lx - 20, 806, 40, 162);
         }
         for (const lx of [width / 2 - 140, width / 2 + 140]) {
-            g.fillRect(lx - 16, 800, 32, 175);
+            g.fillRect(lx - 16, 806, 32, 162);
         }
 
-        // Under-bench drawer bank (left of center)
-        g.fillStyle(0x3A3A40, 1);
-        g.fillRect(340, 808, 290, 145);
+        // ── Left drawer bank ──
+        g.fillStyle(0x383840, 1);
+        g.fillRect(340, 814, 290, 140);
         for (let di = 0; di < 3; di++) {
-            g.fillStyle(0x454550, 1);
-            g.fillRect(348, 816 + di * 44, 274, 38);
-            g.lineStyle(1, 0x5A5A62, 0.75);
-            g.strokeRect(348, 816 + di * 44, 274, 38);
-            // Drawer handle
-            g.fillStyle(0x888890, 1);
-            g.fillRoundedRect(472, 831 + di * 44, 30, 8, 3);
+            const dy = 822 + di * 43;
+            // Drawer face
+            g.fillGradientStyle(0x48484E, 0x48484E, 0x3E3E46, 0x3E3E46, 1);
+            g.fillRect(348, dy, 274, 37);
+            g.lineStyle(1, 0x606068, 0.8);
+            g.strokeRect(348, dy, 274, 37);
+            // Bar-style handle
+            g.fillStyle(0x9A9AA2, 1);
+            g.fillRect(445, dy + 15, 80, 7);
+            g.lineStyle(1, 0xB8B8C0, 0.9);
+            g.strokeRect(445, dy + 15, 80, 7);
         }
+
+        // ── Right cabinet bank ──
+        const rx = width - 340 - 290;
+        g.fillStyle(0x383840, 1);
+        g.fillRect(rx, 814, 290, 140);
+        // Two cabinet doors
+        for (let ci = 0; ci < 2; ci++) {
+            const cdx = rx + 8 + ci * 139;
+            g.fillGradientStyle(0x48484E, 0x48484E, 0x3E3E46, 0x3E3E46, 1);
+            g.fillRect(cdx, 822, 131, 124);
+            g.lineStyle(1, 0x606068, 0.8);
+            g.strokeRect(cdx, 822, 131, 124);
+            // Bar-style handle (vertical on cabinet doors)
+            g.fillStyle(0x9A9AA2, 1);
+            g.fillRect(cdx + 60, 868, 11, 36);
+            g.lineStyle(1, 0xB8B8C0, 0.9);
+            g.strokeRect(cdx + 60, 868, 11, 36);
+        }
+
+        // ── Toe-kick strip at base ──
+        g.fillStyle(0x1E1E24, 1);
+        g.fillRect(130, 960, width - 260, 8);
 
         g.setDepth(5);
     }
@@ -683,17 +929,6 @@ class Scene4 extends Phaser.Scene {
             ng.setRotation(n.rot);
         });
 
-        // Safety strip
-        g.fillStyle(0xFFCC00, 0.88);
-        g.fillRect(cx - bw / 2 + 8, cy + bh / 2 - 40, bw - 16, 30);
-        g.lineStyle(2, 0xAA8800, 0.75);
-        g.strokeRect(cx - bw / 2 + 8, cy + bh / 2 - 40, bw - 16, 30);
-        const stripeCount = Math.floor((bw - 16) / 20);
-        for (let si = 0; si < stripeCount; si++) {
-            g.fillStyle(0x000000, 0.12);
-            g.fillRect(cx - bw / 2 + 8 + si * 20, cy + bh / 2 - 40, 10, 30);
-        }
-
         g.setDepth(4);
 
         // Sticky note text (rotated to match each note's tilt)
@@ -703,10 +938,6 @@ class Scene4 extends Phaser.Scene {
                 align: 'center', lineSpacing: 4
             }).setOrigin(0.5).setRotation(n.rot).setDepth(5);
         });
-
-        this.add.text(cx, cy + bh / 2 - 25, '⚠  LAB SAFETY FIRST', {
-            fontSize: '13px', fontFamily: 'Arial Black', color: '#222222'
-        }).setOrigin(0.5).setDepth(5);
     }
 
     // ─── LAB COAT ────────────────────────────────────────────────────────────
