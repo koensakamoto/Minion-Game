@@ -1293,12 +1293,12 @@ class Scene1 extends Phaser.Scene {
         const minionShadow = this.add.ellipse(-5, 100, 90, 14, 0x000000, 0.3);
 
         // Legs - denim blue (overalls covering legs), visible below body
-        const minionLegLeft = this.add.rectangle(-16, 72, 18, 22, 0x7AADDB, 1);
-        const minionLegRight = this.add.rectangle(16, 72, 18, 22, 0x7AADDB, 1);
+        const minionLegLeft = this.add.rectangle(-16, 69, 15, 17, 0x7AADDB, 1);
+        const minionLegRight = this.add.rectangle(16, 69, 15, 17, 0x7AADDB, 1);
 
         // Black boots
-        const bootLeft = this.add.ellipse(-18, 89, 30, 22, 0x111111, 1);
-        const bootRight = this.add.ellipse(18, 89, 30, 22, 0x111111, 1);
+        const bootLeft = this.add.ellipse(-18, 83, 26, 19, 0x111111, 1);
+        const bootRight = this.add.ellipse(18, 83, 26, 19, 0x111111, 1);
 
         // Minion body - pill/capsule shape (taller than wide)
         const bodyBack = this.add.ellipse(0, -3, 90, 118, 0xD4B81E, 1);
@@ -1307,28 +1307,34 @@ class Scene1 extends Phaser.Scene {
         const bodyHighlight = this.add.ellipse(18, -8, 24, 88, 0xFFF9C4, 0.45);
         const bodyShine = this.add.ellipse(22, -22, 14, 44, 0xFFFFDD, 0.55);
 
-        // Hair - small black spiky tufts on top of head (body top is ~y=-60)
+        // Hair - tight cluster of spikes on top of head (canonical Minion style)
         const hairGraphics = this.add.graphics();
         hairGraphics.fillStyle(0x111111, 1);
-        // Left spike
+
+        // Small base connecting all spikes to the scalp
+        hairGraphics.fillRect(-9, -63, 18, 5);
+
+        // Left spike (shortest, tilts slightly left)
         hairGraphics.beginPath();
-        hairGraphics.moveTo(-12, -56);
-        hairGraphics.lineTo(-8, -69);
-        hairGraphics.lineTo(-3, -56);
+        hairGraphics.moveTo(-9, -61);
+        hairGraphics.lineTo(-10, -73);
+        hairGraphics.lineTo(-4, -61);
         hairGraphics.closePath();
         hairGraphics.fillPath();
-        // Center spike (tallest)
+
+        // Center spike (tallest, straight up)
         hairGraphics.beginPath();
-        hairGraphics.moveTo(-4, -58);
-        hairGraphics.lineTo(0, -74);
-        hairGraphics.lineTo(5, -58);
+        hairGraphics.moveTo(-4, -61);
+        hairGraphics.lineTo(-1, -79);
+        hairGraphics.lineTo(4, -61);
         hairGraphics.closePath();
         hairGraphics.fillPath();
-        // Right spike
+
+        // Right spike (same height as left, tilts slightly right)
         hairGraphics.beginPath();
-        hairGraphics.moveTo(4, -56);
-        hairGraphics.lineTo(9, -69);
-        hairGraphics.lineTo(13, -56);
+        hairGraphics.moveTo(4, -61);
+        hairGraphics.lineTo(10, -73);
+        hairGraphics.lineTo(9, -61);
         hairGraphics.closePath();
         hairGraphics.fillPath();
 
@@ -1341,60 +1347,60 @@ class Scene1 extends Phaser.Scene {
         // This prevents the "pinch" that occurs when following the body all the way to its narrow bottom.
         overallsGraphics.fillStyle(0x4A7AA0, 1);
         overallsGraphics.beginPath();
-        overallsGraphics.moveTo(-37, 20);
-        overallsGraphics.lineTo(37, 20);
-        overallsGraphics.lineTo(35, 27);   // right side tapers with body
-        overallsGraphics.lineTo(32, 34);
-        overallsGraphics.lineTo(27, 42);
-        overallsGraphics.lineTo(25, 48);   // stop taper here — body is ~50px wide at this point
-        overallsGraphics.lineTo(25, 83);   // straight down right leg tube
-        overallsGraphics.lineTo(7, 83);    // crotch bottom right
-        overallsGraphics.lineTo(7, 60);    // crotch inner right
-        overallsGraphics.lineTo(-7, 60);   // crotch inner left
-        overallsGraphics.lineTo(-7, 83);   // crotch bottom left
-        overallsGraphics.lineTo(-25, 83);  // left leg bottom
-        overallsGraphics.lineTo(-25, 48);  // straight up left leg tube
-        overallsGraphics.lineTo(-27, 42);  // resume body taper
-        overallsGraphics.lineTo(-32, 34);
-        overallsGraphics.lineTo(-35, 27);
+        overallsGraphics.moveTo(-41, 20);
+        overallsGraphics.lineTo(41, 20);
+        overallsGraphics.lineTo(39, 27);   // right side tapers with body curve
+        overallsGraphics.lineTo(35, 34);
+        overallsGraphics.lineTo(29, 42);
+        overallsGraphics.lineTo(22, 48);   // stop taper here — matches body width
+        overallsGraphics.lineTo(22, 76);   // straight down right leg tube
+        overallsGraphics.lineTo(7, 76);    // crotch bottom right
+        overallsGraphics.lineTo(7, 57);    // crotch inner right
+        overallsGraphics.lineTo(-7, 57);   // crotch inner left
+        overallsGraphics.lineTo(-7, 76);   // crotch bottom left
+        overallsGraphics.lineTo(-22, 76);  // left leg bottom
+        overallsGraphics.lineTo(-22, 48);  // straight up left leg tube
+        overallsGraphics.lineTo(-29, 42);  // resume body taper
+        overallsGraphics.lineTo(-35, 34);
+        overallsGraphics.lineTo(-39, 27);
         overallsGraphics.closePath();
         overallsGraphics.fillPath();
 
         // Main lighter blue fill (inset ~2px)
         overallsGraphics.fillStyle(0x7AADDB, 1);
         overallsGraphics.beginPath();
-        overallsGraphics.moveTo(-35, 21);
-        overallsGraphics.lineTo(35, 21);
-        overallsGraphics.lineTo(33, 28);
-        overallsGraphics.lineTo(30, 35);
-        overallsGraphics.lineTo(25, 43);
-        overallsGraphics.lineTo(23, 49);   // taper stops
-        overallsGraphics.lineTo(23, 82);   // straight down right leg
-        overallsGraphics.lineTo(8, 82);
-        overallsGraphics.lineTo(8, 61);
-        overallsGraphics.lineTo(-8, 61);
-        overallsGraphics.lineTo(-8, 82);
-        overallsGraphics.lineTo(-23, 82);
-        overallsGraphics.lineTo(-23, 49);  // straight up left leg
-        overallsGraphics.lineTo(-25, 43);  // resume taper
-        overallsGraphics.lineTo(-30, 35);
-        overallsGraphics.lineTo(-33, 28);
+        overallsGraphics.moveTo(-39, 21);
+        overallsGraphics.lineTo(39, 21);
+        overallsGraphics.lineTo(37, 28);
+        overallsGraphics.lineTo(33, 35);
+        overallsGraphics.lineTo(27, 43);
+        overallsGraphics.lineTo(20, 49);   // taper stops
+        overallsGraphics.lineTo(20, 75);   // straight down right leg
+        overallsGraphics.lineTo(8, 75);
+        overallsGraphics.lineTo(8, 58);
+        overallsGraphics.lineTo(-8, 58);
+        overallsGraphics.lineTo(-8, 75);
+        overallsGraphics.lineTo(-20, 75);
+        overallsGraphics.lineTo(-20, 49);  // straight up left leg
+        overallsGraphics.lineTo(-27, 43);  // resume taper
+        overallsGraphics.lineTo(-33, 35);
+        overallsGraphics.lineTo(-37, 28);
         overallsGraphics.closePath();
         overallsGraphics.fillPath();
 
         // Left side shadow for roundness
         overallsGraphics.fillStyle(0x5B8DB8, 0.45);
         overallsGraphics.beginPath();
-        overallsGraphics.moveTo(-35, 21);
+        overallsGraphics.moveTo(-39, 21);
         overallsGraphics.lineTo(-5, 21);
-        overallsGraphics.lineTo(-5, 60);
-        overallsGraphics.lineTo(-8, 61);
-        overallsGraphics.lineTo(-8, 82);
-        overallsGraphics.lineTo(-23, 82);
-        overallsGraphics.lineTo(-23, 49);
-        overallsGraphics.lineTo(-25, 43);
-        overallsGraphics.lineTo(-30, 35);
-        overallsGraphics.lineTo(-33, 28);
+        overallsGraphics.lineTo(-5, 57);
+        overallsGraphics.lineTo(-8, 58);
+        overallsGraphics.lineTo(-8, 75);
+        overallsGraphics.lineTo(-20, 75);
+        overallsGraphics.lineTo(-20, 49);
+        overallsGraphics.lineTo(-27, 43);
+        overallsGraphics.lineTo(-33, 35);
+        overallsGraphics.lineTo(-37, 28);
         overallsGraphics.closePath();
         overallsGraphics.fillPath();
 
@@ -1402,10 +1408,10 @@ class Scene1 extends Phaser.Scene {
         overallsGraphics.fillStyle(0x9DC4E8, 0.30);
         overallsGraphics.beginPath();
         overallsGraphics.moveTo(8, 21);
-        overallsGraphics.lineTo(28, 21);
-        overallsGraphics.lineTo(33, 28);
-        overallsGraphics.lineTo(30, 35);
-        overallsGraphics.lineTo(23, 46);
+        overallsGraphics.lineTo(38, 21);
+        overallsGraphics.lineTo(37, 28);
+        overallsGraphics.lineTo(33, 35);
+        overallsGraphics.lineTo(25, 44);
         overallsGraphics.lineTo(15, 49);
         overallsGraphics.lineTo(8, 44);
         overallsGraphics.closePath();
@@ -1414,8 +1420,8 @@ class Scene1 extends Phaser.Scene {
         // Top edge dark separator between face and overalls
         overallsGraphics.lineStyle(3, 0x2a2a2a, 1);
         overallsGraphics.beginPath();
-        overallsGraphics.moveTo(-37, 20);
-        overallsGraphics.lineTo(37, 20);
+        overallsGraphics.moveTo(-41, 20);
+        overallsGraphics.lineTo(41, 20);
         overallsGraphics.strokePath();
 
         // Straps - angled outward to wrap over the rounded shoulders
@@ -1452,7 +1458,7 @@ class Scene1 extends Phaser.Scene {
         const pocketTop = this.add.rectangle(0, 41, 28, 3, 0x4a7aa0, 1);
 
         // Goggles - single eye (Stuart-style), centered on upper face
-        const goggleStrap = this.add.rectangle(0, -24, 90, 7, 0x1a1a1a, 1);
+        const goggleStrap = this.add.rectangle(0, -24, 76, 7, 0x1a1a1a, 1);
         const goggleFrameOuter = this.add.circle(0, -24, 22, 0x2a2a2a, 1);
         const goggleFrame = this.add.circle(0, -24, 20, 0x888888, 1);
         const goggleLens = this.add.circle(0, -24, 17, 0xE8F4F8, 1);
