@@ -1,42 +1,39 @@
-// Scene 3: The Reef Restoration (Drag coral pieces back to the bleached reef)
+// Scene 3: The Garden Rescue (Care for 5 struggling plants)
 class Scene3 extends Phaser.Scene {
     constructor() {
         super({ key: 'Scene3' });
 
-        // Reef restoration state
-        this.placedCount = 0;
-        this.totalSlots = 5;
-        this.slots = [];
-        this.draggableItems = [];
-        this.activeItem = null;
-        this.dragOffsetX = 0;
-        this.dragOffsetY = 0;
+        // Game state
+        this.healedCount = 0;
+        this.totalPlants = 4;
+        this.plants = [];
+        this.toolButtons = [];
+        this.gameOver = false;
 
-        // Visual references
-        this.pollutionGroup = [];
-        this.coralLeft = null;
-        this.coralRight = null;
+        // Drag / carry state
+        this.carriedTool = null;      // tool object currently being dragged
+        this.carriedGraphic = null;   // container following the cursor
+        this.hoverPlant = null;       // plant currently under the carried tool
+        this.hoverEffectEvent = null; // repeating particle emitter for tool-use preview
 
         // Dialogue state
         this.isTyping = false;
         this.typewriterEvent = null;
 
-        // Slot definitions — positions on the reef
-        this.slotDefs = [
-            { id: 'branch_orange', x: 82,   y: 755, label: 'Orange Coral' },
-            { id: 'anemone',       x: 52,   y: 852, label: 'Sea Anemone'  },
-            { id: 'fan_coral',     x: 132,  y: 818, label: 'Fan Coral'    },
-            { id: 'branch_purple', x: 1838, y: 755, label: 'Purple Coral' },
-            { id: 'tube_sponge',   x: 1743, y: 812, label: 'Tube Sponge'  },
+        // Plant definitions
+        this.plantDefs = [
+            { id: 'rose',      needs: 'water',   label: 'Rose',      x: 330  },
+            { id: 'sunflower', needs: 'sunlight', label: 'Sunflower', x: 750  },
+            { id: 'cactus',    needs: 'repot',    label: 'Cactus',    x: 1170 },
+            { id: 'herb',      needs: 'prune',    label: 'Herbs',     x: 1590 },
         ];
 
-        // Item starting positions — clustered in center 2/3 of water area
-        this.itemDefs = [
-            { id: 'branch_orange', startX: 530,  startY: 460, label: 'Orange Coral' },
-            { id: 'fan_coral',     startX: 740,  startY: 250, label: 'Fan Coral'    },
-            { id: 'anemone',       startX: 960,  startY: 490, label: 'Sea Anemone'  },
-            { id: 'tube_sponge',   startX: 1180, startY: 250, label: 'Tube Sponge'  },
-            { id: 'branch_purple', startX: 1390, startY: 460, label: 'Purple Coral' },
+        // Tool definitions
+        this.toolDefs = [
+            { id: 'water',   label: 'Watering Can',   color: 0x3366CC },
+            { id: 'sunlight', label: 'Grow Light',    color: 0xFFCC00 },
+            { id: 'repot',   label: 'Bigger Pot',     color: 0xBB6622 },
+            { id: 'prune',   label: 'Pruning Shears', color: 0x888888 },
         ];
     }
 
@@ -47,749 +44,1288 @@ class Scene3 extends Phaser.Scene {
     create() {
         this.cameras.main.fadeIn(500, 0, 0, 0);
 
-        this.createOceanBackground();
-        this.createSandyFloor();
-        this.createCoralReef();
-        this.createSlots();
-        this.createPollutionParticles();
-        this.createBubbleAmbience();
-        this.createDraggableItems();
+        this.createGardenBackground();
+        this.createBench();
+        this.createPlants();
+        this.createToolBar();
         this.createProgressUI();
         this.createInstructionHint();
-        this.startIdleAnimations();
-        this.setupDragInteraction();
+
+        // Global drop — release tool anywhere
+        this.input.on('pointerup', (pointer) => {
+            if (this.carriedTool) this.stopCarrying(pointer);
+        });
     }
 
     update() {
-        if (this.activeItem) {
-            const pointer = this.input.activePointer;
-            this.activeItem.container.setPosition(
-                pointer.x + this.dragOffsetX,
-                pointer.y + this.dragOffsetY
+        if (!this.carriedTool || !this.carriedGraphic) return;
+
+        const pointer = this.input.activePointer;
+        this.carriedGraphic.setPosition(pointer.x, pointer.y);
+
+        // Find nearest unhealed plant within snap radius
+        let nearest = null;
+        let nearestDist = 130;
+        this.plants.forEach(plant => {
+            if (plant.healed) return;
+            const dist = Phaser.Math.Distance.Between(
+                pointer.x, pointer.y,
+                plant.container.x, plant.container.y - 100
             );
-            this.highlightNearestSlot();
+            if (dist < nearestDist) { nearestDist = dist; nearest = plant; }
+        });
+
+        if (nearest !== this.hoverPlant) {
+            this.clearHoverEffect();
+            this.hoverPlant = nearest;
+            if (nearest) this.startHoverEffect(nearest);
         }
     }
 
     // ─── BACKGROUND ──────────────────────────────────────────────────────────
 
-    createOceanBackground() {
+    createGardenBackground() {
         const { width, height } = this.cameras.main;
 
-        const bg = this.add.graphics();
-        bg.fillGradientStyle(0x003366, 0x003366, 0x001a33, 0x001a33, 1);
-        bg.fillRect(0, 0, width, height);
-        bg.setDepth(0);
+        // Sky gradient — light blue at top, warm golden at horizon
+        const sky = this.add.graphics();
+        sky.fillGradientStyle(0x6AB8E8, 0x6AB8E8, 0xF0C888, 0xF0C888, 1);
+        sky.fillRect(0, 0, width, height * 0.75);
+        sky.setDepth(0);
 
-        const midBand = this.add.graphics();
-        midBand.fillGradientStyle(0x004080, 0x004080, 0x003366, 0x003366, 0.4, 0.4, 0, 0);
-        midBand.fillRect(0, 100, width, 500);
-        midBand.setDepth(0);
+        // Warm horizon band
+        const horizon = this.add.graphics();
+        horizon.fillGradientStyle(0xF0C888, 0xF0C888, 0x6AB8E8, 0x6AB8E8, 0.55, 0.55, 0, 0);
+        horizon.fillRect(0, height * 0.45, width, height * 0.3);
+        horizon.setDepth(0);
 
-        const shaftPositions = [180, 420, 640, 960, 1280, 1500, 1740];
-        for (let i = 0; i < 6; i++) {
-            const shaftX = shaftPositions[i] + Phaser.Math.Between(-30, 30);
+        // Sun (top-right area)
+        this.createSun(1760, 110);
+
+        // Animated clouds
+        this.createCloud(220, 110);
+        this.createCloud(780, 75);
+        this.createCloud(1380, 130);
+
+        // Background trees silhouettes
+        this.createBackgroundTrees();
+
+        // Ground
+        const ground = this.add.graphics();
+        ground.fillGradientStyle(0x4AAA4A, 0x4AAA4A, 0x2A7A2A, 0x2A7A2A, 1);
+        ground.fillRect(0, height * 0.74, width, height * 0.26);
+        ground.setDepth(1);
+
+        // Grass blades along the ground edge
+        this.createGrassBlades();
+
+        // Dirt patch around bench base
+        const dirt = this.add.graphics();
+        dirt.fillStyle(0x8B6340, 0.35);
+        dirt.fillEllipse(width / 2, 815, 1700, 90);
+        dirt.setDepth(2);
+    }
+
+    createSun(x, y) {
+        // Rotating rays
+        const rays = this.add.graphics();
+        rays.setPosition(x, y);
+        rays.setDepth(0);
+        for (let i = 0; i < 14; i++) {
+            const angle = (i / 14) * Math.PI * 2;
+            rays.lineStyle(3, 0xFFDD44, 0.55);
+            rays.beginPath();
+            rays.moveTo(Math.cos(angle) * 60, Math.sin(angle) * 60);
+            rays.lineTo(Math.cos(angle) * 95, Math.sin(angle) * 95);
+            rays.strokePath();
+        }
+
+        // Sun body
+        const sun = this.add.graphics();
+        sun.fillStyle(0xFFDD00, 1);
+        sun.fillCircle(x, y, 52);
+        sun.fillStyle(0xFFEE88, 0.5);
+        sun.fillCircle(x - 14, y - 14, 28);
+        sun.setDepth(0);
+
+        // Gentle ray rotation
+        this.tweens.add({
+            targets: rays,
+            angle: 360,
+            duration: 35000,
+            repeat: -1,
+            ease: 'Linear'
+        });
+
+        // Ambient light shafts from sun
+        const shaftPositions = [1620, 1400, 1150, 900, 650, 400, 150];
+        shaftPositions.forEach((sx, i) => {
             const shaft = this.add.graphics();
-            shaft.fillStyle(0x4499CC, 0.08);
-            shaft.fillTriangle(shaftX, 0, shaftX - 70, 520, shaftX + 70, 520);
-            shaft.setDepth(1);
-
+            shaft.fillStyle(0xFFEEAA, 0.05);
+            shaft.fillTriangle(x, y + 30, sx - 80, 810, sx + 80, 810);
+            shaft.setDepth(0);
             this.tweens.add({
                 targets: shaft,
-                alpha: 0.03,
-                duration: Phaser.Math.Between(2000, 4500),
+                alpha: 0.025,
+                duration: Phaser.Math.Between(3000, 6000),
                 yoyo: true, repeat: -1,
                 ease: 'Sine.easeInOut',
-                delay: i * 300
+                delay: i * 400
             });
-        }
-
-        const vignette = this.add.graphics();
-        vignette.fillStyle(0x000022, 0.5);
-        vignette.fillRect(0, 0, 150, height);
-        vignette.fillRect(width - 150, 0, 150, height);
-        vignette.fillRect(0, 0, width, 80);
-        vignette.setDepth(0);
+        });
     }
 
-    createSandyFloor() {
-        const { width, height } = this.cameras.main;
+    createCloud(x, y) {
+        const cloud = this.add.graphics();
+        cloud.fillStyle(0xFFFFFF, 0.88);
+        cloud.fillCircle(0, 0, 38);
+        cloud.fillCircle(48, -8, 52);
+        cloud.fillCircle(105, 0, 36);
+        cloud.fillCircle(55, 14, 42);
+        cloud.setPosition(x, y);
+        cloud.setDepth(0);
 
-        const floor = this.add.graphics();
-        floor.fillGradientStyle(0xC8A96E, 0xC8A96E, 0xA07850, 0xA07850, 1);
-        floor.fillRect(0, 890, width, height - 890);
-
-        floor.lineStyle(1.5, 0xB09060, 0.4);
-        for (let i = 0; i < 8; i++) {
-            const sx = 100 + i * 230;
-            floor.beginPath();
-            floor.moveTo(sx, 910);
-            floor.lineTo(sx + 80, 910);
-            floor.strokePath();
-        }
-
-        const pebbleColors = [0x888888, 0x777060, 0x998866, 0xAA9977];
-        for (let i = 0; i < 18; i++) {
-            const px = Phaser.Math.Between(50, width - 50);
-            const py = Phaser.Math.Between(910, height - 20);
-            const pr = Phaser.Math.Between(4, 9);
-            floor.fillStyle(pebbleColors[i % pebbleColors.length], 0.8);
-            floor.fillEllipse(px, py, pr * 2, pr);
-        }
-
-        floor.setDepth(2);
+        const drift = Phaser.Math.Between(80, 140);
+        this.tweens.add({
+            targets: cloud,
+            x: x + drift,
+            duration: Phaser.Math.Between(20000, 32000),
+            yoyo: true, repeat: -1,
+            ease: 'Sine.easeInOut'
+        });
     }
 
-    // ─── CORAL REEF ──────────────────────────────────────────────────────────
+    createBackgroundTrees() {
+        const treeData = [
+            { x: 65,  baseY: 760, h: 260, w: 60 },
+            { x: 155, baseY: 760, h: 220, w: 52 },
+            { x: 1765, baseY: 760, h: 250, w: 58 },
+            { x: 1855, baseY: 760, h: 290, w: 65 },
+            { x: 1680, baseY: 760, h: 200, w: 48 },
+        ];
 
-    createCoralReef() {
+        treeData.forEach(t => {
+            const g = this.add.graphics();
+            // Trunk
+            g.fillStyle(0x5A3318, 1);
+            g.fillRect(t.x - 11, t.baseY - t.h * 0.38, 22, t.h * 0.38);
+            // Canopy layers
+            g.fillStyle(0x1C6B1C, 1);
+            g.fillCircle(t.x, t.baseY - t.h * 0.38 - 52, t.w);
+            g.fillStyle(0x267A26, 0.9);
+            g.fillCircle(t.x - t.w * 0.5, t.baseY - t.h * 0.38 - 22, t.w * 0.82);
+            g.fillStyle(0x2E922E, 0.8);
+            g.fillCircle(t.x + t.w * 0.42, t.baseY - t.h * 0.38 - 30, t.w * 0.70);
+            g.setDepth(2);
+        });
+    }
+
+    createGrassBlades() {
         const { width } = this.cameras.main;
+        const g = this.add.graphics();
+        g.setDepth(2);
 
-        this.coralLeft = this.add.graphics();
-        this.drawCoralGroup(this.coralLeft, 0, false);
-        this.coralLeft.setDepth(3);
-
-        this.coralRight = this.add.graphics();
-        this.drawCoralGroup(this.coralRight, width, true);
-        this.coralRight.setDepth(3);
-    }
-
-    drawCoralGroup(g, baseX, mirrored) {
-        const mx = mirrored ? -1 : 1;
-        const ox = mirrored ? baseX : 0;
-
-        const rockColor    = 0x808070;
-        const branchColor  = 0xC0C0B0;
-        const polyColor    = 0xB0B0A0;
-        const anemoneColor = 0xA8A89A;
-        const grassColor   = 0x707860;
-
-        // Base rocks
-        g.fillStyle(rockColor, 1);
-        g.fillEllipse(ox + mx * 80,  870, 220, 70);
-        g.fillEllipse(ox + mx * 40,  890, 160, 55);
-        g.fillEllipse(ox + mx * 160, 880, 140, 50);
-        g.fillEllipse(ox + mx * 200, 900, 100, 40);
-
-        // Main coral branch 1
-        g.lineStyle(9, branchColor, 1);
-        g.beginPath(); g.moveTo(ox + mx * 80, 850); g.lineTo(ox + mx * 80, 700); g.strokePath();
-        g.lineStyle(6, branchColor, 0.9);
-        g.beginPath(); g.moveTo(ox + mx * 80, 750); g.lineTo(ox + mx * 120, 690); g.strokePath();
-        g.beginPath(); g.moveTo(ox + mx * 80, 730); g.lineTo(ox + mx * 40,  670); g.strokePath();
-        g.lineStyle(4, branchColor, 0.8);
-        g.beginPath(); g.moveTo(ox + mx * 120, 690); g.lineTo(ox + mx * 140, 655); g.strokePath();
-        g.beginPath(); g.moveTo(ox + mx * 120, 690); g.lineTo(ox + mx * 105, 650); g.strokePath();
-        g.fillStyle(polyColor, 1);
-        g.fillCircle(ox + mx * 80,  700, 6);
-        g.fillCircle(ox + mx * 140, 655, 5);
-        g.fillCircle(ox + mx * 105, 650, 5);
-        g.fillCircle(ox + mx * 40,  670, 5);
-
-        // Main coral branch 2
-        g.lineStyle(7, branchColor, 1);
-        g.beginPath(); g.moveTo(ox + mx * 180, 870); g.lineTo(ox + mx * 175, 760); g.strokePath();
-        g.lineStyle(5, branchColor, 0.85);
-        g.beginPath(); g.moveTo(ox + mx * 175, 790); g.lineTo(ox + mx * 205, 755); g.strokePath();
-        g.beginPath(); g.moveTo(ox + mx * 175, 790); g.lineTo(ox + mx * 148, 752); g.strokePath();
-        g.fillStyle(polyColor, 1);
-        g.fillCircle(ox + mx * 175, 760, 5);
-        g.fillCircle(ox + mx * 205, 755, 5);
-        g.fillCircle(ox + mx * 148, 752, 5);
-
-        // Fan coral
-        g.lineStyle(4, branchColor, 0.7);
-        const fanBaseX = ox + mx * 130;
-        for (let f = 0; f < 7; f++) {
-            const spreadX = fanBaseX + mx * (f - 3) * 12;
-            g.beginPath(); g.moveTo(fanBaseX, 860); g.lineTo(spreadX, 790); g.strokePath();
-        }
-        g.lineStyle(2, branchColor, 0.5);
-        for (let f = 0; f < 6; f++) {
-            const lx = fanBaseX + mx * (f - 3) * 12;
-            const rx = fanBaseX + mx * (f - 2) * 12;
-            g.beginPath(); g.moveTo(lx, 810); g.lineTo(rx, 810); g.strokePath();
-            g.beginPath(); g.moveTo(lx, 830); g.lineTo(rx, 830); g.strokePath();
-        }
-
-        // Anemone
-        g.lineStyle(3, anemoneColor, 0.8);
-        const anemoneX = ox + mx * 55;
-        for (let a = 0; a < 6; a++) {
-            const angle = (a / 6) * Math.PI * 2;
-            const tx = anemoneX + Math.cos(angle) * 22;
-            const ty = 870 - Math.abs(Math.sin(angle)) * 35;
-            g.beginPath(); g.moveTo(anemoneX, 875); g.lineTo(tx, ty); g.strokePath();
-            g.fillStyle(anemoneColor, 0.9);
-            g.fillCircle(tx, ty, 5);
-        }
-
-        // Sea grass
-        g.lineStyle(3, grassColor, 0.85);
-        for (let gr = 0; gr < 5; gr++) {
-            const gx = ox + mx * (20 + gr * 28);
+        for (let i = 0; i < 65; i++) {
+            const gx = Phaser.Math.Between(10, width - 10);
+            const gy = Phaser.Math.Between(758, 808);
+            const gh = Phaser.Math.Between(10, 20);
+            const lean = Phaser.Math.Between(-7, 7);
+            const shade = Phaser.Math.Between(0, 1);
+            g.lineStyle(2, shade ? 0x44BB44 : 0x33AA33, 0.85);
             g.beginPath();
-            g.moveTo(gx, 890); g.lineTo(gx + mx * 8, 855); g.lineTo(gx + mx * 3, 825);
+            g.moveTo(gx, gy);
+            g.lineTo(gx + lean, gy - gh);
             g.strokePath();
         }
     }
 
-    // ─── SLOT SYSTEM ─────────────────────────────────────────────────────────
+    // ─── BENCH ───────────────────────────────────────────────────────────────
 
-    createSlots() {
-        this.slotDefs.forEach((def, i) => {
-            // Ghost silhouette showing the shape of what goes here
-            const silhouette = this.add.graphics();
-            this.drawSlotSilhouette(silhouette, def.id);
-            silhouette.setPosition(def.x, def.y);
-            silhouette.setDepth(8);
-
-            // Pulsing ring indicator
-            const ring = this.add.graphics();
-            ring.lineStyle(2.5, 0x00FFCC, 0.55);
-            ring.strokeCircle(0, 0, 58);
-            ring.setPosition(def.x, def.y);
-            ring.setDepth(8);
-
-            this.tweens.add({
-                targets: ring,
-                alpha: 0.2,
-                scale: 1.1,
-                duration: 1100,
-                yoyo: true, repeat: -1,
-                ease: 'Sine.easeInOut',
-                delay: i * 220
-            });
-
-            this.slots.push({
-                id: def.id,
-                x: def.x,
-                y: def.y,
-                ring,
-                silhouette,
-                filled: false
-            });
-        });
-    }
-
-    drawSlotSilhouette(g, id) {
-        // All shapes drawn in a single ghost color — pale teal-white
-        const c  = 0xAADDCC;
-        const ca = 0.38;
-        const sa = 0.28;
-
-        switch (id) {
-            case 'branch_orange':
-                g.lineStyle(8, c, ca);
-                g.beginPath(); g.moveTo(0, 48); g.lineTo(0, 8); g.strokePath();
-                g.lineStyle(5, c, ca);
-                g.beginPath(); g.moveTo(0, 22); g.lineTo(24, 2);  g.strokePath();
-                g.beginPath(); g.moveTo(0, 22); g.lineTo(-24, 2); g.strokePath();
-                g.lineStyle(3, c, ca * 0.8);
-                g.beginPath(); g.moveTo(24, 2);  g.lineTo(34, -16); g.strokePath();
-                g.beginPath(); g.moveTo(24, 2);  g.lineTo(14, -18); g.strokePath();
-                g.beginPath(); g.moveTo(-24, 2); g.lineTo(-34, -16); g.strokePath();
-                g.beginPath(); g.moveTo(-24, 2); g.lineTo(-14, -18); g.strokePath();
-                g.fillStyle(c, sa);
-                g.fillCircle(0, 8, 5);
-                g.fillCircle(34, -16, 4);  g.fillCircle(14, -18, 4);
-                g.fillCircle(-34, -16, 4); g.fillCircle(-14, -18, 4);
-                break;
-
-            case 'anemone':
-                g.fillStyle(c, sa);
-                g.fillEllipse(0, 28, 44, 28);
-                for (let a = 0; a < 8; a++) {
-                    const angle = (a / 8) * Math.PI * 2 - Math.PI / 2;
-                    const tx = Math.cos(angle) * 34;
-                    const ty = 18 + Math.sin(angle) * 28;
-                    g.lineStyle(3, c, ca);
-                    g.beginPath(); g.moveTo(0, 22); g.lineTo(tx, ty); g.strokePath();
-                    g.fillStyle(c, sa);
-                    g.fillCircle(tx, ty, 5);
-                }
-                break;
-
-            case 'fan_coral':
-                g.lineStyle(4, c, ca);
-                g.beginPath(); g.moveTo(0, 48); g.lineTo(0, 10); g.strokePath();
-                g.lineStyle(3, c, ca);
-                for (let f = 0; f < 7; f++) {
-                    g.beginPath(); g.moveTo(0, 10); g.lineTo((f - 3) * 11, -28); g.strokePath();
-                }
-                g.lineStyle(1.5, c, ca * 0.7);
-                for (let row = 0; row < 4; row++) {
-                    const ry = 5 - row * 10;
-                    g.beginPath(); g.moveTo(-30, ry); g.lineTo(30, ry); g.strokePath();
-                }
-                g.fillStyle(c, sa);
-                for (let f = 0; f < 7; f++) { g.fillCircle((f - 3) * 11, -28, 3); }
-                break;
-
-            case 'branch_purple':
-                g.lineStyle(8, c, ca);
-                g.beginPath(); g.moveTo(0, 48); g.lineTo(0, 8); g.strokePath();
-                g.lineStyle(5, c, ca);
-                g.beginPath(); g.moveTo(0, 22); g.lineTo(24, 2);  g.strokePath();
-                g.beginPath(); g.moveTo(0, 22); g.lineTo(-24, 2); g.strokePath();
-                g.lineStyle(3, c, ca * 0.8);
-                g.beginPath(); g.moveTo(24, 2);  g.lineTo(32, -18); g.strokePath();
-                g.beginPath(); g.moveTo(24, 2);  g.lineTo(12, -20); g.strokePath();
-                g.beginPath(); g.moveTo(-24, 2); g.lineTo(-32, -18); g.strokePath();
-                g.beginPath(); g.moveTo(-24, 2); g.lineTo(-12, -20); g.strokePath();
-                g.fillStyle(c, sa);
-                g.fillCircle(0, 8, 5);
-                g.fillCircle(32, -18, 4);  g.fillCircle(12, -20, 4);
-                g.fillCircle(-32, -18, 4); g.fillCircle(-12, -20, 4);
-                break;
-
-            case 'tube_sponge':
-                g.fillStyle(c, sa);
-                g.fillEllipse(-6, 12, 46, 58);
-                g.lineStyle(2, c, ca);
-                g.strokeEllipse(-6, 12, 46, 58);
-                g.fillStyle(c, sa * 0.6);
-                g.fillCircle(-4, -14, 7);
-                g.fillCircle(10, -20, 6);
-                g.fillCircle(-16, -10, 5);
-                break;
-        }
-    }
-
-    highlightNearestSlot() {
-        if (!this.activeItem) return;
-
-        this.slots.forEach(slot => {
-            if (slot.filled) return;
-            if (slot.id !== this.activeItem.id) return;
-
-            const dist = Phaser.Math.Distance.Between(
-                this.activeItem.container.x, this.activeItem.container.y,
-                slot.x, slot.y
-            );
-
-            if (dist < 90) {
-                // Snap zone — bright green ring + silhouette brightens
-                slot.ring.clear();
-                slot.ring.lineStyle(4, 0x00FF88, 1.0);
-                slot.ring.strokeCircle(0, 0, 60);
-                slot.ring.fillStyle(0x00FF88, 0.18);
-                slot.ring.fillCircle(0, 0, 60);
-                slot.silhouette.setAlpha(0.7);
-            } else {
-                slot.ring.clear();
-                slot.ring.lineStyle(2.5, 0x00FFCC, 0.55);
-                slot.ring.strokeCircle(0, 0, 58);
-                slot.silhouette.setAlpha(1.0);
-            }
-        });
-    }
-
-    resetSlotHighlights() {
-        this.slots.forEach(slot => {
-            if (!slot.filled) {
-                slot.ring.clear();
-                slot.ring.lineStyle(2.5, 0x00FFCC, 0.55);
-                slot.ring.strokeCircle(0, 0, 58);
-                slot.silhouette.setAlpha(1.0);
-            }
-        });
-    }
-
-    // ─── POLLUTION ───────────────────────────────────────────────────────────
-
-    createPollutionParticles() {
+    createBench() {
         const { width } = this.cameras.main;
+        const benchTopY = 762;  // top surface of bench
 
-        const bagPositions = [
-            { x: 350, y: 200 }, { x: 750, y: 340 }, { x: 1100, y: 175 },
-            { x: 1450, y: 295 }, { x: 900, y: 440 }
-        ];
-        bagPositions.forEach(pos => {
-            const bag = this.createPlasticBag(pos.x, pos.y);
-            this.pollutionGroup.push(bag);
-            this.tweens.add({
-                targets: bag,
-                y: pos.y - 18,
-                duration: Phaser.Math.Between(2500, 3500),
-                yoyo: true, repeat: -1,
-                ease: 'Sine.easeInOut',
-                delay: Phaser.Math.Between(0, 1500)
-            });
+        const b = this.add.graphics();
+        b.setDepth(3);
+
+        // Drop shadow
+        b.fillStyle(0x000000, 0.12);
+        b.fillEllipse(width / 2, benchTopY + 100, 1680, 45);
+
+        // Legs (4)
+        b.fillStyle(0x5A3318, 1);
+        [170, 520, 1400, 1750].forEach(lx => {
+            b.fillRect(lx - 13, benchTopY, 26, 90);
         });
 
-        const bottlePositions = [
-            { x: 500, y: 270 }, { x: 1300, y: 215 },
-            { x: 1600, y: 400 }, { x: 250, y: 500 }
-        ];
-        bottlePositions.forEach(pos => {
-            const bottle = this.createPlasticBottle(pos.x, pos.y);
-            this.pollutionGroup.push(bottle);
-            this.tweens.add({
-                targets: bottle,
-                y: pos.y - 14, angle: 8,
-                duration: Phaser.Math.Between(2000, 3000),
-                yoyo: true, repeat: -1,
-                ease: 'Sine.easeInOut',
-                delay: Phaser.Math.Between(0, 1200)
-            });
-        });
+        // Cross-braces
+        b.lineStyle(16, 0x6B4422, 1);
+        b.beginPath(); b.moveTo(170, benchTopY + 55); b.lineTo(520, benchTopY + 55); b.strokePath();
+        b.beginPath(); b.moveTo(1400, benchTopY + 55); b.lineTo(1750, benchTopY + 55); b.strokePath();
 
-        for (let d = 0; d < 12; d++) {
-            const dx = Phaser.Math.Between(200, width - 200);
-            const dy = Phaser.Math.Between(160, 750);
-            const debris = this.add.graphics();
-            const debrisColors = [0x5A4A3A, 0x6A5A4A, 0x4A3A2A];
-            debris.fillStyle(debrisColors[d % 3], 0.7);
-            if (d % 3 === 0)      debris.fillRect(-5, -3, 12, 6);
-            else if (d % 3 === 1) debris.fillCircle(0, 0, Phaser.Math.Between(4, 7));
-            else                  debris.fillEllipse(0, 0, 10, 5);
-            debris.setPosition(dx, dy);
-            debris.setDepth(5);
-            this.pollutionGroup.push(debris);
+        // Top planks (2 boards)
+        b.fillStyle(0x8C5E3A, 1);
+        b.fillRoundedRect(110, benchTopY - 22, 1700, 30, 4);
+        b.fillRoundedRect(110, benchTopY - 50, 1700, 24, 4);
 
-            this.tweens.add({
-                targets: debris,
-                y: dy - Phaser.Math.Between(8, 20),
-                duration: Phaser.Math.Between(4000, 8000),
-                yoyo: true, repeat: -1,
-                ease: 'Sine.easeInOut',
-                delay: Phaser.Math.Between(0, 3000)
-            });
+        // Wood grain lines on top plank
+        b.lineStyle(1, 0x7A4E2A, 0.28);
+        for (let i = 0; i < 14; i++) {
+            const gx = 180 + i * 115;
+            b.beginPath(); b.moveTo(gx, benchTopY - 48); b.lineTo(gx + 6, benchTopY + 8); b.strokePath();
         }
+
+        // Top edge highlight
+        b.lineStyle(2, 0xAE7A52, 0.55);
+        b.beginPath(); b.moveTo(110, benchTopY - 50); b.lineTo(1810, benchTopY - 50); b.strokePath();
     }
 
-    createPlasticBag(x, y) {
-        const bag = this.add.graphics();
-        bag.lineStyle(1.5, 0xCCCCCC, 0.6);
-        bag.fillStyle(0xEEEEEE, 0.28);
-        bag.fillPoints([
-            { x: 0, y: -28 }, { x: 22, y: -15 }, { x: 28, y: 5 },
-            { x: 20, y: 25 }, { x: 5, y: 32 }, { x: -10, y: 30 },
-            { x: -25, y: 18 }, { x: -28, y: -5 }, { x: -18, y: -20 }
-        ], true);
-        bag.strokePoints([
-            { x: 0, y: -28 }, { x: 22, y: -15 }, { x: 28, y: 5 },
-            { x: 20, y: 25 }, { x: 5, y: 32 }, { x: -10, y: 30 },
-            { x: -25, y: 18 }, { x: -28, y: -5 }, { x: -18, y: -20 }
-        ], true);
-        bag.lineStyle(1, 0xCCCCCC, 0.5);
-        bag.beginPath(); bag.moveTo(-5, -28); bag.lineTo(-8, -38); bag.strokePath();
-        bag.beginPath(); bag.moveTo(5, -28);  bag.lineTo(8, -38);  bag.strokePath();
-        bag.setPosition(x, y);
-        bag.setDepth(5);
-        return bag;
-    }
+    // ─── PLANTS ──────────────────────────────────────────────────────────────
 
-    createPlasticBottle(x, y) {
-        const bottle = this.add.graphics();
-        bottle.fillStyle(0x87CEEB, 0.55);
-        bottle.fillRoundedRect(-10, -2, 20, 42, 4);
-        bottle.fillStyle(0x87CEEB, 0.6);
-        bottle.fillRect(-5, -16, 10, 16);
-        bottle.fillStyle(0x4488CC, 0.8);
-        bottle.fillRect(-6, -22, 12, 7);
-        bottle.fillStyle(0xFFFFFF, 0.2);
-        bottle.fillRect(-8, 8, 16, 18);
-        bottle.fillStyle(0xFFFFFF, 0.35);
-        bottle.fillRect(-7, 0, 4, 36);
-        bottle.setPosition(x, y);
-        bottle.setDepth(5);
-        return bottle;
-    }
+    createPlants() {
+        const benchSurface = 762 - 50;  // top plank surface
 
-    // ─── BUBBLES ─────────────────────────────────────────────────────────────
+        this.plantDefs.forEach((def, i) => {
+            // Container sits with pot-bottom ON the bench surface
+            const container = this.add.container(def.x, benchSurface);
+            container.setDepth(5);
 
-    createBubbleAmbience() {
-        const { width } = this.cameras.main;
+            // Pot
+            const potGraphic = this.add.graphics();
+            this.drawPot(potGraphic, def.id === 'cactus');
 
-        for (let i = 0; i < 20; i++) {
-            const startX = Phaser.Math.Between(100, width - 100);
-            const startY = Phaser.Math.Between(700, 1050);
-            const radius = Phaser.Math.Between(3, 10);
+            // Sick plant
+            const sickGraphic = this.add.graphics();
+            this.drawSickPlant(sickGraphic, def.id);
 
-            const bubble = this.add.graphics();
-            bubble.lineStyle(1.5, 0xAADDFF, 0.6);
-            bubble.strokeCircle(0, 0, radius);
-            bubble.fillStyle(0xCCEEFF, 0.12);
-            bubble.fillCircle(0, 0, radius);
-            bubble.fillStyle(0xFFFFFF, 0.5);
-            bubble.fillCircle(-radius * 0.3, -radius * 0.3, radius * 0.28);
-            bubble.setPosition(startX, startY);
-            bubble.setDepth(4);
+            // Healthy plant (hidden until healed)
+            const healthyGraphic = this.add.graphics();
+            this.drawHealthyPlant(healthyGraphic, def.id);
+            healthyGraphic.setAlpha(0);
 
-            const capturedY = startY;
-            this.tweens.add({
-                targets: bubble,
-                y: -25,
-                duration: Phaser.Math.Between(5000, 12000),
-                delay: Phaser.Math.Between(0, 8000),
-                ease: 'Linear',
-                repeat: -1,
-                onRepeat: () => {
-                    bubble.x = Phaser.Math.Between(100, width - 100);
-                    bubble.y = capturedY;
-                }
-            });
-
-            this.tweens.add({
-                targets: bubble,
-                x: startX + Phaser.Math.Between(-18, 18),
-                duration: Phaser.Math.Between(800, 1800),
-                yoyo: true, repeat: -1,
-                ease: 'Sine.easeInOut'
-            });
-        }
-    }
-
-    // ─── DRAGGABLE ITEMS ─────────────────────────────────────────────────────
-
-    createDraggableItems() {
-        this.itemDefs.forEach(def => {
-            const container = this.add.container(def.startX, def.startY);
-            container.setDepth(12);
-
-            // Grab-area glow circle
-            const bg = this.add.graphics();
-            bg.fillStyle(0xFFFFFF, 0.07);
-            bg.fillCircle(0, 0, 58);
-            bg.lineStyle(1.5, 0xFFFFFF, 0.25);
-            bg.strokeCircle(0, 0, 58);
-
-            const graphic = this.add.graphics();
-            this.drawItemGraphic(graphic, def.id);
-
-            const label = this.add.text(0, 72, def.label, {
-                fontSize: '16px', fontFamily: 'Arial Black',
-                color: '#FFFFFF', stroke: '#001133', strokeThickness: 3
+            // Plant name label (below pot)
+            const nameLabel = this.add.text(0, 78, def.label, {
+                fontSize: '18px', fontFamily: 'Arial Black',
+                color: '#3A2010', stroke: '#FFDDAA', strokeThickness: 2
             }).setOrigin(0.5);
 
-            container.add([bg, graphic, label]);
+            container.add([potGraphic, sickGraphic, healthyGraphic, nameLabel]);
+
+            // Plants are not directly interactive — tool must be dragged onto them
+
+            // Build plant record
+            const plant = {
+                id: def.id,
+                needs: def.needs,
+                container,
+                sickGraphic,
+                healthyGraphic,
+                healed: false,
+                startX: def.x
+            };
+
+            // Gentle sick-plant idle sway
+            this.tweens.add({
+                targets: container,
+                angle: 1.8,
+                duration: Phaser.Math.Between(2200, 3800),
+                yoyo: true, repeat: -1,
+                ease: 'Sine.easeInOut',
+                delay: i * 350
+            });
+
+            this.plants.push(plant);
+        });
+    }
+
+    drawPot(g, isCracked) {
+        // Pot body (trapezoid) — bottom at y=0, rim at y=-68
+        g.fillStyle(0xC07040, 1);
+        g.fillPoints([
+            { x: -38, y: -68 },
+            { x: 38, y: -68 },
+            { x: 28, y: 0 },
+            { x: -28, y: 0 }
+        ], true);
+
+        // Rim ellipse
+        g.fillStyle(0xD48550, 1);
+        g.fillEllipse(0, -68, 84, 20);
+
+        // Soil inside rim
+        g.fillStyle(0x3E2208, 0.95);
+        g.fillEllipse(0, -68, 66, 13);
+
+        // Pot bottom
+        g.fillStyle(0xA05030, 1);
+        g.fillEllipse(0, 0, 60, 14);
+
+        // Highlight stripe
+        g.fillStyle(0xE29060, 0.38);
+        g.fillRect(-30, -62, 11, 54);
+
+        // Rim highlight
+        g.lineStyle(1.5, 0xEAA070, 0.55);
+        g.strokeEllipse(0, -68, 84, 20);
+
+        if (isCracked) {
+            // Crack for cactus (pot is too small)
+            g.lineStyle(2, 0x884422, 0.75);
+            g.beginPath(); g.moveTo(26, -20); g.lineTo(35, -5); g.lineTo(30, 10); g.strokePath();
+        }
+    }
+
+    drawSickPlant(g, id) {
+        switch (id) {
+            case 'rose': {
+                // Severely wilted — bone-dry cracked soil makes the need crystal clear
+
+                // Dry cracked soil surface (much lighter tan than healthy dark brown)
+                g.fillStyle(0xC8A87A, 0.95);
+                g.fillEllipse(0, -68, 62, 13);
+                // Radiating cracks across the dry soil
+                g.lineStyle(1.5, 0x7A5030, 0.9);
+                g.beginPath(); g.moveTo(0, -68); g.lineTo(-20, -62); g.strokePath();
+                g.beginPath(); g.moveTo(0, -68); g.lineTo(-14, -74); g.lineTo(-24, -71); g.strokePath();
+                g.beginPath(); g.moveTo(0, -68); g.lineTo(16, -72); g.lineTo(26, -68); g.strokePath();
+                g.beginPath(); g.moveTo(0, -68); g.lineTo(10, -63); g.lineTo(22, -65); g.strokePath();
+                g.beginPath(); g.moveTo(-8, -68); g.lineTo(-4, -60); g.strokePath();
+
+                // Stem dramatically curled/collapsed to one side from dehydration
+                g.lineStyle(5, 0x6B7A30, 0.85);
+                g.beginPath();
+                g.moveTo(0, -72);
+                g.lineTo(10, -95);
+                g.lineTo(24, -118);
+                g.lineTo(32, -148);
+                g.lineTo(28, -175);
+                g.lineTo(16, -192); // tip droops back downward
+                g.strokePath();
+
+                // Wilted leaves hanging limply downward
+                g.fillStyle(0x8A9A3A, 0.5);
+                g.fillEllipse(30, -138, 36, 10); // flat/squished, drooping right
+                g.fillStyle(0x7A8830, 0.48);
+                g.fillEllipse(26, -115, 30, 9);
+                // Brown dried leaf edges
+                g.fillStyle(0x8B6030, 0.55);
+                g.fillEllipse(38, -136, 14, 6);
+                g.fillEllipse(34, -113, 12, 5);
+
+                // Wilted closed bud — drooping head
+                g.fillStyle(0xBB7777, 0.78);
+                g.fillEllipse(12, -198, 18, 24);
+                g.fillStyle(0x996655, 0.65);
+                g.fillEllipse(10, -194, 11, 16);
+                // Brown dried petal tips
+                g.fillStyle(0x7A5040, 0.7);
+                g.fillEllipse(12, -206, 14, 7);
+                break;
+            }
+            case 'sunflower': {
+                // Etiolated — extremely long, pale, leggy stem desperately reaching for light
+
+                // Very tall spindly pale stem (etiolated plants stretch toward light source)
+                g.lineStyle(4, 0xCCCC7A, 0.85); // pale yellowish-green, not rich green
+                g.beginPath();
+                g.moveTo(0, -72);
+                g.lineTo(5, -118);
+                g.lineTo(2, -172);
+                g.lineTo(-6, -228);
+                g.lineTo(-14, -285); // extreme height — 3x taller than healthy would be
+                g.strokePath();
+
+                // Tiny, underdeveloped, pale leaves — starved of light
+                g.fillStyle(0xDDDD88, 0.52); // almost white-yellow
+                g.fillEllipse(16, -132, 30, 11);
+                g.fillEllipse(-18, -198, 26, 10);
+
+                // Bleached, barely-formed flower — almost white from lack of light
+                const fx = -14, fy = -292;
+                for (let p = 0; p < 10; p++) {
+                    const a = (p / 10) * Math.PI * 2;
+                    g.fillStyle(0xEEEEAA, 0.58); // nearly white petals
+                    g.fillEllipse(
+                        fx + Math.cos(a) * 16,
+                        fy + Math.sin(a) * 16,
+                        9, 20
+                    );
+                }
+                // Pale, underdeveloped center — no seeds formed yet
+                g.fillStyle(0xCCBB88, 0.88);
+                g.fillCircle(fx, fy, 11);
+                g.fillStyle(0xBBAA77, 0.55);
+                g.fillCircle(fx + 3, fy - 2, 6);
+                break;
+            }
+            case 'fern': {
+                // ALL fronds vivid yellow — classic nitrogen/fertilizer deficiency
+                // (healthy ferns are deep green; yellow = nutrient starved)
+                const fronds = [
+                    { a: -0.75, l: 92 }, { a: -0.22, l: 82 },
+                    { a:  0.22, l: 82 }, { a:  0.72, l: 88 },
+                    { a: -1.25, l: 66 }, { a:  1.25, l: 66 }
+                ];
+                fronds.forEach(f => {
+                    const ex = Math.sin(f.a) * f.l;
+                    const ey = -Math.cos(Math.abs(f.a)) * f.l - 72;
+                    // Bright yellow midrib
+                    g.lineStyle(3, 0xCCBB22, 0.85);
+                    g.beginPath();
+                    g.moveTo(0, -72);
+                    g.lineTo(ex, ey);
+                    g.strokePath();
+                    // Vivid yellow leaflets — unmistakably yellow, not green at all
+                    for (let l = 1; l <= 5; l++) {
+                        const lx = Math.sin(f.a) * (f.l * l / 5.5);
+                        const ly = -Math.cos(Math.abs(f.a)) * (f.l * l / 5.5) - 68;
+                        g.fillStyle(0xEEDD33, 0.92); // vivid yellow
+                        g.fillEllipse(lx, ly, 16, 10);
+                        // Slightly orange-yellow center for depth
+                        g.fillStyle(0xDDAA22, 0.5);
+                        g.fillEllipse(lx, ly, 8, 5);
+                    }
+                });
+                break;
+            }
+            case 'cactus': {
+                // Roots dramatically BURSTING out of a cracked, too-small pot
+
+                // Large cracks in pot sides (drawn over potGraphic)
+                g.lineStyle(3, 0x7A3A10, 0.9);
+                // Big crack on right side
+                g.beginPath(); g.moveTo(28, -55); g.lineTo(38, -40); g.lineTo(32, -22); g.lineTo(40, -8); g.strokePath();
+                // Big crack on left side
+                g.beginPath(); g.moveTo(-28, -50); g.lineTo(-38, -35); g.lineTo(-30, -18); g.strokePath();
+                // Crack at bottom
+                g.beginPath(); g.moveTo(-15, -8); g.lineTo(-8, 0); g.lineTo(5, -4); g.strokePath();
+
+                // Thick roots exploding out of pot in all directions
+                g.lineStyle(6, 0x7A4A20, 0.92);
+                // Root through bottom-left crack
+                g.beginPath(); g.moveTo(-18, -8); g.lineTo(-34, 10); g.lineTo(-44, 28); g.lineTo(-38, 44); g.strokePath();
+                // Root through bottom-right crack
+                g.beginPath(); g.moveTo(18, -8); g.lineTo(36, 12); g.lineTo(48, 30); g.lineTo(44, 46); g.strokePath();
+                // Root straight down from bottom
+                g.beginPath(); g.moveTo(-4, 0); g.lineTo(-8, 20); g.lineTo(2, 38); g.strokePath();
+                g.beginPath(); g.moveTo(6, 0); g.lineTo(12, 22); g.lineTo(8, 40); g.strokePath();
+                // Root bursting out right side of pot
+                g.lineStyle(5, 0x8B5530, 0.88);
+                g.beginPath(); g.moveTo(30, -38); g.lineTo(50, -28); g.lineTo(62, -16); g.strokePath();
+                // Root bursting out left side
+                g.beginPath(); g.moveTo(-30, -35); g.lineTo(-50, -22); g.lineTo(-60, -10); g.strokePath();
+
+                // Root tips / bulges for emphasis
+                g.fillStyle(0x7A4A20, 0.88);
+                g.fillCircle(-38, 44, 6); g.fillCircle(44, 46, 6);
+                g.fillCircle(2, 38, 5);   g.fillCircle(8, 40, 5);
+                g.fillCircle(62, -16, 5); g.fillCircle(-60, -10, 5);
+
+                // Thin cramped cactus body (squeezed into too-small pot)
+                g.fillStyle(0x5A8A3A, 1);
+                g.fillRoundedRect(-12, -68 - 80, 24, 80, 6);
+                // Spines
+                g.lineStyle(1.5, 0xEEEEAA, 0.88);
+                for (let row = 0; row < 5; row++) {
+                    const ry = -68 - 75 + row * 14;
+                    g.beginPath(); g.moveTo(-12, ry); g.lineTo(-21, ry - 4); g.strokePath();
+                    g.beginPath(); g.moveTo(12, ry);  g.lineTo(21, ry - 4);  g.strokePath();
+                }
+                break;
+            }
+            case 'herb': {
+                // Extreme overgrowth — stems going every direction including over/below pot edge
+
+                // Stems overflowing over the pot rim and drooping DOWN
+                g.lineStyle(3, 0x4A6A1A, 0.78);
+                // Drooping stems hanging down past pot edge (below the rim)
+                g.beginPath(); g.moveTo(-18, -72); g.lineTo(-36, -60); g.lineTo(-52, -52); g.lineTo(-58, -42); g.strokePath();
+                g.beginPath(); g.moveTo(20, -72); g.lineTo(42, -58); g.lineTo(56, -48); g.lineTo(62, -36); g.strokePath();
+                g.beginPath(); g.moveTo(8, -70); g.lineTo(30, -62); g.lineTo(50, -65); g.strokePath();
+
+                // Hanging leaf clusters below pot rim
+                g.fillStyle(0x5A8A2A, 0.75);
+                g.fillEllipse(-58, -40, 26, 18);
+                g.fillEllipse(62, -34, 26, 18);
+                g.fillEllipse(50, -63, 22, 16);
+
+                // Upward stems going in chaotic directions
+                const wildAngles = [-1.4, -0.9, -0.5, -0.05, 0.35, 0.78, 1.2, 1.55, -1.7];
+                wildAngles.forEach((angle, i) => {
+                    const len = 60 + (i % 4) * 24;
+                    const ex = Math.sin(angle) * len;
+                    const ey = -68 - len * 0.78;
+                    g.lineStyle(3, 0x5A7A2A, 0.82);
+                    g.beginPath();
+                    g.moveTo(0, -72);
+                    g.lineTo(ex * 0.5, -68 + (ey - (-68)) * 0.5);
+                    g.lineTo(ex, ey);
+                    g.strokePath();
+                    g.fillStyle(0x6A9A3A, 0.78);
+                    g.fillEllipse(ex, ey, 20, 14);
+                });
+                break;
+            }
+        }
+    }
+
+    drawHealthyPlant(g, id) {
+        switch (id) {
+            case 'rose': {
+                // Upright lush stem
+                g.lineStyle(5, 0x1A7A1A, 1);
+                g.beginPath(); g.moveTo(0, -70); g.lineTo(0, -210); g.strokePath();
+                // Thorns
+                g.fillStyle(0x2A8A2A, 1);
+                g.fillTriangle(-8, -120, -20, -114, -4, -106);
+                g.fillTriangle(8, -152, 20, -144, 5, -138);
+                // Healthy leaves
+                g.fillStyle(0x22AA22, 0.92);
+                g.fillEllipse(-24, -130, 44, 20);
+                g.fillEllipse(20, -160, 40, 18);
+                // Open rose bloom
+                // Outer petals
+                for (let p = 0; p < 8; p++) {
+                    const a = (p / 8) * Math.PI * 2;
+                    g.fillStyle(0xDD2266, 0.88);
+                    g.fillEllipse(Math.cos(a) * 24, -213 + Math.sin(a) * 18, 22, 32);
+                }
+                // Inner petals
+                for (let p = 0; p < 6; p++) {
+                    const a = (p / 6) * Math.PI * 2 + 0.25;
+                    g.fillStyle(0xFF3377, 0.92);
+                    g.fillEllipse(Math.cos(a) * 14, -213 + Math.sin(a) * 10, 18, 24);
+                }
+                // Center
+                g.fillStyle(0xFF6699, 1);
+                g.fillCircle(0, -213, 9);
+                g.fillStyle(0xFFDD00, 0.9);
+                g.fillCircle(0, -213, 5);
+                break;
+            }
+            case 'sunflower': {
+                // Tall straight stem
+                g.lineStyle(7, 0x1A7A1A, 1);
+                g.beginPath(); g.moveTo(0, -70); g.lineTo(0, -248); g.strokePath();
+                // Healthy leaves
+                g.fillStyle(0x22AA22, 0.92);
+                g.fillEllipse(22, -145, 52, 24);
+                g.fillEllipse(-22, -188, 48, 22);
+                // Bright upright flower
+                for (let p = 0; p < 16; p++) {
+                    const a = (p / 16) * Math.PI * 2;
+                    g.fillStyle(0xFFDD00, 0.96);
+                    g.fillEllipse(Math.cos(a) * 36, -255 + Math.sin(a) * 36, 18, 38);
+                }
+                // Brown center
+                g.fillStyle(0x553311, 1);
+                g.fillCircle(0, -255, 24);
+                g.fillStyle(0x886644, 0.7);
+                g.fillCircle(-5, -258, 14);
+                // Seed dots
+                g.fillStyle(0x442200, 0.85);
+                for (let d = 0; d < 8; d++) {
+                    const a = (d / 8) * Math.PI * 2;
+                    g.fillCircle(Math.cos(a) * 10, -255 + Math.sin(a) * 10, 2.5);
+                }
+                break;
+            }
+            case 'fern': {
+                const hFronds = [
+                    { a: -0.75, l: 105 }, { a: -0.22, l: 98 },
+                    { a:  0.22, l: 98 },  { a:  0.72, l: 102 },
+                    { a: -1.25, l: 80 },  { a:  1.25, l: 82 },
+                    { a: -0.48, l: 90 },  { a:  0.48, l: 90 }
+                ];
+                hFronds.forEach(f => {
+                    const ex = Math.sin(f.a) * f.l;
+                    const ey = -Math.cos(Math.abs(f.a)) * f.l - 72;
+                    g.lineStyle(3, 0x1A8A1A, 0.92);
+                    g.beginPath();
+                    g.moveTo(0, -72);
+                    g.lineTo(ex, ey);
+                    g.strokePath();
+                    for (let l = 1; l <= 6; l++) {
+                        const lx = Math.sin(f.a) * (f.l * l / 6.5);
+                        const ly = -Math.cos(Math.abs(f.a)) * (f.l * l / 6.5) - 68;
+                        g.fillStyle(0x22CC44, 0.9);
+                        g.fillEllipse(lx, ly, 18, 12);
+                    }
+                });
+                break;
+            }
+            case 'cactus': {
+                // Plump healthy cactus
+                g.fillStyle(0x2A8A2A, 1);
+                g.fillRoundedRect(-22, -68 - 104, 44, 104, 12);
+                // Arms
+                g.fillStyle(0x2A8A2A, 1);
+                g.fillRoundedRect(-44, -68 - 84, 24, 52, 8);
+                g.fillRoundedRect(20, -68 - 78, 24, 52, 8);
+                // Spines
+                g.lineStyle(1.5, 0xEEEEBB, 0.92);
+                for (let row = 0; row < 6; row++) {
+                    const ry = -68 - 100 + row * 15;
+                    g.beginPath(); g.moveTo(-22, ry); g.lineTo(-32, ry - 4); g.strokePath();
+                    g.beginPath(); g.moveTo(22, ry);  g.lineTo(32, ry - 4);  g.strokePath();
+                }
+                // Top flower
+                for (let p = 0; p < 6; p++) {
+                    const a = (p / 6) * Math.PI * 2;
+                    g.fillStyle(0xFF66AA, 0.92);
+                    g.fillEllipse(Math.cos(a) * 11, -68 - 106 + Math.sin(a) * 8, 12, 16);
+                }
+                g.fillStyle(0xFFDD00, 1);
+                g.fillCircle(0, -68 - 106, 7);
+                break;
+            }
+            case 'herb': {
+                // Neat, trimmed dome of herbs
+                g.fillStyle(0x22AA22, 0.92);
+                g.fillCircle(-10, -68 - 72, 44);
+                g.fillCircle(14, -68 - 77, 40);
+                g.fillCircle(0, -68 - 62, 48);
+                g.fillStyle(0x33CC55, 0.72);
+                g.fillEllipse(-18, -68 - 82, 24, 16);
+                g.fillEllipse(16, -68 - 88, 22, 14);
+                g.fillEllipse(-4, -68 - 98, 26, 15);
+                g.fillStyle(0x44DD66, 0.5);
+                g.fillEllipse(5, -68 - 68, 20, 14);
+                // Visible stems at base
+                g.lineStyle(3, 0x2A8A2A, 0.82);
+                for (let s = -2; s <= 2; s++) {
+                    g.beginPath();
+                    g.moveTo(s * 10, -70);
+                    g.lineTo(s * 7, -68 - 28);
+                    g.strokePath();
+                }
+                break;
+            }
+        }
+    }
+
+    // ─── TOOL BAR ─────────────────────────────────────────────────────────────
+
+    createToolBar() {
+        const { width, height } = this.cameras.main;
+        const barStartY = 858;
+        const toolY = height - 88;
+
+        // Dark panel background
+        const barBg = this.add.graphics();
+        barBg.fillStyle(0x111111, 0.9);
+        barBg.fillRect(0, barStartY, width, height - barStartY);
+        barBg.lineStyle(3, 0x7A6040, 0.65);
+        barBg.beginPath();
+        barBg.moveTo(0, barStartY);
+        barBg.lineTo(width, barStartY);
+        barBg.strokePath();
+        barBg.setDepth(15);
+
+        // Bar instruction label
+        this.add.text(width / 2, barStartY + 17, 'GARDEN TOOLS  —  Pick up a tool and drag it to the plant that needs it!', {
+            fontSize: '17px', fontFamily: 'Arial',
+            color: '#CCAA66', stroke: '#000', strokeThickness: 2
+        }).setOrigin(0.5).setDepth(16);
+
+        // Tool spacing
+        const toolSpacing = 260;
+        const startX = width / 2 - toolSpacing * 1.5;
+
+        this.toolDefs.forEach((def, i) => {
+            const tx = startX + i * toolSpacing;
+            const container = this.add.container(tx, toolY);
+            container.setDepth(16);
+
+            // Background circle
+            const bgCircle = this.add.graphics();
+            bgCircle.fillStyle(0x2A2A2A, 0.96);
+            bgCircle.fillCircle(0, 0, 50);
+            bgCircle.lineStyle(2.5, 0x554433, 0.75);
+            bgCircle.strokeCircle(0, 0, 50);
+
+            // Tool icon
+            const toolGraphic = this.add.graphics();
+            this.drawToolGraphic(toolGraphic, def.id);
+
+            // Tool label
+            const label = this.add.text(0, 60, def.label, {
+                fontSize: '14px', fontFamily: 'Arial Black',
+                color: '#CCBB88', stroke: '#000', strokeThickness: 2
+            }).setOrigin(0.5);
+
+            container.add([bgCircle, toolGraphic, label]);
             container.setInteractive(
-                new Phaser.Geom.Circle(0, 0, 60),
+                new Phaser.Geom.Circle(0, 0, 53),
                 Phaser.Geom.Circle.Contains
             );
             container.input.cursor = 'grab';
 
-            this.draggableItems.push({
+            // Build tool record before event handlers
+            const toolObj = {
                 id: def.id,
                 container,
-                startX: def.startX,
-                startY: def.startY,
-                placed: false,
-                idleTweens: []
+                toolGraphic,
+                homeX: tx,
+                homeY: toolY
+            };
+
+            container.on('pointerover', () => {
+                if (!this.carriedTool) {
+                    this.tweens.add({ targets: container, scale: 1.12, duration: 120, ease: 'Power2' });
+                }
             });
+            container.on('pointerout', () => {
+                if (!this.carriedTool) {
+                    this.tweens.add({ targets: container, scale: 1.0, duration: 150, ease: 'Back.easeOut' });
+                }
+            });
+            container.on('pointerdown', (pointer) => {
+                if (!this.gameOver) this.startCarryTool(toolObj, pointer);
+            });
+
+            this.toolButtons.push(toolObj);
         });
     }
 
-    drawItemGraphic(g, id) {
+    drawToolGraphic(g, id) {
         switch (id) {
-            case 'branch_orange':
-                // Stem
-                g.lineStyle(8, 0xFF6B35, 1);
-                g.beginPath(); g.moveTo(0, 48); g.lineTo(0, 8); g.strokePath();
-                // Main branches
-                g.lineStyle(5, 0xFF6B35, 0.95);
-                g.beginPath(); g.moveTo(0, 22); g.lineTo(24, 2);  g.strokePath();
-                g.beginPath(); g.moveTo(0, 22); g.lineTo(-24, 2); g.strokePath();
-                // Sub-branches
-                g.lineStyle(3, 0xFF8855, 0.88);
-                g.beginPath(); g.moveTo(24, 2);  g.lineTo(34, -16); g.strokePath();
-                g.beginPath(); g.moveTo(24, 2);  g.lineTo(14, -18); g.strokePath();
-                g.beginPath(); g.moveTo(-24, 2); g.lineTo(-34, -16); g.strokePath();
-                g.beginPath(); g.moveTo(-24, 2); g.lineTo(-14, -18); g.strokePath();
-                // Pink polyp tips
-                g.fillStyle(0xFF1493, 1);
-                g.fillCircle(0, 8, 5);
-                g.fillCircle(34, -16, 4);  g.fillCircle(14, -18, 4);
-                g.fillCircle(-34, -16, 4); g.fillCircle(-14, -18, 4);
-                break;
-
-            case 'anemone':
-                // Base blob
-                g.fillStyle(0xFF7F00, 1);
-                g.fillEllipse(0, 28, 44, 28);
-                g.fillStyle(0xCC5500, 0.55);
-                g.fillEllipse(-10, 28, 24, 24);
-                g.fillStyle(0xFFAA44, 0.35);
-                g.fillEllipse(8, 24, 18, 16);
-                // 8 tentacles
-                for (let a = 0; a < 8; a++) {
-                    const angle = (a / 8) * Math.PI * 2 - Math.PI / 2;
-                    const tx = Math.cos(angle) * 34;
-                    const ty = 18 + Math.sin(angle) * 28;
-                    g.lineStyle(3, 0xFF7F00, 0.88);
-                    g.beginPath(); g.moveTo(0, 22); g.lineTo(tx, ty); g.strokePath();
-                    g.fillStyle(0xFF9922, 1);
-                    g.fillCircle(tx, ty, 5);
-                }
-                break;
-
-            case 'fan_coral':
-                // Stalk
-                g.lineStyle(4, 0x009999, 1);
-                g.beginPath(); g.moveTo(0, 48); g.lineTo(0, 10); g.strokePath();
-                // Fan ribs
-                g.lineStyle(3, 0x00CED1, 0.92);
-                for (let f = 0; f < 7; f++) {
-                    const sx = (f - 3) * 11;
-                    g.beginPath(); g.moveTo(0, 10); g.lineTo(sx, -28); g.strokePath();
-                }
-                // Horizontal connectors
-                g.lineStyle(1.5, 0x00BBBB, 0.6);
-                for (let row = 0; row < 4; row++) {
-                    const ry = 5 - row * 10;
-                    g.beginPath(); g.moveTo(-30, ry); g.lineTo(30, ry); g.strokePath();
-                }
-                // Teal dots at tips
-                g.fillStyle(0x00EEEE, 0.9);
-                for (let f = 0; f < 7; f++) {
-                    g.fillCircle((f - 3) * 11, -28, 3);
-                }
-                break;
-
-            case 'branch_purple':
-                // Stem
-                g.lineStyle(8, 0x9B59B6, 1);
-                g.beginPath(); g.moveTo(0, 48); g.lineTo(0, 8); g.strokePath();
-                // Main branches
-                g.lineStyle(5, 0x9B59B6, 0.95);
-                g.beginPath(); g.moveTo(0, 22); g.lineTo(24, 2);  g.strokePath();
-                g.beginPath(); g.moveTo(0, 22); g.lineTo(-24, 2); g.strokePath();
-                // Sub-branches
-                g.lineStyle(3, 0xBB77DD, 0.88);
-                g.beginPath(); g.moveTo(24, 2);  g.lineTo(32, -18); g.strokePath();
-                g.beginPath(); g.moveTo(24, 2);  g.lineTo(12, -20); g.strokePath();
-                g.beginPath(); g.moveTo(-24, 2); g.lineTo(-32, -18); g.strokePath();
-                g.beginPath(); g.moveTo(-24, 2); g.lineTo(-12, -20); g.strokePath();
-                // Lavender polyp tips
-                g.fillStyle(0xCC44FF, 1);
-                g.fillCircle(0, 8, 5);
-                g.fillCircle(32, -18, 4);  g.fillCircle(12, -20, 4);
-                g.fillCircle(-32, -18, 4); g.fillCircle(-12, -20, 4);
-                break;
-
-            case 'tube_sponge':
-                // Main sponge body
-                g.fillStyle(0xFFAA00, 0.92);
-                g.fillEllipse(-6, 12, 46, 58);
-                // Shadow/depth
-                g.fillStyle(0xCC7700, 0.6);
-                g.fillEllipse(-18, 10, 26, 50);
+            case 'water': {
+                // Can body
+                g.fillStyle(0x3366CC, 1);
+                g.fillRoundedRect(-22, -20, 40, 30, 6);
+                // Spout
+                g.fillStyle(0x2255BB, 1);
+                g.fillRect(16, -18, 20, 8);
+                g.fillRect(34, -23, 7, 13);
+                // Handle arc
+                g.lineStyle(5, 0x2255BB, 1);
+                g.beginPath(); g.moveTo(-22, -18); g.lineTo(-32, -30); g.lineTo(-12, -30); g.strokePath();
+                // Water drops
+                g.fillStyle(0x99DDFF, 0.95);
+                g.fillCircle(38, -7, 3);
+                g.fillCircle(42, -2, 2.5);
+                g.fillCircle(37, 2, 2);
                 // Highlight
-                g.fillStyle(0xFFCC55, 0.38);
-                g.fillEllipse(6, 8, 22, 42);
-                // Tube openings at top
-                g.fillStyle(0x663300, 0.85);
-                g.fillCircle(-4, -14, 7);
-                g.fillCircle(10, -20, 6);
-                g.fillCircle(-16, -10, 5);
-                // Inner tube darkness
-                g.fillStyle(0x331100, 0.7);
-                g.fillCircle(-4, -14, 4);
-                g.fillCircle(10, -20, 3.5);
-                g.fillCircle(-16, -10, 3);
+                g.fillStyle(0x6699EE, 0.45);
+                g.fillRoundedRect(-18, -17, 15, 8, 3);
                 break;
+            }
+            case 'sunlight': {
+                // Bright sun circle
+                g.fillStyle(0xFFDD00, 1);
+                g.fillCircle(0, -6, 20);
+                // Rays
+                g.lineStyle(4, 0xFFCC00, 0.92);
+                for (let r = 0; r < 8; r++) {
+                    const a = (r / 8) * Math.PI * 2;
+                    g.beginPath();
+                    g.moveTo(Math.cos(a) * 24, -6 + Math.sin(a) * 24);
+                    g.lineTo(Math.cos(a) * 35, -6 + Math.sin(a) * 35);
+                    g.strokePath();
+                }
+                // Inner highlight
+                g.fillStyle(0xFFEE77, 0.65);
+                g.fillCircle(-6, -11, 10);
+                break;
+            }
+            case 'fertilizer': {
+                // Bag body
+                g.fillStyle(0x226622, 1);
+                g.fillRoundedRect(-22, -22, 44, 38, 5);
+                // Bag top tie
+                g.fillStyle(0x338833, 1);
+                g.fillRect(-12, -28, 24, 8);
+                g.lineStyle(3, 0x115511, 1);
+                g.beginPath(); g.moveTo(0, -28); g.lineTo(-8, -38); g.strokePath();
+                g.beginPath(); g.moveTo(0, -28); g.lineTo(8, -38);  g.strokePath();
+                // Leaf on bag
+                g.fillStyle(0x44CC44, 0.9);
+                g.fillEllipse(-4, -7, 28, 20);
+                // Bag highlight
+                g.fillStyle(0x44AA44, 0.38);
+                g.fillRoundedRect(-18, -20, 10, 28, 3);
+                break;
+            }
+            case 'repot': {
+                // Larger empty pot
+                g.fillStyle(0xCC7733, 1);
+                g.fillPoints([
+                    { x: -26, y: 10 }, { x: 26, y: 10 },
+                    { x: 18, y: 28 }, { x: -18, y: 28 }
+                ], true);
+                g.fillStyle(0xDD8844, 1);
+                g.fillEllipse(0, 10, 56, 14);
+                g.fillStyle(0x884422, 1);
+                g.fillEllipse(0, 28, 40, 10);
+                // Soil inside
+                g.fillStyle(0x3E2208, 0.9);
+                g.fillEllipse(0, 10, 42, 9);
+                // Small plant in it
+                g.lineStyle(3, 0x44AA44, 1);
+                g.beginPath(); g.moveTo(0, 8); g.lineTo(-5, -16); g.strokePath();
+                g.beginPath(); g.moveTo(0, 8); g.lineTo(6, -18); g.strokePath();
+                g.fillStyle(0x55BB55, 1);
+                g.fillCircle(-5, -16, 8);
+                g.fillCircle(6, -18, 8);
+                g.fillCircle(0, -24, 8);
+                break;
+            }
+            case 'prune': {
+                // Scissors / shears
+                g.lineStyle(5, 0x999999, 1);
+                g.beginPath(); g.moveTo(-4, -4); g.lineTo(-24, -28); g.strokePath();
+                g.beginPath(); g.moveTo(-4, -4); g.lineTo(24, -22); g.strokePath();
+                g.lineStyle(5, 0x777777, 1);
+                g.beginPath(); g.moveTo(4, -4); g.lineTo(24, -28); g.strokePath();
+                g.beginPath(); g.moveTo(4, -4); g.lineTo(-24, -22); g.strokePath();
+                // Pivot
+                g.fillStyle(0x555555, 1);
+                g.fillCircle(0, -4, 8);
+                g.fillStyle(0xCCCCCC, 0.5);
+                g.fillCircle(-2, -6, 4);
+                // Handles
+                g.lineStyle(6, 0xAA8855, 1);
+                g.beginPath(); g.moveTo(-4, -2); g.lineTo(-9, 18); g.strokePath();
+                g.beginPath(); g.moveTo(4, -2);  g.lineTo(9, 18);  g.strokePath();
+                g.fillStyle(0xCC9966, 1);
+                g.fillEllipse(-10, 24, 14, 12);
+                g.fillEllipse(10, 24, 14, 12);
+                break;
+            }
         }
     }
 
-    // ─── IDLE ANIMATIONS ─────────────────────────────────────────────────────
+    // ─── DRAG / CARRY SYSTEM ──────────────────────────────────────────────────
 
-    startIdleAnimations() {
-        this.draggableItems.forEach(item => {
-            this.startItemIdleAnimation(item);
+    startCarryTool(toolObj, pointer) {
+        this.carriedTool = toolObj;
+
+        // Dim the button so it looks "picked up"
+        this.tweens.add({ targets: toolObj.container, alpha: 0.35, duration: 120 });
+        toolObj.container.input.cursor = 'grabbing';
+
+        // Create a floating carry graphic at cursor position
+        const carry = this.add.container(pointer.x, pointer.y);
+        carry.setDepth(30);
+
+        const shadow = this.add.graphics();
+        shadow.fillStyle(0x000000, 0.22);
+        shadow.fillCircle(6, 6, 46);
+
+        const bg = this.add.graphics();
+        bg.fillStyle(0x3A3A3A, 1);
+        bg.fillCircle(0, 0, 44);
+        bg.lineStyle(3, 0xFFDD88, 0.8);
+        bg.strokeCircle(0, 0, 44);
+
+        const icon = this.add.graphics();
+        this.drawToolGraphic(icon, toolObj.id);
+
+        carry.add([shadow, bg, icon]);
+        carry.setScale(1.35);
+
+        this.carriedGraphic = carry;
+        this.hoverPlant = null;
+
+        this.playSound('click');
+    }
+
+    stopCarrying(pointer) {
+        const tool = this.carriedTool;
+        const carry = this.carriedGraphic;
+        this.carriedTool = null;
+        this.carriedGraphic = null;
+        this.clearHoverEffect();
+
+        // Find which plant (if any) the cursor is over
+        let targetPlant = null;
+        this.plants.forEach(plant => {
+            if (plant.healed) return;
+            const dist = Phaser.Math.Distance.Between(
+                pointer.x, pointer.y,
+                plant.container.x, plant.container.y - 100
+            );
+            if (dist < 130) targetPlant = plant;
+        });
+
+        if (targetPlant && tool.id === targetPlant.needs) {
+            // Correct! Fly tool to plant then heal
+            this.tweens.add({
+                targets: carry,
+                x: targetPlant.container.x,
+                y: targetPlant.container.y - 100,
+                scale: 1.1,
+                duration: 280,
+                ease: 'Power2.easeIn',
+                onComplete: () => {
+                    carry.destroy();
+                    this.returnToolToBar(tool);
+                    this.healPlant(targetPlant);
+                }
+            });
+        } else if (targetPlant) {
+            // Wrong tool — bounce back
+            this.tweens.add({
+                targets: carry,
+                x: tool.homeX, y: tool.homeY,
+                scale: 0.8,
+                duration: 350,
+                ease: 'Back.easeOut',
+                onComplete: () => carry.destroy()
+            });
+            this.returnToolToBar(tool);
+            this.rejectTreatment(targetPlant);
+        } else {
+            // Dropped on nothing — fly back home
+            this.tweens.add({
+                targets: carry,
+                x: tool.homeX, y: tool.homeY,
+                scale: 0.7,
+                duration: 400,
+                ease: 'Back.easeOut',
+                onComplete: () => carry.destroy()
+            });
+            this.returnToolToBar(tool);
+        }
+    }
+
+    returnToolToBar(toolObj) {
+        toolObj.container.input.cursor = 'grab';
+        this.tweens.add({ targets: toolObj.container, alpha: 1, scale: 1.0, duration: 200 });
+    }
+
+    // ─── HOVER EFFECTS ────────────────────────────────────────────────────────
+
+    startHoverEffect(plant) {
+        const isMatch = this.carriedTool && this.carriedTool.id === plant.needs;
+
+        // Plant glow — green for match, red for mismatch
+        const glowColor = isMatch ? 0x44FF88 : 0xFF4444;
+        const glowAlpha = isMatch ? 0.28 : 0.18;
+        plant.hoverGlow = this.add.circle(
+            plant.container.x, plant.container.y - 100, 80, glowColor, glowAlpha
+        );
+        plant.hoverGlow.setDepth(4);
+        this.tweens.add({
+            targets: plant.hoverGlow,
+            alpha: glowAlpha * 0.4,
+            scale: 1.15,
+            duration: 500, yoyo: true, repeat: -1,
+            ease: 'Sine.easeInOut'
+        });
+
+        if (!isMatch || !this.carriedTool) return;
+
+        // Tool-specific use-preview particles
+        const toolId = this.carriedTool.id;
+        this.hoverEffectEvent = this.time.addEvent({
+            delay: toolId === 'prune' ? 180 : 80,
+            callback: () => {
+                if (!this.carriedGraphic) return;
+                this.spawnToolPreviewParticle(toolId, this.carriedGraphic.x, this.carriedGraphic.y);
+            },
+            loop: true
+        });
+
+        // Tilt the carried graphic for relevant tools
+        if (toolId === 'water') {
+            this.tweens.add({ targets: this.carriedGraphic, angle: 40, duration: 200, ease: 'Power2' });
+        } else if (toolId === 'fertilizer') {
+            this.tweens.add({ targets: this.carriedGraphic, angle: -30, duration: 200, ease: 'Power2' });
+        } else if (toolId === 'prune') {
+            this.tweens.add({ targets: this.carriedGraphic, angle: 0,
+                duration: 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        }
+    }
+
+    clearHoverEffect() {
+        if (this.hoverPlant && this.hoverPlant.hoverGlow) {
+            this.tweens.killTweensOf(this.hoverPlant.hoverGlow);
+            this.hoverPlant.hoverGlow.destroy();
+            this.hoverPlant.hoverGlow = null;
+        }
+        if (this.hoverEffectEvent) {
+            this.hoverEffectEvent.remove();
+            this.hoverEffectEvent = null;
+        }
+        if (this.carriedGraphic) {
+            this.tweens.killTweensOf(this.carriedGraphic);
+            this.carriedGraphic.setAngle(0);
+        }
+    }
+
+    spawnToolPreviewParticle(toolId, fromX, fromY) {
+        switch (toolId) {
+            case 'water': {
+                // Blue water drop falling from can tip
+                const drop = this.add.circle(fromX + 28, fromY - 5, Phaser.Math.Between(3, 6), 0x66AAFF, 0.85);
+                drop.setDepth(29);
+                this.tweens.add({
+                    targets: drop, y: drop.y + Phaser.Math.Between(80, 140),
+                    x: drop.x + Phaser.Math.Between(-8, 8),
+                    alpha: 0, duration: Phaser.Math.Between(400, 700), ease: 'Power1',
+                    onComplete: () => drop.destroy()
+                });
+                break;
+            }
+            case 'sunlight': {
+                // Golden ray flare
+                const ray = this.add.circle(
+                    fromX + Phaser.Math.Between(-20, 20),
+                    fromY + 20,
+                    Phaser.Math.Between(4, 9), 0xFFEE44, 0.7
+                );
+                ray.setDepth(29);
+                this.tweens.add({
+                    targets: ray, y: ray.y + Phaser.Math.Between(60, 120), alpha: 0,
+                    duration: Phaser.Math.Between(350, 600), ease: 'Power1',
+                    onComplete: () => ray.destroy()
+                });
+                break;
+            }
+            case 'fertilizer': {
+                // Green granule
+                const dot = this.add.circle(
+                    fromX + Phaser.Math.Between(-18, 18),
+                    fromY + 10,
+                    Phaser.Math.Between(3, 5), 0x44CC44, 0.88
+                );
+                dot.setDepth(29);
+                this.tweens.add({
+                    targets: dot, y: dot.y + Phaser.Math.Between(70, 120),
+                    x: dot.x + Phaser.Math.Between(-10, 10),
+                    alpha: 0, duration: Phaser.Math.Between(400, 650), ease: 'Power1',
+                    onComplete: () => dot.destroy()
+                });
+                break;
+            }
+            case 'repot': {
+                // Soil crumble particles
+                const crumb = this.add.circle(
+                    fromX + Phaser.Math.Between(-22, 22),
+                    fromY + 15,
+                    Phaser.Math.Between(3, 6), 0x8B5E3C, 0.8
+                );
+                crumb.setDepth(29);
+                this.tweens.add({
+                    targets: crumb, y: crumb.y + Phaser.Math.Between(50, 100),
+                    alpha: 0, duration: Phaser.Math.Between(350, 600), ease: 'Power1',
+                    onComplete: () => crumb.destroy()
+                });
+                break;
+            }
+            case 'prune': {
+                // Leaf clipping
+                const leaf = this.add.graphics();
+                leaf.fillStyle(0x55CC55, 0.85);
+                leaf.fillEllipse(0, 0, 10, 6);
+                leaf.setPosition(fromX + Phaser.Math.Between(-25, 25), fromY + 10);
+                leaf.setDepth(29);
+                this.tweens.add({
+                    targets: leaf,
+                    y: leaf.y + Phaser.Math.Between(40, 90),
+                    x: leaf.x + Phaser.Math.Between(-20, 20),
+                    angle: Phaser.Math.Between(-180, 180),
+                    alpha: 0, duration: Phaser.Math.Between(500, 800), ease: 'Power1',
+                    onComplete: () => leaf.destroy()
+                });
+                break;
+            }
+        }
+    }
+
+    // ─── INTERACTION ──────────────────────────────────────────────────────────
+
+    healPlant(plant) {
+        plant.healed = true;
+        plant.container.disableInteractive();
+
+        // Tool already returned to bar by stopCarrying() before healPlant() is called
+
+        // Stop sway tween for this plant
+        this.tweens.killTweensOf(plant.container);
+
+        // Excitement wiggle
+        this.tweens.add({
+            targets: plant.container,
+            angle: 6,
+            duration: 90,
+            yoyo: true, repeat: 2,
+            ease: 'Linear',
+            onComplete: () => {
+                plant.container.setAngle(0);
+
+                // Swap sick → healthy graphics
+                this.tweens.add({ targets: plant.sickGraphic, alpha: 0, duration: 380 });
+                this.tweens.add({
+                    targets: plant.container, scale: 1.18,
+                    duration: 220, yoyo: true, ease: 'Back.easeOut',
+                    onComplete: () => {
+                        this.tweens.add({ targets: plant.healthyGraphic, alpha: 1, duration: 480 });
+                    }
+                });
+
+                // Sparkle burst
+                this.createHealEffect(plant.container.x, plant.container.y - 120);
+
+                // Soft persistent glow beneath healthy plant
+                const glow = this.add.circle(plant.container.x, plant.container.y - 80, 72, 0x44FF88, 0.18);
+                glow.setDepth(4);
+                this.tweens.add({
+                    targets: glow,
+                    alpha: 0.08, scale: 1.3,
+                    duration: 1800, yoyo: true, repeat: -1,
+                    ease: 'Sine.easeInOut'
+                });
+
+                this.playSound('success_sort');
+
+                this.time.delayedCall(550, () => {
+                    this.healedCount++;
+                    this.updateProgress();
+                });
+            }
         });
     }
 
-    startItemIdleAnimation(item) {
-        if (item.placed) return;
-
-        const t1 = this.tweens.add({
-            targets: item.container,
-            y: item.container.y - Phaser.Math.Between(12, 22),
-            duration: Phaser.Math.Between(1600, 2600),
-            yoyo: true, repeat: -1,
-            ease: 'Sine.easeInOut',
-            delay: Phaser.Math.Between(0, 1500)
+    rejectTreatment(plant) {
+        const origX = plant.container.x;
+        this.tweens.add({
+            targets: plant.container,
+            x: origX + 14,
+            duration: 55,
+            yoyo: true, repeat: 4,
+            ease: 'Linear',
+            onComplete: () => { plant.container.x = origX; }
         });
-
-        const t2 = this.tweens.add({
-            targets: item.container,
-            x: item.container.x + Phaser.Math.Between(-8, 8),
-            duration: Phaser.Math.Between(2200, 3800),
-            yoyo: true, repeat: -1,
-            ease: 'Sine.easeInOut',
-            delay: Phaser.Math.Between(0, 2000)
-        });
-
-        item.idleTweens = [t1, t2];
+        this.createWrongEffect(plant.container.x, plant.container.y - 150);
+        this.playSound('error');
     }
 
-    // ─── PROGRESS UI ─────────────────────────────────────────────────────────
+    createHealEffect(x, y) {
+        const colors = [0x44FF88, 0xFFDD44, 0xFF88CC, 0x44CCFF, 0xFFFFFF, 0x88FF44];
+
+        // Burst particles
+        for (let i = 0; i < 16; i++) {
+            const r = Phaser.Math.Between(4, 10);
+            const p = this.add.circle(x, y, r, colors[i % colors.length], 0.92);
+            p.setDepth(22);
+            const a = (Math.PI * 2 / 16) * i + Phaser.Math.FloatBetween(-0.3, 0.3);
+            const d = Phaser.Math.Between(38, 88);
+            this.tweens.add({
+                targets: p,
+                x: x + Math.cos(a) * d,
+                y: y + Math.sin(a) * d - 18,
+                alpha: 0, scale: 0.2,
+                duration: Phaser.Math.Between(380, 680),
+                ease: 'Power2',
+                onComplete: () => p.destroy()
+            });
+        }
+
+        // Star sparkles
+        for (let s = 0; s < 6; s++) {
+            const sx = x + Phaser.Math.Between(-55, 55);
+            const sy = y + Phaser.Math.Between(-70, 15);
+            const star = this.add.star(sx, sy, 5, 4, 10, 0xFFFFAA, 1);
+            star.setDepth(22).setAlpha(0);
+            this.tweens.add({
+                targets: star,
+                alpha: 1, scale: 1.4,
+                duration: 180, ease: 'Back.easeOut',
+                onComplete: () => {
+                    this.tweens.add({
+                        targets: star, alpha: 0, y: sy - 35,
+                        duration: 480, ease: 'Power2',
+                        onComplete: () => star.destroy()
+                    });
+                }
+            });
+        }
+    }
+
+    createWrongEffect(x, y) {
+        const xMark = this.add.text(x, y, '✗', {
+            fontSize: '38px', color: '#FF4444', stroke: '#880000', strokeThickness: 3
+        }).setOrigin(0.5).setDepth(22).setAlpha(0);
+
+        this.tweens.add({
+            targets: xMark, alpha: 1,
+            duration: 140, ease: 'Power2',
+            onComplete: () => {
+                this.tweens.add({
+                    targets: xMark, alpha: 0, y: y - 32,
+                    duration: 550, delay: 280,
+                    onComplete: () => xMark.destroy()
+                });
+            }
+        });
+    }
+
+    // ─── PROGRESS UI ──────────────────────────────────────────────────────────
 
     createProgressUI() {
         const { width } = this.cameras.main;
-        const container = this.add.container(width / 2, 50);
+        const uiContainer = this.add.container(width / 2, 50);
 
         const bg = this.add.graphics();
-        bg.fillStyle(0x1a1a1a, 0.85);
-        bg.fillRoundedRect(-185, -25, 370, 50, 10);
-        bg.lineStyle(2, 0xFFD700, 0.6);
-        bg.strokeRoundedRect(-185, -25, 370, 50, 10);
+        bg.fillStyle(0x1A1A1A, 0.86);
+        bg.fillRoundedRect(-195, -26, 390, 52, 10);
+        bg.lineStyle(2, 0xFFD700, 0.62);
+        bg.strokeRoundedRect(-195, -26, 390, 52, 10);
 
         this.progressBarBg = this.add.graphics();
-        this.progressBarBg.fillStyle(0x333333, 1);
-        this.progressBarBg.fillRoundedRect(-165, -10, 200, 20, 5);
+        this.progressBarBg.fillStyle(0x2E2E2E, 1);
+        this.progressBarBg.fillRoundedRect(-172, -11, 216, 22, 5);
 
         this.progressBarFill = this.add.graphics();
         this.progressBarFill.setDepth(1);
 
-        this.progressText = this.add.text(92, 0, 'Restored: 0/5', {
+        this.progressText = this.add.text(105, 0, 'Healed: 0/4', {
             fontSize: '18px', fontFamily: 'Arial Black',
             color: '#FFD700', stroke: '#000', strokeThickness: 3
         }).setOrigin(0.5);
 
-        container.add([bg, this.progressBarBg, this.progressBarFill, this.progressText]);
-        container.setDepth(20);
+        uiContainer.add([bg, this.progressBarBg, this.progressBarFill, this.progressText]);
+        uiContainer.setDepth(20);
     }
 
     updateProgress() {
-        const n = this.placedCount;
-        const progress = n / this.totalSlots;
+        const n = this.healedCount;
+        const progress = n / this.totalPlants;
 
         this.progressBarFill.clear();
-        const fillWidth = 200 * progress;
-        if (fillWidth > 0) {
+        const fw = 216 * progress;
+        if (fw > 0) {
             this.progressBarFill.fillStyle(0x22AA22, 1);
-            this.progressBarFill.fillRoundedRect(-165, -10, fillWidth, 20, 5);
-            this.progressBarFill.fillStyle(0x44FF44, 0.4);
-            this.progressBarFill.fillRoundedRect(-165, -10, fillWidth, 8, 5);
+            this.progressBarFill.fillRoundedRect(-172, -11, fw, 22, 5);
+            this.progressBarFill.fillStyle(0x55FF55, 0.38);
+            this.progressBarFill.fillRoundedRect(-172, -11, fw, 9, 5);
         }
-        this.progressText.setText(`Restored: ${n}/${this.totalSlots}`);
+        this.progressText.setText(`Healed: ${n}/${this.totalPlants}`);
 
-        if (n === this.totalSlots) {
-            this.time.delayedCall(600, () => {
-                this.playCompletionSequence();
-            });
+        if (n === this.totalPlants) {
+            this.time.delayedCall(600, () => this.playCompletionSequence());
         }
     }
 
-    // ─── INSTRUCTION HINT ────────────────────────────────────────────────────
+    // ─── INSTRUCTION HINT ─────────────────────────────────────────────────────
 
     createInstructionHint() {
         const { width } = this.cameras.main;
         const hint = this.add.text(
-            width / 2, 118,
-            'Drag the coral pieces to their glowing spots on the reef!', {
-                fontSize: '21px', fontFamily: 'Arial',
-                color: '#FFFFFF', stroke: '#001133', strokeThickness: 3,
+            width / 2, 120,
+            'Drag the right tool from the bottom onto the plant that needs it!', {
+                fontSize: '20px', fontFamily: 'Arial',
+                color: '#FFFFFF', stroke: '#002200', strokeThickness: 3,
                 backgroundColor: '#00000066',
                 padding: { x: 18, y: 8 }
             }
         ).setOrigin(0.5).setDepth(21).setAlpha(0);
 
         this.tweens.add({ targets: hint, alpha: 1, duration: 600 });
-        this.time.delayedCall(5000, () => {
+        this.time.delayedCall(6500, () => {
             this.tweens.add({
                 targets: hint, alpha: 0, duration: 800,
                 onComplete: () => hint.destroy()
@@ -797,161 +1333,21 @@ class Scene3 extends Phaser.Scene {
         });
     }
 
-    // ─── DRAG INTERACTION ────────────────────────────────────────────────────
-
-    setupDragInteraction() {
-        this.draggableItems.forEach(item => {
-            item.container.on('pointerover', () => {
-                if (!item.placed) {
-                    this.tweens.add({ targets: item.container, scale: 1.12, duration: 150, ease: 'Power2' });
-                }
-            });
-
-            item.container.on('pointerout', () => {
-                if (!item.placed && item !== this.activeItem) {
-                    this.tweens.add({ targets: item.container, scale: 1.0, duration: 200, ease: 'Back.easeOut' });
-                }
-            });
-
-            item.container.on('pointerdown', (pointer) => {
-                if (!item.placed) {
-                    this.startDrag(item, pointer);
-                }
-            });
-        });
-
-        this.input.on('pointerup', (pointer) => {
-            if (this.activeItem) {
-                this.stopDrag(pointer);
-            }
-        });
-    }
-
-    startDrag(item, pointer) {
-        // Pause idle tweens
-        item.idleTweens.forEach(t => t.stop());
-        item.idleTweens = [];
-
-        this.activeItem = item;
-        this.dragOffsetX = item.container.x - pointer.x;
-        this.dragOffsetY = item.container.y - pointer.y;
-
-        item.container.setDepth(25);
-        item.container.input.cursor = 'grabbing';
-
-        this.tweens.killTweensOf(item.container);
-        this.tweens.add({ targets: item.container, scale: 1.15, duration: 120, ease: 'Power2' });
-    }
-
-    stopDrag(pointer) {
-        const item = this.activeItem;
-        this.activeItem = null;
-        this.resetSlotHighlights();
-
-        // Check if dropped near the matching slot
-        const matchingSlot = this.slots.find(s => s.id === item.id && !s.filled);
-        if (matchingSlot) {
-            const dist = Phaser.Math.Distance.Between(
-                item.container.x, item.container.y,
-                matchingSlot.x, matchingSlot.y
-            );
-            if (dist < 90) {
-                this.placeItem(item, matchingSlot);
-                return;
-            }
-        }
-
-        // Wrong position — float back
-        this.returnToStart(item);
-    }
-
-    placeItem(item, slot) {
-        slot.filled = true;
-        item.placed = true;
-        item.container.disableInteractive();
-        item.container.input.cursor = 'default';
-
-        // Snap to slot with a satisfying pop
-        this.tweens.killTweensOf(item.container);
-        this.tweens.add({
-            targets: item.container,
-            x: slot.x,
-            y: slot.y,
-            scale: 1.25,
-            duration: 320,
-            ease: 'Back.easeOut',
-            onComplete: () => {
-                // Success flash
-                const flash = this.add.circle(slot.x, slot.y, 72, 0x00FF88, 0.55);
-                flash.setDepth(16);
-                this.tweens.add({
-                    targets: flash,
-                    alpha: 0, scale: 1.6,
-                    duration: 520,
-                    ease: 'Power2',
-                    onComplete: () => flash.destroy()
-                });
-
-                // Bubble burst
-                this.createBubbleBurst(slot.x, slot.y);
-
-                // Fade out the slot ring and silhouette
-                this.tweens.add({ targets: [slot.ring, slot.silhouette], alpha: 0, duration: 300 });
-
-                // Subtle persistent glow behind placed item
-                const glow = this.add.circle(slot.x, slot.y, 62, 0x00FF88, 0.14);
-                glow.setDepth(10);
-                this.tweens.add({
-                    targets: glow,
-                    alpha: 0.07, scale: 1.25,
-                    duration: 1600,
-                    yoyo: true, repeat: -1,
-                    ease: 'Sine.easeInOut'
-                });
-
-                this.playSound('success_sort');
-                this.placedCount++;
-                this.updateProgress();
-            }
-        });
-    }
-
-    returnToStart(item) {
-        item.container.setDepth(12);
-        item.container.input.cursor = 'grab';
-
-        this.tweens.killTweensOf(item.container);
-        this.tweens.add({
-            targets: item.container,
-            x: item.startX,
-            y: item.startY,
-            scale: 1.0,
-            duration: 550,
-            ease: 'Back.easeOut',
-            onComplete: () => {
-                this.startItemIdleAnimation(item);
-            }
-        });
-    }
-
-    // ─── COMPLETION SEQUENCE ─────────────────────────────────────────────────
+    // ─── COMPLETION SEQUENCE ──────────────────────────────────────────────────
 
     playCompletionSequence() {
-        // Disable any remaining drag
-        this.draggableItems.forEach(item => {
-            if (!item.placed) item.container.disableInteractive();
-        });
+        this.gameOver = true;
 
-        // Stage 1: Fade pollution (0ms)
-        this.fadePollution();
+        // Lock tools
+        this.toolButtons.forEach(t => t.container.disableInteractive());
 
-        // Stage 2: Celebrate placed items + brighten coral (500ms)
-        this.time.delayedCall(500, () => {
-            this.celebratePlacedItems();
-            this.brightenCoral();
-        });
+        // Stage 1: Brighten garden (0ms)
+        this.brightenGarden();
 
-        // Stage 3: Completion light shafts (1300ms)
+        // Stage 2: Plants bounce happily (500ms)
+        this.time.delayedCall(500, () => this.celebratePlants());
+
+        // Stage 3: Golden light shafts (1300ms)
         this.time.delayedCall(1300, () => this.showCompletionLightShafts());
 
         // Stage 4: Sounds (2100ms)
@@ -960,130 +1356,53 @@ class Scene3 extends Phaser.Scene {
             this.playSound('minion_woohoo');
         });
 
-        // Stage 5: Dialogue (2700ms)
-        this.time.delayedCall(2700, () => this.showMinionDialogue());
+        // Stage 5: Minion dialogue (2800ms)
+        this.time.delayedCall(2800, () => this.showMinionDialogue());
     }
 
-    celebratePlacedItems() {
-        this.draggableItems.filter(i => i.placed).forEach((item, idx) => {
-            this.tweens.killTweensOf(item.container);
-            this.tweens.add({
-                targets: item.container,
-                y: item.container.y - 22,
-                duration: 1200 + idx * 120,
-                yoyo: true, repeat: -1,
-                ease: 'Sine.easeInOut',
-                delay: idx * 160
+    brightenGarden() {
+        const { width, height } = this.cameras.main;
+
+        // Warm golden wash over background
+        const glow = this.add.graphics();
+        glow.fillStyle(0xFFEE88, 0);
+        glow.fillRect(0, 0, width, height);
+        glow.setDepth(0).setAlpha(0);
+        this.tweens.add({ targets: glow, alpha: 0.14, duration: 1200, ease: 'Power2' });
+
+        // Extra sparkle bursts on each plant with staggered delays
+        this.plants.forEach((plant, i) => {
+            this.time.delayedCall(i * 140, () => {
+                this.createHealEffect(plant.container.x, plant.container.y - 120);
             });
         });
     }
 
-    fadePollution() {
-        this.tweens.add({
-            targets: this.pollutionGroup,
-            alpha: 0, duration: 900, ease: 'Power2'
+    celebratePlants() {
+        this.plants.forEach((plant, i) => {
+            this.tweens.killTweensOf(plant.container);
+            plant.container.setAngle(0);
+            this.tweens.add({
+                targets: plant.container,
+                y: plant.container.y - 22,
+                duration: 900 + i * 90,
+                yoyo: true, repeat: -1,
+                ease: 'Sine.easeInOut',
+                delay: i * 130
+            });
         });
     }
 
-    brightenCoral() {
-        const { width } = this.cameras.main;
-
-        this.tweens.add({ targets: [this.coralLeft, this.coralRight], alpha: 0, duration: 500 });
-
-        const vCoralLeft = this.add.graphics();
-        vCoralLeft.setDepth(3).setAlpha(0);
-        this.drawVibrantCoralGroup(vCoralLeft, 0, false);
-        this.tweens.add({ targets: vCoralLeft, alpha: 1, duration: 700, delay: 200 });
-
-        const vCoralRight = this.add.graphics();
-        vCoralRight.setDepth(3).setAlpha(0);
-        this.drawVibrantCoralGroup(vCoralRight, width, true);
-        this.tweens.add({ targets: vCoralRight, alpha: 1, duration: 700, delay: 200 });
-    }
-
-    drawVibrantCoralGroup(g, baseX, mirrored) {
-        const mx = mirrored ? -1 : 1;
-        const ox = mirrored ? baseX : 0;
-
-        // Base rocks (warm tan)
-        g.fillStyle(0x8B7355, 1);
-        g.fillEllipse(ox + mx * 80,  870, 220, 70);
-        g.fillEllipse(ox + mx * 40,  890, 160, 55);
-        g.fillEllipse(ox + mx * 160, 880, 140, 50);
-
-        // Branch 1 (orange-red)
-        g.lineStyle(9, 0xFF6B35, 1);
-        g.beginPath(); g.moveTo(ox + mx * 80, 850); g.lineTo(ox + mx * 80, 700); g.strokePath();
-        g.lineStyle(6, 0xFF6B35, 0.9);
-        g.beginPath(); g.moveTo(ox + mx * 80, 750); g.lineTo(ox + mx * 120, 690); g.strokePath();
-        g.beginPath(); g.moveTo(ox + mx * 80, 730); g.lineTo(ox + mx * 40,  670); g.strokePath();
-        g.lineStyle(4, 0xFF8855, 0.85);
-        g.beginPath(); g.moveTo(ox + mx * 120, 690); g.lineTo(ox + mx * 140, 655); g.strokePath();
-        g.beginPath(); g.moveTo(ox + mx * 120, 690); g.lineTo(ox + mx * 105, 650); g.strokePath();
-        g.fillStyle(0xFF1493, 1);
-        g.fillCircle(ox + mx * 80,  700, 7);
-        g.fillCircle(ox + mx * 140, 655, 6);
-        g.fillCircle(ox + mx * 105, 650, 6);
-        g.fillCircle(ox + mx * 40,  670, 6);
-
-        // Branch 2 (purple)
-        g.lineStyle(7, 0x9B59B6, 1);
-        g.beginPath(); g.moveTo(ox + mx * 180, 870); g.lineTo(ox + mx * 175, 760); g.strokePath();
-        g.lineStyle(5, 0x9B59B6, 0.85);
-        g.beginPath(); g.moveTo(ox + mx * 175, 790); g.lineTo(ox + mx * 205, 755); g.strokePath();
-        g.beginPath(); g.moveTo(ox + mx * 175, 790); g.lineTo(ox + mx * 148, 752); g.strokePath();
-        g.fillStyle(0xCC44FF, 1);
-        g.fillCircle(ox + mx * 175, 760, 6);
-        g.fillCircle(ox + mx * 205, 755, 6);
-        g.fillCircle(ox + mx * 148, 752, 6);
-
-        // Fan coral (teal)
-        g.lineStyle(4, 0x00CED1, 0.85);
-        const fanBaseX = ox + mx * 130;
-        for (let f = 0; f < 7; f++) {
-            const spreadX = fanBaseX + mx * (f - 3) * 12;
-            g.beginPath(); g.moveTo(fanBaseX, 860); g.lineTo(spreadX, 790); g.strokePath();
-        }
-        g.lineStyle(2, 0x00BBBB, 0.55);
-        for (let f = 0; f < 6; f++) {
-            const lx = fanBaseX + mx * (f - 3) * 12;
-            const rx = fanBaseX + mx * (f - 2) * 12;
-            g.beginPath(); g.moveTo(lx, 810); g.lineTo(rx, 810); g.strokePath();
-        }
-
-        // Anemone (orange)
-        g.lineStyle(3, 0xFF7F00, 0.9);
-        const anemoneX = ox + mx * 55;
-        for (let a = 0; a < 6; a++) {
-            const angle = (a / 6) * Math.PI * 2;
-            const tx = anemoneX + Math.cos(angle) * 22;
-            const ty = 870 - Math.abs(Math.sin(angle)) * 35;
-            g.beginPath(); g.moveTo(anemoneX, 875); g.lineTo(tx, ty); g.strokePath();
-            g.fillStyle(0xFF9922, 1);
-            g.fillCircle(tx, ty, 6);
-        }
-
-        // Sea grass (lime green)
-        g.lineStyle(3, 0x32CD32, 0.9);
-        for (let gr = 0; gr < 5; gr++) {
-            const gx = ox + mx * (20 + gr * 28);
-            g.beginPath();
-            g.moveTo(gx, 890); g.lineTo(gx + mx * 8, 855); g.lineTo(gx + mx * 3, 825);
-            g.strokePath();
-        }
-    }
-
     showCompletionLightShafts() {
-        for (let i = 0; i < 8; i++) {
-            const shaftX = 160 + i * 210;
+        for (let i = 0; i < 9; i++) {
+            const sx = 100 + i * 215;
             const shaft = this.add.graphics();
-            shaft.fillStyle(0x7EC8E3, 0.14);
-            shaft.fillTriangle(shaftX, 0, shaftX - 90, 600, shaftX + 90, 600);
+            shaft.fillStyle(0xFFEE88, 0.11);
+            shaft.fillTriangle(sx, 0, sx - 110, 760, sx + 110, 760);
             shaft.setDepth(1).setAlpha(0);
-
             this.tweens.add({
                 targets: shaft, alpha: 1,
-                duration: 600, delay: i * 80, ease: 'Power2'
+                duration: 700, delay: i * 85, ease: 'Power2'
             });
         }
     }
@@ -1097,7 +1416,7 @@ class Scene3 extends Phaser.Scene {
 
         const shadow1        = this.add.rectangle(0, 0, 1400, 150, 0x000000, 0.3);
         const shadow2        = this.add.rectangle(0, -2, 1400, 150, 0x000000, 0.2);
-        const mainBox        = this.add.rectangle(0, -4, 1400, 150, 0x1a1a1a, 0.95);
+        const mainBox        = this.add.rectangle(0, -4, 1400, 150, 0x1a1a1a, 0.96);
         const innerHighlight = this.add.rectangle(0, -6, 1380, 130, 0x2a2a2a, 0.5);
 
         const border = this.add.graphics();
@@ -1132,7 +1451,7 @@ class Scene3 extends Phaser.Scene {
 
         this.tweens.add({ targets: dialogueContainer, alpha: 1, duration: 500 });
 
-        const dialogueText = "Bello! Reef is beautiful again! Minion put all the pieces back... but how Minion know where everything goes?";
+        const dialogueText = "Bello! All plants are healthy again! Minion learned: plants need water, light, space, and grooming to thrive... but what tiny helpers live in the soil? Minion must investigate!";
         this.typewriterText(text, dialogueText, continueIndicator);
     }
 
@@ -1210,28 +1529,6 @@ class Scene3 extends Phaser.Scene {
     playSound(key) {
         if (this.cache.audio.exists(key)) {
             this.sound.play(key);
-        }
-    }
-
-    createBubbleBurst(x, y) {
-        const colors = [0x00FFCC, 0x87CEEB, 0xFFFFFF, 0x00CED1];
-        for (let i = 0; i < 10; i++) {
-            const r = Phaser.Math.Between(5, 10);
-            const bubble = this.add.circle(x, y, r, colors[i % colors.length], 0.9);
-            bubble.setDepth(28);
-
-            const angle = (Math.PI * 2 / 10) * i;
-            const dist  = Phaser.Math.Between(40, 70);
-
-            this.tweens.add({
-                targets: bubble,
-                x: x + Math.cos(angle) * dist,
-                y: y + Math.sin(angle) * dist,
-                alpha: 0, scale: 0.3,
-                duration: Phaser.Math.Between(400, 700),
-                ease: 'Power2',
-                onComplete: () => bubble.destroy()
-            });
         }
     }
 }

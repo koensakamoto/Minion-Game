@@ -169,71 +169,6 @@ class Scene4 extends Phaser.Scene {
         g.fillGradientStyle(0xD8EEFF, 0xD8EEFF, 0xD8EEFF, 0xD8EEFF, 0.09, 0.09, 0, 0);
         g.fillRect(winX - 60, winY, winW + 120, 300);
 
-        // ── Biohazard awareness poster (upper-left wall) ──
-        const pX = 155, pY = 250, pW = 96, pH = 128;
-        // Poster backing (slight shadow)
-        g.fillStyle(0x000000, 0.12);
-        g.fillRect(pX + 3, pY + 3, pW, pH);
-        // Poster face
-        g.fillStyle(0xFAF6E8, 1);
-        g.fillRect(pX, pY, pW, pH);
-        // Header bar — yellow warning
-        g.fillStyle(0xFFCC00, 1);
-        g.fillRect(pX, pY, pW, 24);
-        // Header text lines (implied)
-        g.fillStyle(0x1A1A00, 1);
-        g.fillRect(pX + 10, pY + 7, 52, 5);
-        g.fillRect(pX + 10, pY + 15, 38, 4);
-        // Biohazard symbol body
-        const bx = pX + pW / 2, by = pY + 76;
-        g.fillStyle(0xFF6600, 1);
-        g.fillCircle(bx, by, 22);
-        g.fillStyle(0xFAF6E8, 1);
-        g.fillCircle(bx, by, 13);
-        g.fillCircle(bx, by, 5);
-        // Three lobes
-        g.fillStyle(0xFF6600, 1);
-        g.fillCircle(bx,      by - 17, 11);
-        g.fillCircle(bx - 15, by + 8,  11);
-        g.fillCircle(bx + 15, by + 8,  11);
-        // Center cutout
-        g.fillStyle(0xFAF6E8, 1);
-        g.fillCircle(bx, by, 7);
-        // Footer text lines
-        g.fillStyle(0xB8A888, 0.7);
-        g.fillRect(pX + 10, pY + 106, pW - 20, 4);
-        g.fillRect(pX + 14, pY + 114, pW - 28, 4);
-        // Poster border
-        g.lineStyle(1, 0xC8C0A0, 1);
-        g.strokeRect(pX, pY, pW, pH);
-        // Tape on corners (masking tape look)
-        g.fillStyle(0xFFFFCC, 0.6);
-        g.fillRect(pX - 4, pY - 6, 20, 8);
-        g.fillRect(pX + pW - 16, pY - 6, 20, 8);
-
-        // ── Emergency eyewash station marker (green sign, right wall) ──
-        const eX = width - 110, eY = 300;
-        g.fillStyle(0x228822, 1);
-        g.fillRect(eX, eY, 72, 44);
-        g.fillStyle(0x00CC00, 0.3);
-        g.fillRect(eX + 2, eY + 2, 68, 20);
-        // Eye icon
-        g.fillStyle(0xFFFFFF, 1);
-        g.fillEllipse(eX + 22, eY + 22, 24, 14);
-        g.fillStyle(0x228822, 1);
-        g.fillCircle(eX + 22, eY + 22, 5);
-        // Water droplets
-        g.fillStyle(0x88DDFF, 1);
-        g.fillCircle(eX + 22, eY + 34, 3);
-        g.fillCircle(eX + 16, eY + 36, 2);
-        g.fillCircle(eX + 28, eY + 36, 2);
-        // Text lines
-        g.fillStyle(0xFFFFFF, 0.9);
-        g.fillRect(eX + 46, eY + 12, 20, 3);
-        g.fillRect(eX + 46, eY + 18, 20, 3);
-        g.fillRect(eX + 46, eY + 24, 14, 3);
-        g.lineStyle(1, 0x116611, 1);
-        g.strokeRect(eX, eY, 72, 44);
 
         // ═══════════════════════════════════════════════
         //  WAINSCOTING — raised panel molding
@@ -451,127 +386,25 @@ class Scene4 extends Phaser.Scene {
         const { width } = this.cameras.main;
         const g = this.add.graphics();
 
-        // Upper shelf plank — starts right of cork board right edge (~x=654) and lab coat grouping
-        // Cork board right edge (with frame): cx=490 + bw/2 + 9 = 490+155+9 = 654; gap ~26px
-        const shelfX = 680;
-        const shelfW = 655;   // shelf from x=680 to x=1335
-        g.fillStyle(0xC8B898, 1);
-        g.fillRect(shelfX, 385, shelfW, 22);
-        g.lineStyle(2, 0xA89878, 1);
-        g.strokeRect(shelfX, 385, shelfW, 22);
-
-        // Shelf brackets (spaced within new bounds)
-        for (let bx = shelfX + 60; bx < shelfX + shelfW - 40; bx += 190) {
-            g.fillStyle(0xA89878, 1);
-            g.fillRect(bx - 7, 385, 14, 38);
-        }
-
-        // Reagent bottles on shelf — left section begins just past shelf start
-        const bottleData = [
-            // Left section (x=710–840, gap around microscope center x=960)
-            { x: 710,  color: 0xFF88AA, h: 74 }, { x: 758,  color: 0x88EEFF, h: 82 },
-            { x: 806,  color: 0xFFAA44, h: 67 }, { x: 854,  color: 0xAAFF99, h: 79 },
-            // Center-right section (x=1090–1282, clear of microscope area)
-            { x: 1092, color: 0xFF9966, h: 73 }, { x: 1142, color: 0x99DDFF, h: 85 },
-            { x: 1192, color: 0xFFDD99, h: 68 }, { x: 1242, color: 0xBB88FF, h: 81 },
-            { x: 1290, color: 0x88FFAA, h: 76 },
-        ];
-        bottleData.forEach(b => {
-            const bw   = 28;          // bottle body width
-            const nw   = 14;          // neck width
-            const nh   = 16;          // neck height
-            const capH = 10;          // cap height
-            const capW = nw + 4;      // cap slightly wider than neck
-            const baseY = 385;        // shelf surface y
-            const bodyTop = baseY - b.h;
-            const neckTop = bodyTop - nh;
-            const capTop  = neckTop - capH;
-            const bx = b.x - bw / 2;
-
-            // Drop shadow beneath bottle
-            g.fillStyle(0x000000, 0.15);
-            g.fillEllipse(b.x, baseY + 3, bw * 1.1, 7);
-
-            // Glass body — cool white tint for glass effect
-            g.fillStyle(0xDDEEFF, 0.1);
-            g.fillRoundedRect(bx, bodyTop, bw, b.h, { bl: 6, br: 6, tl: 3, tr: 3 });
-
-            // Liquid fill (90% of body height, slightly inset)
-            const liquidH = Math.floor(b.h * 0.88);
-            g.fillStyle(b.color, 0.72);
-            g.fillRoundedRect(bx + 2, baseY - liquidH + 2, bw - 4, liquidH - 4, { bl: 5, br: 5, tl: 2, tr: 2 });
-
-            // Liquid surface meniscus (bright strip at top of liquid)
-            g.fillStyle(b.color, 0.95);
-            g.fillRoundedRect(bx + 2, baseY - liquidH, bw - 4, 4, 2);
-
-            // Outer glass wall outline
-            g.lineStyle(1.5, 0x8899AA, 0.55);
-            g.strokeRoundedRect(bx, bodyTop, bw, b.h, { bl: 6, br: 6, tl: 3, tr: 3 });
-
-            // Neck — tapered, uses fillRoundedRect
-            const nx = b.x - nw / 2;
-            g.fillStyle(0xDDEEFF, 0.12);
-            g.fillRoundedRect(nx, neckTop, nw, nh, 2);
-            g.fillStyle(b.color, 0.55);
-            g.fillRoundedRect(nx + 1, neckTop + 2, nw - 2, nh - 2, 2);
-            g.lineStyle(1.5, 0x8899AA, 0.5);
-            g.strokeRoundedRect(nx, neckTop, nw, nh, 2);
-
-            // Cap — dark with subtle rim detail
-            const cx2 = b.x - capW / 2;
-            g.fillStyle(0x2A2A2A, 1);
-            g.fillRoundedRect(cx2, capTop, capW, capH, 3);
-            // Cap highlight band
-            g.fillStyle(0x555555, 0.7);
-            g.fillRoundedRect(cx2 + 1, capTop + 1, capW - 2, 3, { tl: 2, tr: 2, bl: 0, br: 0 });
-            // Cap bottom rim
-            g.fillStyle(0x111111, 0.6);
-            g.fillRect(cx2, capTop + capH - 3, capW, 3);
-
-            // White label — centered vertically on body
-            const labelH = 20;
-            const labelY = bodyTop + Math.floor(b.h * 0.38);
-            g.fillStyle(0xFFFFFF, 0.88);
-            g.fillRoundedRect(bx + 3, labelY, bw - 6, labelH, 2);
-            g.lineStyle(1, 0xCCCCCC, 0.7);
-            g.strokeRoundedRect(bx + 3, labelY, bw - 6, labelH, 2);
-            // Label line details (simulates text)
-            g.lineStyle(1, 0xAAAAAA, 0.4);
-            g.beginPath(); g.moveTo(bx + 6, labelY + 7);  g.lineTo(bx + bw - 9, labelY + 7);  g.strokePath();
-            g.beginPath(); g.moveTo(bx + 7, labelY + 13); g.lineTo(bx + bw - 10, labelY + 13); g.strokePath();
-
-            // Left-edge glass highlight (bright vertical stripe)
-            g.fillStyle(0xFFFFFF, 0.3);
-            g.fillRoundedRect(bx + 3, bodyTop + 6, 4, b.h - 14, 2);
-
-            // Right-edge narrow glint
-            g.fillStyle(0xFFFFFF, 0.1);
-            g.fillRect(bx + bw - 5, bodyTop + 10, 2, b.h - 20);
-        });
-
         // Beakers — left cluster (evenly spaced at 90px intervals)
         // Beakers — all anchored to bench top surface (y=758)
         this.drawBeaker(g, 200, 758, 52, 68, 0x88CCFF, 0.45);
         this.drawBeaker(g, 290, 758, 42, 58, 0xFFCC44, 0.5);
         this.drawBeaker(g, 380, 758, 36, 48, 0xCC88FF, 0.3);
-        // Right-side beakers — tucked near the mug/rack cluster so they're not isolated
-        this.drawBeaker(g, 1430, 758, 44, 60, 0x88FF99, 0.4);
-        this.drawBeaker(g, 1510, 758, 36, 50, 0xFF9988, 0.38);
 
         // Petri dishes — realistic lab specimens
         // Each dish uses scientifically accurate agar media + colony morphology
         const dishPositions = [
             // E. coli on LB agar: warm cream broth agar, small off-white circular colonies
-            { x: 740,  y: 748, agar: 0xF0E2B0, agarDark: 0xC8B870, colonyColor: 0xFAF4DC, colonyAlpha: 0.9, colonies: 'ecoli'   },
+            { x: 940,  y: 748, agar: 0xF0E2B0, agarDark: 0xC8B870, colonyColor: 0xFAF4DC, colonyAlpha: 0.9, colonies: 'ecoli'   },
             // Lactobacillus on MRS agar: pale rose agar, tiny punctate white colonies
-            { x: 860,  y: 750, agar: 0xF5DDD0, agarDark: 0xC8A898, colonyColor: 0xFFF8F0, colonyAlpha: 0.85, colonies: 'lacto'   },
+            { x: 1070, y: 750, agar: 0xF5DDD0, agarDark: 0xC8A898, colonyColor: 0xFFF8F0, colonyAlpha: 0.85, colonies: 'lacto'   },
             // Salmonella on XLD agar: rose-pink agar with characteristic black-centered colonies
-            { x: 980,  y: 748, agar: 0xE8A8A8, agarDark: 0xB87070, colonyColor: 0xFFDDDD, colonyAlpha: 0.9, colonies: 'salmon'  },
+            { x: 1200, y: 748, agar: 0xE8A8A8, agarDark: 0xB87070, colonyColor: 0xFFDDDD, colonyAlpha: 0.9, colonies: 'salmon'  },
             // Penicillium on PDA: cream agar, blue-green powdery mold with white margin
-            { x: 1100, y: 750, agar: 0xECE8D0, agarDark: 0xB8B490, colonyColor: 0x4A8C90, colonyAlpha: 1.0, colonies: 'penici'  },
+            { x: 1330, y: 750, agar: 0xECE8D0, agarDark: 0xB8B490, colonyColor: 0x4A8C90, colonyAlpha: 1.0, colonies: 'penici'  },
             // S. aureus on blood agar: deep red agar, golden glistening colonies + clearing halos
-            { x: 1220, y: 748, agar: 0xAA2828, agarDark: 0x771818, colonyColor: 0xE8B800, colonyAlpha: 1.0, colonies: 'staph'   },
+            { x: 1460, y: 748, agar: 0xAA2828, agarDark: 0x771818, colonyColor: 0xE8B800, colonyAlpha: 1.0, colonies: 'staph'   },
         ];
         dishPositions.forEach(d => {
             const rw = 52;   // half-width
@@ -697,20 +530,104 @@ class Scene4 extends Phaser.Scene {
         });
 
 
-        // Pipette rack (right side of bench, moved right for better spacing)
-        g.fillStyle(0x888888, 0.9);
-        g.fillRect(1648, 718, 10, 52);
-        g.fillRect(1690, 718, 10, 52);
-        g.fillRect(1642, 722, 64, 8);
+        // Pipette rack (right side of bench)
+        const rackX = 1638, rackTopY = 690, rackW = 72, rackH = 68;
+        const rackColors = [0xCC3333, 0x2255CC, 0x229944, 0xDD8800]; // accent band colors only
+
+        // Rack shadow
+        g.fillStyle(0x000000, 0.15);
+        g.fillRect(rackX + 4, rackTopY + 4, rackW, rackH);
+
+        // Rack back panel
+        g.fillStyle(0x999999, 1);
+        g.fillRect(rackX, rackTopY, rackW, rackH);
+        g.fillStyle(0xAAAAAA, 1);
+        g.fillRect(rackX + 2, rackTopY + 2, rackW - 4, rackH - 4);
+
+        // Rack top rail
+        g.fillStyle(0x777777, 1);
+        g.fillRect(rackX, rackTopY, rackW, 8);
+        g.lineStyle(1, 0xBBBBBB, 0.8);
+        g.strokeRect(rackX, rackTopY, rackW, 8);
+
+        // Rack bottom rail
+        g.fillStyle(0x777777, 1);
+        g.fillRect(rackX, rackTopY + rackH - 8, rackW, 8);
+        g.lineStyle(1, 0xBBBBBB, 0.8);
+        g.strokeRect(rackX, rackTopY + rackH - 8, rackW, 8);
+
+        // Pipette holes in top rail
         for (let p = 0; p < 4; p++) {
-            g.fillStyle(0x3344AA, 0.85);
-            g.fillRect(1650 + p * 14, 730, 8, 40);
-            g.fillStyle(0x6688EE, 1);
-            g.fillRect(1651 + p * 14, 732, 6, 12);
+            const px = rackX + 10 + p * 16;
+            g.fillStyle(0x444444, 1);
+            g.fillCircle(px + 4, rackTopY + 4, 4);
         }
 
+        // Pipettes (hanging tip-down through rack)
+        for (let p = 0; p < 4; p++) {
+            const px = rackX + 10 + p * 16;
+            const accentCol = rackColors[p];
+
+            // Plunger button (top, sticks above rack) — light gray
+            g.fillStyle(0xDDDDDD, 1);
+            g.fillRoundedRect(px, rackTopY - 14, 8, 14, 2);
+            g.lineStyle(1, 0x999999, 0.8);
+            g.strokeRoundedRect(px, rackTopY - 14, 8, 14, 2);
+            // Button highlight
+            g.fillStyle(0xFFFFFF, 0.5);
+            g.fillRoundedRect(px + 1, rackTopY - 13, 4, 5, 1);
+
+            // Upper body — white/light gray
+            g.fillStyle(0xF0F0F0, 1);
+            g.fillRoundedRect(px - 1, rackTopY, 10, 38, 2);
+            g.lineStyle(1, 0xBBBBBB, 0.8);
+            g.strokeRoundedRect(px - 1, rackTopY, 10, 38, 2);
+            // Body shine
+            g.fillStyle(0xFFFFFF, 0.6);
+            g.fillRoundedRect(px + 1, rackTopY + 3, 3, 28, 1);
+
+            // Colored accent band near top of body
+            g.fillStyle(accentCol, 1);
+            g.fillRoundedRect(px - 1, rackTopY + 6, 10, 6, 1);
+
+            // Volume window (small white label strip)
+            g.fillStyle(0xFFFFFF, 0.9);
+            g.fillRoundedRect(px, rackTopY + 16, 8, 12, 1);
+            g.lineStyle(0.5, 0xBBBBBB, 0.7);
+            g.strokeRoundedRect(px, rackTopY + 16, 8, 12, 1);
+            // Lines on label
+            g.lineStyle(0.5, 0xAAAAAA, 0.6);
+            g.beginPath(); g.moveTo(px + 1, rackTopY + 20); g.lineTo(px + 7, rackTopY + 20); g.strokePath();
+            g.beginPath(); g.moveTo(px + 1, rackTopY + 24); g.lineTo(px + 7, rackTopY + 24); g.strokePath();
+
+            // Narrow barrel (below rack) — light gray
+            g.fillStyle(0xE0E0E0, 1);
+            g.fillRect(px + 2, rackTopY + rackH - 8, 4, 22);
+            g.lineStyle(0.5, 0xAAAAAA, 0.5);
+            g.strokeRect(px + 2, rackTopY + rackH - 8, 4, 22);
+
+            // Tapered tip — translucent white/clear plastic look
+            g.fillStyle(0xF4F4F4, 1);
+            g.fillTriangle(
+                px + 2, rackTopY + rackH + 14,
+                px + 6, rackTopY + rackH + 14,
+                px + 4, rackTopY + rackH + 26
+            );
+            g.lineStyle(0.5, 0x999999, 0.7);
+            g.strokeTriangle(
+                px + 2, rackTopY + rackH + 14,
+                px + 6, rackTopY + rackH + 14,
+                px + 4, rackTopY + rackH + 26
+            );
+        }
+
+        // "PIPETTES" label on rack
+        this.add.text(rackX + rackW / 2, rackTopY + rackH / 2 + 6, 'PIPETTES', {
+            fontSize: '7px', fontFamily: 'Arial Black', color: '#555555'
+        }).setOrigin(0.5).setDepth(7);
+
         // Wall clock
-        const clkX = width - 165, clkY = 278, clkR = 44;
+        const clkX = width - 175, clkY = 278, clkR = 44;
         // Drop shadow
         g.fillStyle(0x000000, 0.18);
         g.fillCircle(clkX + 3, clkY + 4, clkR + 3);
@@ -1008,8 +925,8 @@ class Scene4 extends Phaser.Scene {
     // ─── MICROSCOPE ──────────────────────────────────────────────────────────
 
     createMicroscope() {
-        const mx = 960;
-        const my = 665;
+        const mx = 800;
+        const my = 747;
         this.microscopeContainer = this.add.container(mx, my);
 
         const g = this.add.graphics();
@@ -1038,286 +955,214 @@ class Scene4 extends Phaser.Scene {
     }
 
     drawMicroscope(g, ox, oy) {
-        // White/silver modern lab microscope — high contrast so it reads clearly.
-        // Color palette: body = white/light-gray, accent = teal, shadows = mid-gray.
-        const W  = 0xF2F4F6;   // main body white
-        const WS = 0xD4D8DD;   // body shadow side
-        const WD = 0xB8BCC2;   // body dark underside / recesses
-        const AC = 0x3AAFCC;   // teal accent (knobs, collar rings)
-        const ACD= 0x2288AA;   // teal dark
-        const DK = 0x2A2E34;   // very dark gray for lens glass / apertures
-        const SH = 0x000000;   // shadow
+        // Minimal, iconic lab microscope silhouette.
+        // Palette: white body, mid-gray shadows, near-black apertures, single teal accent.
+        const W  = 0xF0F2F5;   // body white
+        const WS = 0xCDD1D8;   // shadow face
+        const WD = 0xA8ADB5;   // dark underside / recesses
+        const AC = 0x3AAFCC;   // teal accent
+        const DK = 0x1E2228;   // lens aperture
 
-        const tx = ox - 6;    // body tube / eyepiece center
-        const ax = ox + 18;   // arm pillar center
+        // Layout: wide arm on the right, body tube clearly separated to the left.
+        // In this left-side view the arm is the C-arch back column; body tube is foreground.
+        const armX  = ox + 42;  // arm centre
+        const armHW = 28;       // arm half-width — 56px total
+        const tubeX = ox - 18;  // body tube / eyepiece centre
+        // Derived edges
+        const armLeft  = armX - armHW;   // ox + 14
+        const armRight = armX + armHW;   // ox + 70
+        const tubeHW   = 11;
+        const tubeRight = tubeX + tubeHW; // ox - 7
 
-        // ── SHADOW ────────────────────────────────────────────────────────────
-        g.fillStyle(SH, 0.28);
-        g.fillEllipse(ox, oy + 10, 160, 18);
+        // ── GROUND SHADOW ─────────────────────────────────────────────────────
+        g.fillStyle(0x000000, 0.18);
+        g.fillEllipse(ox + 4, oy + 8, 160, 14);
 
         // ── BASE ──────────────────────────────────────────────────────────────
         g.fillStyle(WD, 1);
-        g.fillRoundedRect(ox - 74, oy - 22, 148, 30, 10);
+        g.fillRoundedRect(ox - 68, oy - 26, 136, 34, 12);
         g.fillStyle(W, 1);
-        g.fillRoundedRect(ox - 72, oy - 21, 144, 20, 8);
-        g.fillStyle(WS, 1);
-        g.fillRoundedRect(ox - 70, oy - 21, 140, 9, 6);  // top highlight band
-        // Rubber feet bumps
-        g.fillStyle(0x444A52, 1);
-        g.fillRoundedRect(ox - 66, oy + 4, 22, 7, 3);
-        g.fillRoundedRect(ox + 44, oy + 4, 22, 7, 3);
+        g.fillRoundedRect(ox - 66, oy - 25, 132, 22, 10);
+        g.fillStyle(0xFFFFFF, 0.55);
+        g.fillRoundedRect(ox - 62, oy - 24, 90, 8, 5);
+        // Rubber feet
+        g.fillStyle(0x3A3E45, 1);
+        g.fillRoundedRect(ox - 60, oy + 4, 20, 6, 3);
+        g.fillRoundedRect(ox + 40, oy + 4, 20, 6, 3);
 
-        // ── ILLUMINATOR (LED condenser in base) ───────────────────────────────
+        // ── ARM PILLAR (wide C-arch backbone) ─────────────────────────────────
+        // Base bracket — extends slightly left of arm to suggest the C's bottom curve.
         g.fillStyle(WD, 1);
-        g.fillCircle(tx, oy - 8, 20);
-        g.fillStyle(0x1A3A55, 1);
-        g.fillCircle(tx, oy - 8, 14);
-        g.fillStyle(0x2B6AB0, 0.9);
-        g.fillCircle(tx, oy - 8, 9);
-        g.fillStyle(0x66AAEE, 1);
-        g.fillCircle(tx, oy - 8, 5);
-        g.fillStyle(0xCCEEFF, 1);
-        g.fillCircle(tx, oy - 8, 2.5);
-        // Light beam suggestion
-        g.fillStyle(0x88BBFF, 0.07);
-        g.fillTriangle(tx - 12, oy - 20, tx + 12, oy - 20, tx, oy - 160);
+        g.fillRoundedRect(armLeft - 10, oy - 42, armHW * 2 + 10, 26, 9);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(armLeft - 7, oy - 40, armHW * 2 + 5, 14, 6);
+        // Vertical arm
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(armLeft, oy - 282, armHW * 2, 244, 8);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(armLeft + 3, oy - 280, armHW * 2 - 7, 240, 6);
+        // Highlight stripe
+        g.fillStyle(0xFFFFFF, 0.38);
+        g.fillRoundedRect(armLeft + 6, oy - 278, 7, 236, 4);
 
-        // ── ARM PILLAR ────────────────────────────────────────────────────────
-        g.fillStyle(WD, 1);
-        g.fillRect(ax - 15, oy - 262, 30, 245);
-        g.fillStyle(W, 1);
-        g.fillRect(ax - 13, oy - 262, 16, 245);  // lit face
-        g.fillStyle(WS, 1);
-        g.fillRect(ax - 13, oy - 262, 6, 245);   // highlight strip
-        // Arm-base bracket
-        g.fillStyle(WD, 1);
-        g.fillRoundedRect(ax - 20, oy - 36, 52, 26, 7);
-        g.fillStyle(W, 1);
-        g.fillRoundedRect(ax - 18, oy - 35, 36, 12, 5);
-
-        // ── C-ARM HORIZONTAL BRIDGE ───────────────────────────────────────────
-        g.fillStyle(WD, 1);
-        g.fillRoundedRect(tx - 18, oy - 272, (ax + 18) - (tx - 18), 32, 10);
-        g.fillStyle(W, 1);
-        g.fillRoundedRect(tx - 16, oy - 271, (ax + 14) - (tx - 16), 13, 7);
-        g.fillStyle(WS, 1);
-        g.fillRoundedRect(tx - 16, oy - 245, (ax + 16) - (tx - 16), 5, 3);
+        // ── FOCUS KNOBS (front-facing only — left side in left-side view) ─────
+        // Centres: armLeft − knobR so the knob's right rim touches the arm face.
+        // Body tube (drawn later) correctly occludes the rear half.
+        const drawKnob = (kx, ky, r) => {
+            g.fillStyle(WD, 1);
+            g.fillCircle(kx, ky, r + 2);
+            g.fillStyle(WS, 1);
+            g.fillCircle(kx, ky, r);
+            g.lineStyle(2, WD, 0.75);
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2;
+                g.beginPath();
+                g.moveTo(kx + Math.cos(a) * (r - 4), ky + Math.sin(a) * (r - 4));
+                g.lineTo(kx + Math.cos(a) * r,       ky + Math.sin(a) * r);
+                g.strokePath();
+            }
+            g.fillStyle(W, 1);
+            g.fillCircle(kx, ky, r - 5);
+        };
+        const cKnobR = 16;
+        const fKnobR = 10;
+        // Only left-facing knobs — right-side knobs are hidden behind the arm
+        // in a left-side perspective view.
+        drawKnob(armLeft - cKnobR, oy - 202, cKnobR);  // coarse
+        drawKnob(armLeft - fKnobR, oy - 167, fKnobR);  // fine
 
         // ── STAGE PLATFORM ────────────────────────────────────────────────────
         g.fillStyle(WD, 1);
-        g.fillRoundedRect(ox - 72, oy - 165, 144, 28, 7);
+        g.fillRoundedRect(ox - 66, oy - 150, 132, 22, 7);
         g.fillStyle(W, 1);
-        g.fillRoundedRect(ox - 70, oy - 164, 140, 16, 6);
-        g.fillStyle(WS, 1);
-        g.fillRoundedRect(ox - 68, oy - 163, 100, 6, 3);
-        // Stage rail
-        g.fillStyle(WD, 1);
-        g.fillRoundedRect(ox - 72, oy - 140, 144, 7, 3);
+        g.fillRoundedRect(ox - 64, oy - 149, 128, 14, 5);
+        g.fillStyle(0xFFFFFF, 0.45);
+        g.fillRoundedRect(ox - 60, oy - 148, 78, 5, 3);
         // Glass slide
-        g.fillStyle(0xBBDDFF, 0.35);
-        g.fillRoundedRect(tx - 32, oy - 163, 64, 15, 2);
-        g.lineStyle(1, 0x88AACC, 0.6);
-        g.strokeRoundedRect(tx - 32, oy - 163, 64, 15, 2);
-        // Stage aperture
-        g.fillStyle(DK, 1);
-        g.fillCircle(tx, oy - 153, 16);
-        g.fillStyle(0x060810, 1);
-        g.fillCircle(tx, oy - 153, 11);
-        // Stage clips
-        g.fillStyle(AC, 1);
-        g.fillRoundedRect(tx - 68, oy - 169, 26, 14, 3);
-        g.fillStyle(ACD, 1);
-        g.fillRoundedRect(tx - 66, oy - 167, 22, 5, 2);
-        g.fillStyle(AC, 1);
-        g.fillRoundedRect(tx + 42, oy - 169, 26, 14, 3);
-        g.fillStyle(ACD, 1);
-        g.fillRoundedRect(tx + 44, oy - 167, 22, 5, 2);
-        // XY knob
-        g.fillStyle(AC, 1);
-        g.fillCircle(ox + 78, oy - 154, 14);
-        g.fillStyle(ACD, 1);
-        g.fillCircle(ox + 78, oy - 154, 10);
-        g.lineStyle(1.5, 0x55CCEE, 0.7);
-        for (let k = 0; k < 8; k++) {
-            const a = (k / 8) * Math.PI * 2;
-            g.beginPath();
-            g.moveTo(ox + 78 + Math.cos(a) * 5, oy - 154 + Math.sin(a) * 5);
-            g.lineTo(ox + 78 + Math.cos(a) * 10, oy - 154 + Math.sin(a) * 10);
-            g.strokePath();
-        }
-
-        // ── CONDENSER ─────────────────────────────────────────────────────────
-        g.fillStyle(WD, 1);
-        g.fillRoundedRect(tx - 17, oy - 138, 34, 26, 6);
-        g.fillStyle(W, 1);
-        g.fillRoundedRect(tx - 14, oy - 137, 28, 11, 4);
-        g.fillStyle(DK, 1);
-        g.fillCircle(tx, oy - 121, 8);
-
-        // ── FOCUS KNOBS ───────────────────────────────────────────────────────
-        const drawKnob = (kx, ky, r, ridges) => {
-            g.fillStyle(WD, 1);
-            g.fillCircle(kx, ky, r + 2);
-            g.fillStyle(AC, 1);
-            g.fillCircle(kx, ky, r);
-            g.fillStyle(ACD, 1);
-            g.fillCircle(kx, ky, r - 4);
-            g.fillStyle(WD, 1);
-            g.fillCircle(kx, ky, r - 9);
-            g.lineStyle(1.5, 0x55CCEE, 0.6);
-            for (let k = 0; k < ridges; k++) {
-                const a = (k / ridges) * Math.PI * 2;
-                g.beginPath();
-                g.moveTo(kx + Math.cos(a) * (r - 8), ky + Math.sin(a) * (r - 8));
-                g.lineTo(kx + Math.cos(a) * (r + 1), ky + Math.sin(a) * (r + 1));
-                g.strokePath();
-            }
-        };
-        drawKnob(ax - 38, oy - 198, 23, 14);
-        drawKnob(ax + 38, oy - 198, 23, 14);
-        drawKnob(ax - 38, oy - 158, 14, 10);
-        drawKnob(ax + 38, oy - 158, 14, 10);
+        g.fillStyle(0xC8E8FF, 0.4);
+        g.fillRoundedRect(tubeX - 26, oy - 149, 52, 12, 2);
+        g.lineStyle(1, 0x88AACC, 0.5);
+        g.strokeRoundedRect(tubeX - 26, oy - 149, 52, 12, 2);
+        // No separate stage aperture circle — the objective below implies the light path.
 
         // ── BODY TUBE ─────────────────────────────────────────────────────────
+        // Drawn after knobs so tube appears in front, correctly occluding rear half of knobs.
         g.fillStyle(WD, 1);
-        g.fillRect(tx - 15, oy - 264, 30, 74);
+        g.fillRoundedRect(tubeX - tubeHW, oy - 268, tubeHW * 2, 120, 5);
         g.fillStyle(W, 1);
-        g.fillRect(tx - 13, oy - 264, 17, 74);
+        g.fillRoundedRect(tubeX - tubeHW + 2, oy - 266, tubeHW * 2 - 4, 118, 4);
+        // Teal accent ring
+        g.fillStyle(AC, 1);
+        g.fillRect(tubeX - tubeHW - 2, oy - 232, tubeHW * 2 + 4, 9);
+        g.fillStyle(0xFFFFFF, 0.3);
+        g.fillRect(tubeX - tubeHW, oy - 232, tubeHW * 2, 3);
+
+        // ── ARM BRIDGE (top of C-arch — tube-top to arm left face only) ───────
+        // Spans from tube left edge to arm left edge (≈45px), NOT full arm width.
+        // This creates the top curve of the C-arch rather than an H-crossbar.
+        const bridgeLeft  = tubeX - tubeHW - 2;   // ox - 31
+        const bridgeRight = armLeft + 6;           // ox + 20
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(bridgeLeft, oy - 284, bridgeRight - bridgeLeft, 28, 9);
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(bridgeLeft + 2, oy - 282, bridgeRight - bridgeLeft - 4, 14, 6);
+
+        // ── NOSEPIECE (rotating turret — clearly above stage) ─────────────────
+        const noy = oy - 176;
+        g.fillStyle(WD, 1);
+        g.fillCircle(tubeX, noy, 20);
         g.fillStyle(WS, 1);
-        g.fillRect(tx - 13, oy - 264, 6, 74);
-        // Diopter ring
-        g.fillStyle(AC, 1);
-        g.fillRect(tx - 16, oy - 232, 32, 11);
-        g.fillStyle(ACD, 1);
-        g.fillRect(tx - 14, oy - 231, 28, 4);
-        g.lineStyle(1.5, 0x55CCEE, 0.5);
-        for (let k = 0; k < 9; k++) {
-            g.beginPath();
-            g.moveTo(tx - 12 + k * 3.2, oy - 225);
-            g.lineTo(tx - 12 + k * 3.2, oy - 221);
-            g.strokePath();
-        }
-
-        // ── NOSEPIECE (revolving turret) ──────────────────────────────────────
-        const noy = oy - 178;
+        g.fillCircle(tubeX, noy, 16);
+        g.fillStyle(0xFFFFFF, 0.32);
+        g.fillEllipse(tubeX - 5, noy - 5, 15, 9);
+        // Small central aperture — not a prominent eye, just a hint
         g.fillStyle(WD, 1);
-        g.fillCircle(tx, noy, 32);
-        g.fillStyle(W, 1);
-        g.fillCircle(tx, noy, 27);
-        g.lineStyle(2, WD, 1);
-        g.strokeCircle(tx, noy, 20);
-        g.lineStyle(1.5, WS, 0.8);
-        g.strokeCircle(tx, noy, 13);
-        [Math.PI / 2, Math.PI / 2 + 2.09, Math.PI / 2 - 2.09].forEach(a => {
-            g.fillStyle(AC, 1);
-            g.fillCircle(tx + Math.cos(a) * 22, noy + Math.sin(a) * 22, 5);
-        });
+        g.fillCircle(tubeX, noy, 6);
         g.fillStyle(DK, 1);
-        g.fillCircle(tx, noy, 7);
+        g.fillCircle(tubeX, noy, 4);
 
-        // ── OBJECTIVE LENSES ──────────────────────────────────────────────────
-        const objectives = [
-            { ang: Math.PI / 2,        len: 68, color: 0x2255BB, hi: 0x4488EE }, // 40x
-            { ang: Math.PI / 2 + 0.62, len: 48, color: 0x226633, hi: 0x44AA66 }, // 10x
-            { ang: Math.PI / 2 - 0.62, len: 32, color: 0x882222, hi: 0xCC4444 }, // 4x
-        ];
-        objectives.forEach(({ ang, len, color, hi }) => {
-            const nx   = -Math.sin(ang);
-            const ny   =  Math.cos(ang);
-            const bx   = tx + Math.cos(ang) * 27;
-            const by   = noy + Math.sin(ang) * 27;
-            const tipx = tx + Math.cos(ang) * (27 + len);
-            const tipy = noy + Math.sin(ang) * (27 + len);
-            const w1 = 8, w2 = 3.5;
-            g.fillStyle(color, 1);
-            g.fillPoints([
-                { x: bx + nx * w1, y: by + ny * w1 },
-                { x: bx - nx * w1, y: by - ny * w1 },
-                { x: tipx - nx * w2, y: tipy - ny * w2 },
-                { x: tipx + nx * w2, y: tipy + ny * w2 },
-            ], true);
-            g.fillStyle(hi, 0.55);
-            g.fillPoints([
-                { x: bx + nx * w1,       y: by + ny * w1 },
-                { x: bx + nx * (w1 - 3), y: by + ny * (w1 - 3) },
-                { x: tipx + nx * (w2+1), y: tipy + ny * (w2+1) },
-                { x: tipx + nx * w2,     y: tipy + ny * w2 },
-            ], true);
-            // Collar ring (white band)
-            g.lineStyle(3, W, 0.85);
-            g.strokeCircle(bx, by, 7);
-            // Lens tip
-            g.fillStyle(DK, 1);
-            g.fillCircle(tipx, tipy, 5.5);
-            g.fillStyle(0x1A3A6A, 0.9);
-            g.fillCircle(tipx, tipy, 3.5);
-            g.fillStyle(0xAADDFF, 0.7);
-            g.fillCircle(tipx - 1, tipy - 1, 1.5);
-        });
-
-        // ── BINOCULAR HEAD ────────────────────────────────────────────────────
+        // ── OBJECTIVE LENS ────────────────────────────────────────────────────
+        const objTop = noy + 18;
+        // Collar
         g.fillStyle(WD, 1);
-        g.fillRoundedRect(tx - 32, oy - 282, 64, 22, 8);
+        g.fillRoundedRect(tubeX - 8, objTop, 16, 10, 3);
+        g.fillStyle(WS, 1);
+        g.fillRoundedRect(tubeX - 6, objTop + 1, 10, 7, 2);
+        // Main barrel
+        g.fillStyle(WS, 1);
+        g.fillRoundedRect(tubeX - 7, objTop + 10, 14, 24, 4);
         g.fillStyle(W, 1);
-        g.fillRoundedRect(tx - 30, oy - 281, 46, 10, 5);
-        g.fillStyle(DK, 0.4);
-        g.fillRect(tx - 2, oy - 282, 4, 20);  // center groove
+        g.fillRoundedRect(tubeX - 5, objTop + 11, 8, 22, 3);
+        g.fillStyle(0xFFFFFF, 0.5);
+        g.fillRoundedRect(tubeX - 4, objTop + 13, 4, 17, 2);
+        // Engraving ring
+        g.fillStyle(WD, 1);
+        g.fillRect(tubeX - 8, objTop + 20, 16, 4);
+        g.fillStyle(0xE0E4EA, 0.6);
+        g.fillRect(tubeX - 7, objTop + 20, 12, 2);
+        // Narrow tip
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(tubeX - 5, objTop + 33, 10, 14, 3);
+        g.fillStyle(WS, 1);
+        g.fillRoundedRect(tubeX - 3, objTop + 34, 6, 11, 2);
+        // Front lens
+        g.fillStyle(WD, 1);
+        g.fillCircle(tubeX, objTop + 47, 7);
+        g.fillStyle(DK, 1);
+        g.fillCircle(tubeX, objTop + 47, 5.5);
+        g.fillStyle(0x1A3A60, 1);
+        g.fillCircle(tubeX, objTop + 47, 4);
+        g.fillStyle(0x2255AA, 0.65);
+        g.fillCircle(tubeX, objTop + 47, 2.8);
+        g.fillStyle(0x88CCEE, 0.85);
+        g.fillEllipse(tubeX - 1.5, objTop + 45.5, 3.2, 2.2);
+        g.fillStyle(0xFFFFFF, 0.9);
+        g.fillCircle(tubeX - 2, objTop + 45, 1);
 
-        // ── LEFT EYEPIECE TUBE ────────────────────────────────────────────────
+        // ── CONDENSER / MIRROR (below stage) ──────────────────────────────────
+        g.fillStyle(WD, 1);
+        g.fillRoundedRect(tubeX - 4, oy - 128, 6, 22, 2);
+        g.fillStyle(WD, 1);
+        g.fillEllipse(tubeX, oy - 106, 30, 12);
+        g.fillStyle(0xE8ECF2, 1);
+        g.fillEllipse(tubeX, oy - 106, 26, 8);
+        g.fillStyle(0xFFFFFF, 0.6);
+        g.fillEllipse(tubeX - 4, oy - 108, 14, 5);
+
+        // ── EYEPIECE TUBE (angled — iconic monocular cue) ─────────────────────
+        const epBx = tubeX - 5;   const epBy = oy - 268;  // base at body-tube top
+        const epTx = tubeX - 38;  const epTy = oy - 344;  // eyepiece cup top
         g.fillStyle(WD, 1);
         g.fillPoints([
-            { x: tx - 6,  y: oy - 276 },
-            { x: tx - 18, y: oy - 276 },
-            { x: tx - 34, y: oy - 320 },
-            { x: tx - 22, y: oy - 320 },
+            { x: epBx - 9,  y: epBy },
+            { x: epBx + 9,  y: epBy },
+            { x: epTx + 9,  y: epTy },
+            { x: epTx - 9,  y: epTy },
         ], true);
         g.fillStyle(W, 1);
         g.fillPoints([
-            { x: tx - 6,  y: oy - 276 },
-            { x: tx - 10, y: oy - 276 },
-            { x: tx - 26, y: oy - 320 },
-            { x: tx - 22, y: oy - 320 },
+            { x: epBx - 2,  y: epBy },
+            { x: epBx + 7,  y: epBy },
+            { x: epTx + 7,  y: epTy },
+            { x: epTx + 0,  y: epTy },
         ], true);
-        // Left collar
+        // Teal collar at base of eyepiece
         g.fillStyle(AC, 1);
-        g.fillRoundedRect(tx - 42, oy - 325, 24, 11, 4);
-
-        // ── RIGHT EYEPIECE TUBE ───────────────────────────────────────────────
+        g.fillRoundedRect(epBx - 10, epBy - 2, 20, 8, 3);
+        // Eyepiece cup
+        g.fillStyle(0x2A2E36, 1);
+        g.fillRoundedRect(epTx - 12, epTy - 8, 24, 16, 5);
         g.fillStyle(WD, 1);
-        g.fillPoints([
-            { x: tx + 6,  y: oy - 276 },
-            { x: tx + 18, y: oy - 276 },
-            { x: tx + 34, y: oy - 320 },
-            { x: tx + 22, y: oy - 320 },
-        ], true);
-        g.fillStyle(W, 1);
-        g.fillPoints([
-            { x: tx + 6,  y: oy - 276 },
-            { x: tx + 10, y: oy - 276 },
-            { x: tx + 26, y: oy - 320 },
-            { x: tx + 22, y: oy - 320 },
-        ], true);
-        // Right collar
-        g.fillStyle(AC, 1);
-        g.fillRoundedRect(tx + 18, oy - 325, 24, 11, 4);
-
-        // ── OCULAR LENSES ─────────────────────────────────────────────────────
-        [[tx - 28, oy - 323], [tx + 28, oy - 323]].forEach(([lx, ly]) => {
-            g.fillStyle(0x333A42, 1);
-            g.fillCircle(lx, ly, 14);    // rubber eye guard
-            g.fillStyle(WS, 1);
-            g.fillCircle(lx, ly, 11);    // chrome ring
-            g.lineStyle(2, W, 0.8);
-            g.strokeCircle(lx, ly, 11);
-            g.fillStyle(DK, 1);
-            g.fillCircle(lx, ly, 8);     // lens glass
-            g.fillStyle(0x1A3A60, 0.9);
-            g.fillCircle(lx, ly, 5);     // AR coating
-            g.fillStyle(0xAADDFF, 0.65);
-            g.fillEllipse(lx - 2, ly - 2, 6, 4);
-            g.fillStyle(0xFFFFFF, 0.9);
-            g.fillCircle(lx - 3, ly - 3, 1.8);
-        });
+        g.fillRoundedRect(epTx - 10, epTy - 7, 20, 6, 3);
+        // Lens
+        g.fillStyle(DK, 1);
+        g.fillCircle(epTx, epTy + 4, 8);
+        g.fillStyle(0x1A3A60, 0.9);
+        g.fillCircle(epTx, epTy + 4, 5.5);
+        g.fillStyle(0x88CCEE, 0.7);
+        g.fillEllipse(epTx - 1.5, epTy + 2, 5, 3.5);
+        g.fillStyle(0xFFFFFF, 0.85);
+        g.fillCircle(epTx - 3, epTy + 2, 1.5);
     }
 
     // ─── PROGRESS UI ─────────────────────────────────────────────────────────
@@ -1326,9 +1171,9 @@ class Scene4 extends Phaser.Scene {
         const { width } = this.cameras.main;
 
         const bg = this.add.graphics();
-        bg.fillStyle(0x000000, 0.55);
+        bg.fillStyle(0x1a1a1a, 0.85);
         bg.fillRoundedRect(width / 2 - 225, 18, 450, 58, 12);
-        bg.lineStyle(2, 0xFFD700, 0.75);
+        bg.lineStyle(2, 0xFFD700, 0.6);
         bg.strokeRoundedRect(width / 2 - 225, 18, 450, 58, 12);
         bg.setDepth(20);
 
@@ -1355,6 +1200,10 @@ class Scene4 extends Phaser.Scene {
         if (fillW > 0) {
             this.progressBarFill.fillStyle(0x44DD88, 1);
             this.progressBarFill.fillRoundedRect(width / 2 - 145, 35, fillW, 20, 9);
+
+            // Highlight on top
+            this.progressBarFill.fillStyle(0x88FFBB, 0.4);
+            this.progressBarFill.fillRoundedRect(width / 2 - 145, 35, fillW, 8, 9);
         }
         this.progressText.setText(`Organisms Identified: ${count} / ${this.totalOrganisms}`);
     }
@@ -1508,9 +1357,9 @@ class Scene4 extends Phaser.Scene {
         this.tweens.add({ targets: this.labOverlay, alpha: 0.92, duration: 380 });
 
         // Main container centered on screen
-        this.microscopeViewContainer = this.add.container(width / 2, height / 2);
+        this.microscopeViewContainer = this.add.container(width / 2, height / 2 + 55);
         this.microscopeViewContainer.setDepth(35).setAlpha(0).setScale(0.88);
-        this.tweens.add({ targets: this.microscopeViewContainer, alpha: 1, scale: 1, duration: 380, ease: 'Back.easeOut' });
+        this.tweens.add({ targets: this.microscopeViewContainer, alpha: 1, scale: 1.15, duration: 380, ease: 'Back.easeOut' });
 
         // ── Layout constants ──
         const vpX = -330;   // viewport center X (relative to container)
@@ -1541,8 +1390,8 @@ class Scene4 extends Phaser.Scene {
         topBar.strokePath();
         this.microscopeViewContainer.add(topBar);
 
-        const titleText = this.add.text(pX / 2, -height / 2 + 51, '🔬  MICROBIOLOGY LAB  —  SPECIMEN ANALYSIS', {
-            fontSize: '18px', fontFamily: 'Arial Black',
+        const titleText = this.add.text(pX / 2, -height / 2 + 51, 'MICROBIOLOGY LAB    SPECIMEN ANALYSIS', {
+            fontSize: '26px', fontFamily: 'Arial Black',
             color: '#55EE99', stroke: '#001108', strokeThickness: 3
         }).setOrigin(0.5);
         this.microscopeViewContainer.add(titleText);
@@ -1609,8 +1458,8 @@ class Scene4 extends Phaser.Scene {
 
         // ── DISH SELECTOR (below viewport) ──
         const dishRowY = vpY + vpR + 78;
-        const dishLabel = this.add.text(vpX, dishRowY - 42, 'SELECT SAMPLE DISH', {
-            fontSize: '11px', fontFamily: 'Arial Black',
+        const dishLabel = this.add.text(vpX, dishRowY - 62, 'SELECT SAMPLE DISH', {
+            fontSize: '15px', fontFamily: 'Arial Black',
             color: '#2A6644', letterSpacing: 3
         }).setOrigin(0.5);
         this.microscopeViewContainer.add(dishLabel);
@@ -1636,7 +1485,7 @@ class Scene4 extends Phaser.Scene {
 
         this.microscopeViewContainer.add(
             this.add.text(pX, pT + 31, 'ORGANISM PROFILE', {
-                fontSize: '13px', fontFamily: 'Arial Black',
+                fontSize: '18px', fontFamily: 'Arial Black',
                 color: '#44DD88', letterSpacing: 4
             }).setOrigin(0.5)
         );
@@ -1644,7 +1493,7 @@ class Scene4 extends Phaser.Scene {
         // Organism name section
         this.microscopeViewContainer.add(
             this.add.text(pX, pT + 100, 'SPECIMEN IDENTIFIED', {
-                fontSize: '10px', fontFamily: 'Arial Black',
+                fontSize: '14px', fontFamily: 'Arial Black',
                 color: '#1F5535', letterSpacing: 3
             }).setOrigin(0.5)
         );
@@ -1665,7 +1514,7 @@ class Scene4 extends Phaser.Scene {
         // Classification section
         this.microscopeViewContainer.add(
             this.add.text(pX, pT + 232, 'CLASSIFY THIS ORGANISM', {
-                fontSize: '10px', fontFamily: 'Arial Black',
+                fontSize: '14px', fontFamily: 'Arial Black',
                 color: '#1F5535', letterSpacing: 3
             }).setOrigin(0.5)
         );
@@ -1678,20 +1527,17 @@ class Scene4 extends Phaser.Scene {
         div2.beginPath(); div2.moveTo(pL + 30, pT + 380); div2.lineTo(pL + pW - 30, pT + 380); div2.strokePath();
         this.microscopeViewContainer.add(div2);
 
-        // ── BACK BUTTON ──
-        const backBtn = this.add.text(
-            -width / 2 + 76, -height / 2 + 51,
-            '← Back', {
-                fontSize: '15px', fontFamily: 'Arial Black',
+        // ── BACK BUTTON (fixed screen position, outside scaled container) ──
+        this.backBtn = this.add.text(76, 36, '← Back', {
+                fontSize: '20px', fontFamily: 'Arial Black',
                 color: '#88FFBB', stroke: '#000', strokeThickness: 3,
                 backgroundColor: '#00000077',
                 padding: { x: 12, y: 7 }
             }
-        ).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
-        backBtn.on('pointerover', () => this.tweens.add({ targets: backBtn, scale: 1.08, duration: 100 }));
-        backBtn.on('pointerout',  () => this.tweens.add({ targets: backBtn, scale: 1.0,  duration: 100 }));
-        backBtn.on('pointerdown', () => { if (this.inMicroscopeView) this.exitMicroscopeView(); });
-        this.microscopeViewContainer.add(backBtn);
+        ).setOrigin(0.5).setInteractive({ cursor: 'pointer' }).setDepth(50);
+        this.backBtn.on('pointerover', () => this.tweens.add({ targets: this.backBtn, scale: 1.08, duration: 100 }));
+        this.backBtn.on('pointerout',  () => this.tweens.add({ targets: this.backBtn, scale: 1.0,  duration: 100 }));
+        this.backBtn.on('pointerdown', () => { if (this.inMicroscopeView) this.exitMicroscopeView(); });
 
         // Show first organism
         this.showOrganism(0);
@@ -1722,7 +1568,7 @@ class Scene4 extends Phaser.Scene {
 
             // Organism abbreviation below dish
             const numLabel = this.add.text(0, 46, dishLabels[i], {
-                fontSize: '12px', fontFamily: 'Arial Black',
+                fontSize: '15px', fontFamily: 'Arial Black',
                 color: '#667799', stroke: '#000', strokeThickness: 1
             }).setOrigin(0.5);
 
@@ -1947,14 +1793,14 @@ class Scene4 extends Phaser.Scene {
         const gap = 112;
 
         this.beneficialBtn = this.add.text(panelCenterX - gap, btnY, '✓  BENEFICIAL', {
-            fontSize: '18px', fontFamily: 'Arial Black',
+            fontSize: '22px', fontFamily: 'Arial Black',
             color: '#CCFFDD', stroke: '#001A08', strokeThickness: 3,
             backgroundColor: '#0D4A20',
             padding: { x: 18, y: 13 }
         }).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
 
         this.harmfulBtn = this.add.text(panelCenterX + gap, btnY, '✗  HARMFUL', {
-            fontSize: '18px', fontFamily: 'Arial Black',
+            fontSize: '22px', fontFamily: 'Arial Black',
             color: '#FFCCCC', stroke: '#1A0000', strokeThickness: 3,
             backgroundColor: '#4A0D0D',
             padding: { x: 18, y: 13 }
@@ -1999,10 +1845,10 @@ class Scene4 extends Phaser.Scene {
             this.playSound('success_sort');
 
             if (this.identifiedCount >= this.totalOrganisms) {
-                this.time.delayedCall(3200, () => this.playCompletionSequence());
+                this.time.delayedCall(5000, () => this.playCompletionSequence());
             } else {
                 // Advance to next unidentified
-                this.time.delayedCall(3200, () => {
+                this.time.delayedCall(5000, () => {
                     const next = this.organisms.findIndex(o => !o.identified);
                     if (next !== -1) {
                         this.hideFeedback();
@@ -2043,13 +1889,13 @@ class Scene4 extends Phaser.Scene {
         }).setOrigin(0.5);
 
         const quoteText = this.add.text(-boxW / 2 + 68, -boxH / 2 + 20, `Minion: "${org.minionQuote}"`, {
-            fontSize: '13px', fontFamily: 'Arial',
+            fontSize: '21px', fontFamily: 'Arial',
             color: '#DDFFEE', align: 'left',
             wordWrap: { width: boxW - 90 }
         }).setOrigin(0, 0);
 
         const factText = this.add.text(0, boxH / 2 - 36, org.fact, {
-            fontSize: '12px', fontFamily: 'Arial',
+            fontSize: '20px', fontFamily: 'Arial',
             color: correct ? '#77EEB0' : '#FF8888',
             align: 'center', wordWrap: { width: boxW - 30 }
         }).setOrigin(0.5);
@@ -2074,9 +1920,11 @@ class Scene4 extends Phaser.Scene {
     exitMicroscopeView() {
         this.inMicroscopeView = false;
         this.tweens.add({ targets: [this.microscopeViewContainer, this.labOverlay], alpha: 0, duration: 400 });
+        if (this.backBtn) { this.tweens.add({ targets: this.backBtn, alpha: 0, duration: 400 }); }
         this.time.delayedCall(420, () => {
             if (this.microscopeViewContainer) { this.microscopeViewContainer.destroy(); this.microscopeViewContainer = null; }
             if (this.labOverlay) { this.labOverlay.destroy(); this.labOverlay = null; }
+            if (this.backBtn) { this.backBtn.destroy(); this.backBtn = null; }
         });
     }
 
@@ -2088,10 +1936,12 @@ class Scene4 extends Phaser.Scene {
         // Fade out microscope view
         this.tweens.add({ targets: this.microscopeViewContainer, alpha: 0, duration: 600 });
         this.tweens.add({ targets: this.labOverlay, alpha: 0, duration: 600 });
+        if (this.backBtn) { this.tweens.add({ targets: this.backBtn, alpha: 0, duration: 600 }); }
 
         this.time.delayedCall(650, () => {
             if (this.microscopeViewContainer) { this.microscopeViewContainer.destroy(); this.microscopeViewContainer = null; }
             if (this.labOverlay) { this.labOverlay.destroy(); this.labOverlay = null; }
+            if (this.backBtn) { this.backBtn.destroy(); this.backBtn = null; }
 
             // Success star burst
             this.time.delayedCall(600, () => this.showSuccessParticles());

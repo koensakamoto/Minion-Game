@@ -26,7 +26,7 @@ class ProposalScene extends Phaser.Scene {
         // Build the orchestra
         const words = ['Will', 'you', 'be', 'my', 'girlfriend?'];
         // align feet (localY=57 * scale=0.92 = 52.4) to stage lip (height*0.785)
-        const minionBaseY = height * 0.785 - 57 * 0.92;
+        const minionBaseY = height * 0.785 - 83 * 0.92;
         const margin = width * 0.10;
         const usableWidth = width - margin * 2;
 
@@ -339,7 +339,7 @@ class ProposalScene extends Phaser.Scene {
         const sw = isLong ? 130 : 120;
         const sh = 68;
         const sx = -sw / 2;
-        const signTopY    = -200;
+        const signTopY    = -183;
         const signBotY    = signTopY + sh;  // -132
         const signCenterY = signTopY + sh / 2; // -166
 
@@ -378,7 +378,7 @@ class ProposalScene extends Phaser.Scene {
         signG.strokeRect(sx + 5, signTopY + 5, sw - 10, sh - 10);
 
         // ── GROUND SHADOW ─────────────────────────────────────────────────
-        const groundShadow = this.add.ellipse(0, 60, 72, 24, 0x000000, 0.3);
+        const groundShadow = this.add.ellipse(-5, 100, 90, 14, 0x000000, 0.3);
 
         // ── ARMS — angled outward from shoulders to sign corners ──────────
         // Shoulder origin ~(±28, -15); hand grip at (hGripLx/Rx, hGripY)
@@ -397,35 +397,93 @@ class ProposalScene extends Phaser.Scene {
         armR.setRotation(0.10);
         armRHL.setRotation(0.10);
 
-        // ── BODY ──────────────────────────────────────────────────────────
-        const bodyBack      = this.add.ellipse(0, 0, 86, 106, 0xD4B81E);
-        const bodyMain      = this.add.ellipse(0, 0, 82, 102, 0xFFE135);
-        const bodyShadow    = this.add.ellipse(-21, 2, 36, 96, 0xC89A18).setAlpha(0.65);
-        const bodyHighlight = this.add.ellipse(19, -6, 32, 82, 0xFFF9C4).setAlpha(0.5);
-        const bodyShine     = this.add.ellipse(24, -18, 18, 42, 0xFFFFDD).setAlpha(0.6);
+        // ── BODY (exact Scene1 pill dimensions) ───────────────────────────
+        const bodyBack      = this.add.ellipse(0, -3, 90, 118, 0xD4B81E);
+        const bodyMain      = this.add.ellipse(0, -3, 86, 114, 0xFFE135);
+        const bodyShadow    = this.add.ellipse(-20, -1, 28, 108, 0xD4A01E).setAlpha(0.6);
+        const bodyHighlight = this.add.ellipse(18, -8, 24, 88, 0xFFF9C4).setAlpha(0.45);
+        const bodyShine     = this.add.ellipse(22, -22, 14, 44, 0xFFFFDD).setAlpha(0.55);
 
-        // ── OVERALLS ──────────────────────────────────────────────────────
-        const overallsBot  = this.add.rectangle(0, 27, 76, 56, 0x2C5AA0);
-        const overallsMain = this.add.rectangle(0, 24, 72, 52, 0x4169E1);
-        const overallsSh   = this.add.rectangle(-16, 24, 32, 52, 0x2C5AA0).setAlpha(0.6);
-        const overallsHL   = this.add.rectangle(16, 20, 26, 47, 0x6B9AFF).setAlpha(0.45);
+        // ── LEGS (denim, below overalls) — exact Scene1 ───────────────────
+        const minionLegLeft  = this.add.rectangle(-16, 69, 15, 17, 0x7AADDB);
+        const minionLegRight = this.add.rectangle(16, 69, 15, 17, 0x7AADDB);
 
-        const pocket    = this.add.rectangle(0, 33, 37, 22, 0x2C5AA0);
-        const pocketTop = this.add.rectangle(0, 23, 37, 3, 0x1a4080);
+        // ── BOOTS — exact Scene1 ──────────────────────────────────────────
+        const footL = this.add.ellipse(-18, 83, 26, 19, 0x111111);
+        const footR = this.add.ellipse(18, 83, 26, 19, 0x111111);
 
-        const strapL = this.add.rectangle(-19, -7, 13, 37, 0x2C5AA0);
-        const strapR = this.add.rectangle(19, -7, 13, 37, 0x2C5AA0);
+        // ── OVERALLS — exact Scene1 polygon coordinates ───────────────────
+        const overallsGraphics = this.add.graphics();
+        // Outer border
+        overallsGraphics.fillStyle(0x4A7AA0, 1);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(-41, 20); overallsGraphics.lineTo(41, 20);
+        overallsGraphics.lineTo(39, 27);  overallsGraphics.lineTo(35, 34);
+        overallsGraphics.lineTo(29, 42);  overallsGraphics.lineTo(22, 48);
+        overallsGraphics.lineTo(22, 76);  overallsGraphics.lineTo(7, 76);
+        overallsGraphics.lineTo(7, 57);   overallsGraphics.lineTo(-7, 57);
+        overallsGraphics.lineTo(-7, 76);  overallsGraphics.lineTo(-22, 76);
+        overallsGraphics.lineTo(-22, 48); overallsGraphics.lineTo(-29, 42);
+        overallsGraphics.lineTo(-35, 34); overallsGraphics.lineTo(-39, 27);
+        overallsGraphics.closePath(); overallsGraphics.fillPath();
+        // Main fill
+        overallsGraphics.fillStyle(0x7AADDB, 1);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(-39, 21); overallsGraphics.lineTo(39, 21);
+        overallsGraphics.lineTo(37, 28);  overallsGraphics.lineTo(33, 35);
+        overallsGraphics.lineTo(27, 43);  overallsGraphics.lineTo(20, 49);
+        overallsGraphics.lineTo(20, 75);  overallsGraphics.lineTo(8, 75);
+        overallsGraphics.lineTo(8, 58);   overallsGraphics.lineTo(-8, 58);
+        overallsGraphics.lineTo(-8, 75);  overallsGraphics.lineTo(-20, 75);
+        overallsGraphics.lineTo(-20, 49); overallsGraphics.lineTo(-27, 43);
+        overallsGraphics.lineTo(-33, 35); overallsGraphics.lineTo(-37, 28);
+        overallsGraphics.closePath(); overallsGraphics.fillPath();
+        // Left shadow
+        overallsGraphics.fillStyle(0x5B8DB8, 0.45);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(-39, 21); overallsGraphics.lineTo(-5, 21);
+        overallsGraphics.lineTo(-5, 57);  overallsGraphics.lineTo(-8, 58);
+        overallsGraphics.lineTo(-8, 75);  overallsGraphics.lineTo(-20, 75);
+        overallsGraphics.lineTo(-20, 49); overallsGraphics.lineTo(-27, 43);
+        overallsGraphics.lineTo(-33, 35); overallsGraphics.lineTo(-37, 28);
+        overallsGraphics.closePath(); overallsGraphics.fillPath();
+        // Right highlight
+        overallsGraphics.fillStyle(0x9DC4E8, 0.30);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(8, 21);  overallsGraphics.lineTo(38, 21);
+        overallsGraphics.lineTo(37, 28); overallsGraphics.lineTo(33, 35);
+        overallsGraphics.lineTo(25, 44); overallsGraphics.lineTo(15, 49);
+        overallsGraphics.lineTo(8, 44);
+        overallsGraphics.closePath(); overallsGraphics.fillPath();
+        // Top dark separator
+        overallsGraphics.lineStyle(3, 0x2a2a2a, 1);
+        overallsGraphics.beginPath();
+        overallsGraphics.moveTo(-41, 20); overallsGraphics.lineTo(41, 20);
+        overallsGraphics.strokePath();
 
-        const btnL   = this.add.circle(-19, 11, 5, 0x1a1a1a);
-        const btnLHL = this.add.circle(-18, 10, 2, 0x4a4a4a);
-        const btnR   = this.add.circle(19, 11, 5, 0x1a1a1a);
-        const btnRHL = this.add.circle(20, 10, 2, 0x4a4a4a);
+        const pocket    = this.add.rectangle(0, 48, 28, 14, 0x5B8DB8);
+        const pocketTop = this.add.rectangle(0, 41, 28, 3, 0x4a7aa0);
 
-        // ── FEET ──────────────────────────────────────────────────────────
-        const footL      = this.add.ellipse(-16, 57, 30, 15, 0x1A1A1A);
-        const footR      = this.add.ellipse(16, 57, 30, 15, 0x1A1A1A);
-        const footShineL = this.add.ellipse(-14, 53, 13, 7, 0x555555).setAlpha(0.38);
-        const footShineR = this.add.ellipse(14, 53, 13, 7, 0x555555).setAlpha(0.38);
+        // ── STRAPS — exact Scene1 ─────────────────────────────────────────
+        const strapGraphics = this.add.graphics();
+        strapGraphics.fillStyle(0x5B8DB8, 1);
+        strapGraphics.beginPath();
+        strapGraphics.moveTo(-18, 20); strapGraphics.lineTo(-27, 20);
+        strapGraphics.lineTo(-44, -5); strapGraphics.lineTo(-33, -5);
+        strapGraphics.closePath(); strapGraphics.fillPath();
+        strapGraphics.beginPath();
+        strapGraphics.moveTo(18, 20);  strapGraphics.lineTo(27, 20);
+        strapGraphics.lineTo(44, -5);  strapGraphics.lineTo(33, -5);
+        strapGraphics.closePath(); strapGraphics.fillPath();
+
+        const btnL   = this.add.circle(-23, 21, 4, 0x1a1a1a);
+        const btnLHL = this.add.circle(-22, 20, 2, 0x4a4a4a);
+        const btnR   = this.add.circle(23, 21, 4, 0x1a1a1a);
+        const btnRHL = this.add.circle(24, 20, 2, 0x4a4a4a);
+
+        // footShineL/R kept for z-order compatibility (invisible placeholders)
+        const footShineL = this.add.ellipse(-16, 77, 11, 5, 0x555555).setAlpha(0.35);
+        const footShineR = this.add.ellipse(16, 77, 11, 5, 0x555555).setAlpha(0.35);
 
         // ── HANDS — black gloves gripping the bottom corners of the sign ──
         const handL   = this.add.ellipse(hGripLx, hGripY, 30, 18, 0x1A1A1A);
@@ -441,34 +499,37 @@ class ProposalScene extends Phaser.Scene {
         const f2R = this.add.circle(hGripRx,      hGripY - 8, 5, 0x1A1A1A);
         const f3R = this.add.circle(hGripRx + 10, hGripY - 5, 5, 0x1A1A1A);
 
-        // ── HEAD ──────────────────────────────────────────────────────────
-        const headBack = this.add.circle(0, -53, 27, 0xD4B81E);
-        const headMain = this.add.circle(0, -53, 25, 0xFFE135);
-        const headSh   = this.add.ellipse(-13, -53, 16, 46, 0xC89A18).setAlpha(0.5);
-        const headHL   = this.add.ellipse(11, -60, 12, 20, 0xFFF9C4).setAlpha(0.4);
+        // ── HAIR — exact Scene1 (body top y≈-62) ─────────────────────────
+        const hairGraphics = this.add.graphics();
+        hairGraphics.fillStyle(0x111111, 1);
+        hairGraphics.fillRect(-9, -63, 18, 5);
+        hairGraphics.beginPath();
+        hairGraphics.moveTo(-9, -61); hairGraphics.lineTo(-10, -73); hairGraphics.lineTo(-4, -61);
+        hairGraphics.closePath(); hairGraphics.fillPath();
+        hairGraphics.beginPath();
+        hairGraphics.moveTo(-4, -61); hairGraphics.lineTo(-1, -79); hairGraphics.lineTo(4, -61);
+        hairGraphics.closePath(); hairGraphics.fillPath();
+        hairGraphics.beginPath();
+        hairGraphics.moveTo(4, -61); hairGraphics.lineTo(10, -73); hairGraphics.lineTo(9, -61);
+        hairGraphics.closePath(); hairGraphics.fillPath();
 
-        const hairBase  = this.add.ellipse(0, -77, 11, 8, 0x3B2D12);
-        const hairLeft  = this.add.ellipse(-5, -80, 7, 12, 0x3B2D12);
-        const hairRight = this.add.ellipse(5, -80, 7, 12, 0x3B2D12);
+        // ── GOGGLES — exact Scene1 (y=-24, strap width 76) ───────────────
+        const goggleStrap  = this.add.rectangle(0, -24, 76, 7, 0x1a1a1a);
+        const goggleFOuter = this.add.circle(0, -24, 22, 0x2a2a2a);
+        const goggleFInner = this.add.circle(0, -24, 20, 0x888888);
+        const goggleLens   = this.add.circle(0, -24, 17, 0xE8F4F8);
+        const lensGrad     = this.add.ellipse(-3, -28, 15, 9, 0xB0D8F0).setAlpha(0.5);
+        const lensRefl1    = this.add.ellipse(-5, -28, 7, 5, 0xFFFFFF).setAlpha(0.75);
+        const lensRefl2    = this.add.circle(6, -20, 4, 0xFFFFFF).setAlpha(0.4);
+        const iris         = this.add.circle(2, -23, 10, 0x4A2810);
+        const pupil        = this.add.circle(3, -22, 6, 0x000000);
+        const pupilHL      = this.add.circle(5, -24, 2, 0xFFFFFF).setAlpha(0.9);
 
-        // ── GOGGLES ───────────────────────────────────────────────────────
-        const goggleStrap  = this.add.rectangle(0, -53, 54, 8, 0x1a1a1a);
-        const goggleFOuter = this.add.circle(0, -53, 17, 0x2a2a2a);
-        const goggleFInner = this.add.circle(0, -53, 15, 0x1a1a1a);
-        const goggleLens   = this.add.circle(0, -53, 12, 0xE8F4F8);
-        const lensGrad     = this.add.ellipse(-3, -57, 15, 9, 0xB0D8F0).setAlpha(0.5);
-        const lensRefl1    = this.add.ellipse(-4, -58, 7, 5, 0xFFFFFF).setAlpha(0.75);
-        const lensRefl2    = this.add.circle(5, -49, 3.5, 0xFFFFFF).setAlpha(0.4);
-        const iris         = this.add.circle(1, -52, 6.5, 0x4A2810);
-        const pupil        = this.add.circle(2, -51, 4, 0x000000);
-        const pupilHL      = this.add.circle(3, -53, 1.6, 0xFFFFFF).setAlpha(0.9);
-
-        // ── MOUTH — simple curved smile matching minion reference style ────
+        // ── MOUTH — exact Scene1 ──────────────────────────────────────────
         const mouthG = this.add.graphics();
-        // Thin smile arc in the lower quarter of the head (head bottom = y=-28)
-        mouthG.lineStyle(2.5, 0x1a1a1a, 1);
+        mouthG.lineStyle(3.5, 0x1a1a1a, 1);
         mouthG.beginPath();
-        mouthG.arc(0, -34, 9, 0.2, Math.PI - 0.2, false);
+        mouthG.arc(0, 3, 9, 0.2, Math.PI - 0.2, false);
         mouthG.strokePath();
 
         // ── Z-ORDER ASSEMBLY ──────────────────────────────────────────────
@@ -476,16 +537,16 @@ class ProposalScene extends Phaser.Scene {
             signG,
             groundShadow,
             armL, armLShadow, armR, armRHL,
-            bodyBack, bodyMain, bodyShadow, bodyHighlight, bodyShine,
-            overallsBot, overallsMain, overallsSh, overallsHL,
-            pocket, pocketTop,
-            strapL, strapR,
-            btnL, btnLHL, btnR, btnRHL,
+            minionLegLeft, minionLegRight,
             footL, footR, footShineL, footShineR,
+            bodyBack, bodyMain, bodyShadow, bodyHighlight, bodyShine,
+            overallsGraphics,
+            pocket, pocketTop,
+            strapGraphics,
+            btnL, btnLHL, btnR, btnRHL,
             handL, handLSh, handR, handRHL,
             f1L, f2L, f3L, f1R, f2R, f3R,
-            headBack, headMain, headSh, headHL,
-            hairBase, hairLeft, hairRight,
+            hairGraphics,
             goggleStrap, goggleFOuter, goggleFInner, goggleLens,
             lensGrad, lensRefl1, lensRefl2,
             iris, pupil, pupilHL,

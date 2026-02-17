@@ -73,6 +73,11 @@ body::after {
     border-radius: 24px;
 }
 
+#game canvas {
+    border-radius: 24px;
+    display: block;
+}
+
 /* Floating particles */
 .particle {
     position: absolute;

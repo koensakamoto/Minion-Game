@@ -341,10 +341,10 @@ class CelebrationScene extends Phaser.Scene {
                 });
             };
 
-            overlay.setInteractive();
+            overlay.setInteractive({ useHandCursor: true });
             overlay.once('pointerdown', () => dismiss());
             msg.setSize(484, 224);
-            msg.setInteractive();
+            msg.setInteractive({ useHandCursor: true });
             msg.once('pointerdown', () => dismiss());
 
             for (let i = 0; i < 18; i++) {

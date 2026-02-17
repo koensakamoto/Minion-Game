@@ -6,12 +6,18 @@ class Scene5 extends Phaser.Scene {
         this.isTyping = false;
     }
 
+    preload() {
+        this.load.image('bogophoto3', 'bogophoto3.PNG');
+    }
+
     create() {
         const { width, height } = this.cameras.main;
 
         this.cameras.main.fadeIn(600, 0, 0, 0);
 
         this.drawRoom();
+        this.drawWallPhoto();
+        this.drawOrchid();
         this.drawBookshelf();
         this.drawDesk();
         this.drawMinion();
@@ -89,24 +95,145 @@ class Scene5 extends Phaser.Scene {
 
         // ── WALL PICTURE (left of desk) ───────────────────────────────────────
         const picX = 520, picY = 160;
+        // Drop shadow
         g.fillStyle(0x000000, 0.15);
         g.fillRect(picX + 4, picY + 4, 140, 110);
+        // Wooden frame
         g.fillStyle(0x8B5A2B, 1);
         g.fillRect(picX - 8, picY - 8, 156, 126);
-        g.fillStyle(0xDDCC99, 1);
-        g.fillRect(picX, picY, 140, 110);
-        // Simple painted landscape inside
-        g.fillStyle(0x88CCEE, 1);
-        g.fillRect(picX + 2, picY + 2, 136, 60);
-        g.fillStyle(0x44AA66, 1);
-        g.fillRect(picX + 2, picY + 58, 136, 50);
-        g.fillStyle(0x336633, 1);
-        g.fillTriangle(picX + 40, picY + 58, picX + 65, picY + 18, picX + 90, picY + 58);
-        g.fillTriangle(picX + 70, picY + 58, picX + 100, picY + 10, picX + 130, picY + 58);
+        // Frame border
         g.lineStyle(3, 0x6B3A10, 1);
-        g.strokeRect(picX, picY, 140, 110);
+        g.strokeRect(picX - 8, picY - 8, 156, 126);
 
         g.setDepth(0);
+    }
+
+    drawWallPhoto() {
+        const picX = 520 + 70, picY = 160 + 55; // center of the 140x110 frame interior
+        const photo = this.add.image(picX, picY, 'bogophoto3');
+        photo.setDisplaySize(140, 110);
+        photo.setDepth(1);
+    }
+
+    drawOrchid() {
+        const g = this.add.graphics();
+        // Pot sits in the far-left corner, against the wall
+        const px = 90, py = 648;
+
+        // ── POT ───────────────────────────────────────────────────────────────
+        // Shadow
+        g.fillStyle(0x000000, 0.18);
+        g.fillEllipse(px, py + 4, 72, 14);
+        // Pot body (terracotta)
+        g.fillStyle(0xB85C2A, 1);
+        g.beginPath();
+        g.moveTo(px - 28, py - 48);
+        g.lineTo(px + 28, py - 48);
+        g.lineTo(px + 34, py);
+        g.lineTo(px - 34, py);
+        g.closePath(); g.fillPath();
+        // Pot highlight
+        g.fillStyle(0xD4744A, 0.6);
+        g.beginPath();
+        g.moveTo(px - 24, py - 46);
+        g.lineTo(px - 8, py - 46);
+        g.lineTo(px - 4, py - 2);
+        g.lineTo(px - 26, py - 2);
+        g.closePath(); g.fillPath();
+        // Pot rim
+        g.fillStyle(0xC96830, 1);
+        g.fillRoundedRect(px - 32, py - 56, 64, 14, 5);
+        g.fillStyle(0xE07840, 0.5);
+        g.fillRoundedRect(px - 30, py - 55, 40, 6, 3);
+        // Soil
+        g.fillStyle(0x3B2008, 1);
+        g.fillEllipse(px, py - 49, 58, 10);
+
+        // ── MAIN STEM ─────────────────────────────────────────────────────────
+        // Tall arching cane
+        g.lineStyle(5, 0x3A6622, 1);
+        g.beginPath();
+        g.moveTo(px + 4, py - 52);
+        g.lineTo(px + 10, py - 200);
+        g.strokePath();
+
+        // Second thinner cane
+        g.lineStyle(4, 0x3A6622, 1);
+        g.beginPath();
+        g.moveTo(px - 6, py - 52);
+        g.lineTo(px - 18, py - 180);
+        g.strokePath();
+
+        // ── LEAVES ────────────────────────────────────────────────────────────
+        // Long strap-like orchid leaves at base
+        const leafColor = 0x2E7D32;
+        const leaves = [
+            { cx: px + 30, cy: py - 80,  rx: 36, ry: 10, angle: -0.5 },
+            { cx: px - 30, cy: py - 70,  rx: 38, ry: 10, angle:  0.6 },
+            { cx: px + 24, cy: py - 105, rx: 30, ry: 8,  angle: -0.35 },
+        ];
+        leaves.forEach(({ cx, cy, rx, ry, angle }) => {
+            g.fillStyle(leafColor, 0.9);
+            // Rotate via manual transform approximation using fillEllipse rotation
+            // Phaser graphics doesn't support per-shape rotation, so we draw
+            // a rotated quad manually
+            const cos = Math.cos(angle), sin = Math.sin(angle);
+            const pts = [
+                { x: cx + rx * cos - 0,        y: cy + rx * sin + 0 },
+                { x: cx + 0,                   y: cy + ry },
+                { x: cx - rx * cos,            y: cy - rx * sin },
+                { x: cx,                       y: cy - ry },
+            ];
+            g.fillPoints(pts, true);
+            // Midrib
+            g.lineStyle(1.5, 0x1B5E20, 0.6);
+            g.beginPath();
+            g.moveTo(cx - rx * cos, cy - rx * sin);
+            g.lineTo(cx + rx * cos, cy + rx * sin);
+            g.strokePath();
+        });
+
+        // ── ORCHID BLOOMS ─────────────────────────────────────────────────────
+        // Helper: draw one orchid flower at (fx, fy)
+        const drawBloom = (fx, fy, petalColor, lipColor, scale = 1) => {
+            // 3 outer sepals (alternating angles from top)
+            const sepalAngles = [-Math.PI / 2, -Math.PI / 2 + (2 * Math.PI / 3), -Math.PI / 2 - (2 * Math.PI / 3)];
+            sepalAngles.forEach(a => {
+                const ex2 = fx + Math.cos(a) * 22 * scale;
+                const ey2 = fy + Math.sin(a) * 22 * scale;
+                g.fillStyle(petalColor, 0.9);
+                g.fillEllipse(ex2, ey2, 22 * scale, 11 * scale);
+            });
+            // 2 lateral petals (wider, horizontal)
+            [- Math.PI / 6, Math.PI + Math.PI / 6].forEach(a => {
+                const ex2 = fx + Math.cos(a) * 18 * scale;
+                const ey2 = fy + Math.sin(a) * 18 * scale;
+                g.fillStyle(petalColor, 0.85);
+                g.fillEllipse(ex2, ey2, 26 * scale, 13 * scale);
+            });
+            // Lip (labellum) — larger, contrasting, at bottom
+            g.fillStyle(lipColor, 1);
+            g.fillEllipse(fx, fy + 14 * scale, 22 * scale, 16 * scale);
+            // Lip detail stripe
+            g.fillStyle(0xFFFFFF, 0.35);
+            g.fillEllipse(fx, fy + 13 * scale, 8 * scale, 10 * scale);
+            // Column (center)
+            g.fillStyle(0xFFF8E1, 1);
+            g.fillCircle(fx, fy, 5 * scale);
+            g.fillStyle(0xFFD54F, 0.8);
+            g.fillCircle(fx, fy, 3 * scale);
+        };
+
+        // Blooms along the main cane
+        drawBloom(px + 22, py - 230, 0xE91E8C, 0xFF6EC7, 1.0);
+        drawBloom(px + 16, py - 285, 0xD81B60, 0xFF80AB, 0.9);
+        drawBloom(px + 8,  py - 335, 0xC2185B, 0xF48FB1, 0.8);
+
+        // Blooms on second cane
+        drawBloom(px - 26, py - 205, 0xE91E8C, 0xFF6EC7, 0.9);
+        drawBloom(px - 32, py - 258, 0xD81B60, 0xFF80AB, 0.85);
+
+        g.setDepth(1);
     }
 
     drawBookshelf() {
@@ -245,7 +372,7 @@ class Scene5 extends Phaser.Scene {
         g.strokeCircle(ex + ew / 2, ey + eh * 0.44, 16);
 
         // "To: My Minion 💛" text on letter
-        this.add.text(ex + ew / 2, ey + eh * 0.72, 'To: My Minion 💛', {
+        this.add.text(ex + ew / 2, ey + eh * 0.72, 'To: My Minion', {
             fontSize: '18px', fontFamily: 'Arial',
             color: '#555522', fontStyle: 'italic'
         }).setOrigin(0.5).setDepth(3);
@@ -275,7 +402,7 @@ class Scene5 extends Phaser.Scene {
         const g = this.add.graphics();
         this.minionG = g;
         g.setDepth(5);
-        this.minionX = 360;
+        this.minionX = 490;
         // my=545 puts shadow at y=645 (at floor) and hair top at y=471
         this.drawMinionAt(g, this.minionX, 545);
     }
@@ -290,8 +417,8 @@ class Scene5 extends Phaser.Scene {
 
         // === BOOTS ===
         g.fillStyle(0x111111, 1);
-        g.fillEllipse(mx - 18, my + 89, 30, 22);
-        g.fillEllipse(mx + 18, my + 89, 30, 22);
+        g.fillEllipse(mx - 18, my + 83, 26, 19);
+        g.fillEllipse(mx + 18, my + 83, 26, 19);
 
         // === ARMS (behind body — body covers inner edges naturally) ===
         g.fillStyle(0xD4B81E, 1);
@@ -324,80 +451,85 @@ class Scene5 extends Phaser.Scene {
         g.fillStyle(0xFFFFDD, 0.55);
         g.fillEllipse(mx + 22, my - 22, 14, 44);
 
-        // === HAIR (3 black spikes) ===
+        // === HAIR (tight cluster of spikes — canonical Minion style) ===
         g.fillStyle(0x111111, 1);
+        // Base connecting all spikes to scalp
+        g.fillRect(mx - 9, my - 63, 18, 5);
+        // Left spike
         g.beginPath();
-        g.moveTo(mx - 12, my - 56); g.lineTo(mx - 8, my - 69); g.lineTo(mx - 3, my - 56);
+        g.moveTo(mx - 9, my - 61); g.lineTo(mx - 10, my - 73); g.lineTo(mx - 4, my - 61);
         g.closePath(); g.fillPath();
+        // Center spike (tallest)
         g.beginPath();
-        g.moveTo(mx - 4, my - 58); g.lineTo(mx, my - 74); g.lineTo(mx + 5, my - 58);
+        g.moveTo(mx - 4, my - 61); g.lineTo(mx - 1, my - 79); g.lineTo(mx + 4, my - 61);
         g.closePath(); g.fillPath();
+        // Right spike
         g.beginPath();
-        g.moveTo(mx + 4, my - 56); g.lineTo(mx + 9, my - 69); g.lineTo(mx + 13, my - 56);
+        g.moveTo(mx + 4, my - 61); g.lineTo(mx + 10, my - 73); g.lineTo(mx + 9, my - 61);
         g.closePath(); g.fillPath();
 
         // === OVERALLS (curved polygon following body contour) ===
         // Outer border
         g.fillStyle(0x4A7AA0, 1);
         g.beginPath();
-        g.moveTo(mx - 37, my + 20); g.lineTo(mx + 37, my + 20);
-        g.lineTo(mx + 35, my + 27); g.lineTo(mx + 32, my + 34);
-        g.lineTo(mx + 27, my + 42); g.lineTo(mx + 25, my + 48);
-        g.lineTo(mx + 25, my + 83); g.lineTo(mx + 7,  my + 83);
-        g.lineTo(mx + 7,  my + 60); g.lineTo(mx - 7,  my + 60);
-        g.lineTo(mx - 7,  my + 83); g.lineTo(mx - 25, my + 83);
-        g.lineTo(mx - 25, my + 48); g.lineTo(mx - 27, my + 42);
-        g.lineTo(mx - 32, my + 34); g.lineTo(mx - 35, my + 27);
+        g.moveTo(mx - 41, my + 20); g.lineTo(mx + 41, my + 20);
+        g.lineTo(mx + 39, my + 27); g.lineTo(mx + 35, my + 34);
+        g.lineTo(mx + 29, my + 42); g.lineTo(mx + 22, my + 48);
+        g.lineTo(mx + 22, my + 76); g.lineTo(mx + 7,  my + 76);
+        g.lineTo(mx + 7,  my + 57); g.lineTo(mx - 7,  my + 57);
+        g.lineTo(mx - 7,  my + 76); g.lineTo(mx - 22, my + 76);
+        g.lineTo(mx - 22, my + 48); g.lineTo(mx - 29, my + 42);
+        g.lineTo(mx - 35, my + 34); g.lineTo(mx - 39, my + 27);
         g.closePath(); g.fillPath();
         // Main fill
         g.fillStyle(0x7AADDB, 1);
         g.beginPath();
-        g.moveTo(mx - 35, my + 21); g.lineTo(mx + 35, my + 21);
-        g.lineTo(mx + 33, my + 28); g.lineTo(mx + 30, my + 35);
-        g.lineTo(mx + 25, my + 43); g.lineTo(mx + 23, my + 49);
-        g.lineTo(mx + 23, my + 82); g.lineTo(mx + 8,  my + 82);
-        g.lineTo(mx + 8,  my + 61); g.lineTo(mx - 8,  my + 61);
-        g.lineTo(mx - 8,  my + 82); g.lineTo(mx - 23, my + 82);
-        g.lineTo(mx - 23, my + 49); g.lineTo(mx - 25, my + 43);
-        g.lineTo(mx - 30, my + 35); g.lineTo(mx - 33, my + 28);
+        g.moveTo(mx - 39, my + 21); g.lineTo(mx + 39, my + 21);
+        g.lineTo(mx + 37, my + 28); g.lineTo(mx + 33, my + 35);
+        g.lineTo(mx + 27, my + 43); g.lineTo(mx + 20, my + 49);
+        g.lineTo(mx + 20, my + 75); g.lineTo(mx + 8,  my + 75);
+        g.lineTo(mx + 8,  my + 58); g.lineTo(mx - 8,  my + 58);
+        g.lineTo(mx - 8,  my + 75); g.lineTo(mx - 20, my + 75);
+        g.lineTo(mx - 20, my + 49); g.lineTo(mx - 27, my + 43);
+        g.lineTo(mx - 33, my + 35); g.lineTo(mx - 37, my + 28);
         g.closePath(); g.fillPath();
         // Left shadow
         g.fillStyle(0x5B8DB8, 0.45);
         g.beginPath();
-        g.moveTo(mx - 35, my + 21); g.lineTo(mx - 5, my + 21);
-        g.lineTo(mx - 5,  my + 60); g.lineTo(mx - 8, my + 61);
-        g.lineTo(mx - 8,  my + 82); g.lineTo(mx - 23, my + 82);
-        g.lineTo(mx - 23, my + 49); g.lineTo(mx - 25, my + 43);
-        g.lineTo(mx - 30, my + 35); g.lineTo(mx - 33, my + 28);
+        g.moveTo(mx - 39, my + 21); g.lineTo(mx - 5, my + 21);
+        g.lineTo(mx - 5,  my + 57); g.lineTo(mx - 8, my + 58);
+        g.lineTo(mx - 8,  my + 75); g.lineTo(mx - 20, my + 75);
+        g.lineTo(mx - 20, my + 49); g.lineTo(mx - 27, my + 43);
+        g.lineTo(mx - 33, my + 35); g.lineTo(mx - 37, my + 28);
         g.closePath(); g.fillPath();
         // Right highlight
         g.fillStyle(0x9DC4E8, 0.30);
         g.beginPath();
-        g.moveTo(mx + 8, my + 21); g.lineTo(mx + 28, my + 21);
-        g.lineTo(mx + 33, my + 28); g.lineTo(mx + 30, my + 35);
-        g.lineTo(mx + 23, my + 46); g.lineTo(mx + 15, my + 49);
+        g.moveTo(mx + 8, my + 21); g.lineTo(mx + 38, my + 21);
+        g.lineTo(mx + 37, my + 28); g.lineTo(mx + 33, my + 35);
+        g.lineTo(mx + 25, my + 44); g.lineTo(mx + 15, my + 49);
         g.lineTo(mx + 8,  my + 44);
         g.closePath(); g.fillPath();
         // Top dark separator
         g.lineStyle(3, 0x2a2a2a, 1);
-        g.beginPath(); g.moveTo(mx - 37, my + 20); g.lineTo(mx + 37, my + 20); g.strokePath();
+        g.beginPath(); g.moveTo(mx - 41, my + 20); g.lineTo(mx + 41, my + 20); g.strokePath();
 
-        // === STRAPS (angled outward over shoulders) ===
+        // === STRAPS (angled outward to cover full shoulder width) ===
         g.fillStyle(0x5B8DB8, 1);
         g.beginPath();
-        g.moveTo(mx - 18, my + 20); g.lineTo(mx - 26, my + 20);
-        g.lineTo(mx - 37, my - 2);  g.lineTo(mx - 29, my - 2);
+        g.moveTo(mx - 18, my + 20); g.lineTo(mx - 27, my + 20);
+        g.lineTo(mx - 44, my - 5);  g.lineTo(mx - 33, my - 5);
         g.closePath(); g.fillPath();
         g.beginPath();
-        g.moveTo(mx + 18, my + 20); g.lineTo(mx + 26, my + 20);
-        g.lineTo(mx + 37, my - 2);  g.lineTo(mx + 29, my - 2);
+        g.moveTo(mx + 18, my + 20); g.lineTo(mx + 27, my + 20);
+        g.lineTo(mx + 44, my - 5);  g.lineTo(mx + 33, my - 5);
         g.closePath(); g.fillPath();
 
         // Strap buttons
-        g.fillStyle(0x1a1a1a, 1); g.fillCircle(mx - 22, my + 21, 4);
-        g.fillStyle(0x4a4a4a, 1); g.fillCircle(mx - 21, my + 20, 2);
-        g.fillStyle(0x1a1a1a, 1); g.fillCircle(mx + 22, my + 21, 4);
-        g.fillStyle(0x4a4a4a, 1); g.fillCircle(mx + 23, my + 20, 2);
+        g.fillStyle(0x1a1a1a, 1); g.fillCircle(mx - 23, my + 21, 4);
+        g.fillStyle(0x4a4a4a, 1); g.fillCircle(mx - 22, my + 20, 2);
+        g.fillStyle(0x1a1a1a, 1); g.fillCircle(mx + 23, my + 21, 4);
+        g.fillStyle(0x4a4a4a, 1); g.fillCircle(mx + 24, my + 20, 2);
 
         // Pocket
         g.fillStyle(0x5B8DB8, 1); g.fillRect(mx - 14, my + 41, 28, 14);
@@ -405,7 +537,7 @@ class Scene5 extends Phaser.Scene {
 
         // === GOGGLE STRAP ===
         g.fillStyle(0x1a1a1a, 1);
-        g.fillRect(mx - 45, my - 28, 90, 7);
+        g.fillRect(mx - 38, my - 28, 76, 7);
 
         // === GOGGLE FRAME ===
         g.fillStyle(0x2a2a2a, 1); g.fillCircle(mx, my - 24, 22);
@@ -443,31 +575,108 @@ class Scene5 extends Phaser.Scene {
             return;
         }
         const line = lines[index];
-        const dc = this.add.container(width / 2, height - 160);
 
-        const shadow1        = this.add.rectangle(0, 0,  1400, 150, 0x000000, 0.28);
-        const shadow2        = this.add.rectangle(0, -2, 1400, 150, 0x000000, 0.18);
-        const mainBox        = this.add.rectangle(0, -4, 1400, 150, 0x1a1a1a, 0.95);
-        const innerHighlight = this.add.rectangle(0, -6, 1380, 130, 0x2a2a2a, 0.5);
-        const border         = this.add.graphics();
-        border.lineStyle(3, 0xFFD700, 1);
-        border.strokeRect(-700, -79, 1400, 150);
-        border.strokeRect(-695, -74, 1390, 140);
+        // Speaker color map
+        const speakerColors = { 'Minion': 0xFFD700, 'Gru': 0x00BFFF };
+        const badgeColor = speakerColors[line.speaker] || 0xFFFFFF;
+
+        const dc = this.add.container(width / 2, height - 230);
+
+        // Box dimensions (centered)
+        const bw = width - 70, bh = 180;
+        const bx = -bw / 2, by = -5;
+        const boxCY = by + bh / 2;
+
+        // Ambient outer glow
+        const outerGlow      = this.add.rectangle(0, boxCY, bw + 30, bh + 28, 0xFFE135, 0.07);
+
+        // Drop shadows
+        const shadow1        = this.add.rectangle(7,  boxCY + 5, bw + 10, bh + 8, 0x000000, 0.55);
+        const shadow2        = this.add.rectangle(3,  boxCY + 2, bw + 5,  bh + 4, 0x000000, 0.3);
+
+        // Gradient background layers
+        const boxBase        = this.add.rectangle(0, boxCY,          bw,     bh,       0x05050d, 1);
+        const mainBox        = this.add.rectangle(0, boxCY,          bw - 2, bh - 2,   0x0e0e1c, 0.98);
+        const gradientMid    = this.add.rectangle(0, boxCY - 12,     bw - 6, bh * 0.5, 0x161626, 0.65);
+        const gradientBottom = this.add.rectangle(0, by + bh - 22,   bw - 6, 44,       0x050510, 0.75);
+
+        // Inner top-edge shine
+        const innerHighlight = this.add.rectangle(0, by + 10, bw - 16, 16, 0x22224a, 0.5);
+
+        // Triple gold border
+        const border = this.add.graphics();
+        border.lineStyle(3, 0xB8860B, 0.9);
+        border.strokeRect(bx, by, bw, bh);
+        border.lineStyle(2.5, 0xFFD700, 1);
+        border.strokeRect(bx + 2, by + 2, bw - 4, bh - 4);
+        border.lineStyle(1, 0xFFE873, 0.5);
+        border.strokeRect(bx + 5, by + 5, bw - 10, bh - 10);
+
+        // Left accent bar (speaker color)
+        const leftBar = this.add.rectangle(bx + 7, boxCY, 4, bh - 16, badgeColor, 1);
+
+        // Corner accent squares
+        const cs = 7;
+        const cTL = this.add.rectangle(bx + cs / 2,      by + cs / 2,      cs, cs, 0xFFD700, 1);
+        const cTR = this.add.rectangle(bx + bw - cs / 2, by + cs / 2,      cs, cs, 0xFFD700, 1);
+        const cBL = this.add.rectangle(bx + cs / 2,      by + bh - cs / 2, cs, cs, 0xFFD700, 1);
+        const cBR = this.add.rectangle(bx + bw - cs / 2, by + bh - cs / 2, cs, cs, 0xFFD700, 1);
+
+        // Speaker badge tab (straddles the top border)
+        const badgeX = bx + 12, badgeW = 200, badgeH = 48, badgeY = by - 36;
+        const speakerBgShadow = this.add.graphics();
+        speakerBgShadow.fillStyle(0x000000, 0.45);
+        speakerBgShadow.fillRoundedRect(badgeX + 3, badgeY + 4, badgeW, badgeH,
+            { tl: 12, tr: 12, bl: 0, br: 0 });
+
         const speakerBg = this.add.graphics();
-        speakerBg.fillStyle(0xFFD700, 1);
-        speakerBg.fillRoundedRect(-682, -78, 160, 44, 10);
-        const speakerText = this.add.text(-602, -56, line.speaker, {
-            fontSize: '20px', fontFamily: 'Arial Black', color: '#2a1a0a'
+        speakerBg.fillStyle(badgeColor, 1);
+        speakerBg.fillRoundedRect(badgeX, badgeY, badgeW, badgeH,
+            { tl: 12, tr: 12, bl: 0, br: 0 });
+
+        const speakerHighlight = this.add.graphics();
+        speakerHighlight.fillStyle(0xFFFFFF, 0.32);
+        speakerHighlight.fillRoundedRect(badgeX + 4, badgeY + 4, badgeW - 8, 16, 7);
+
+        const speakerBorder = this.add.graphics();
+        speakerBorder.lineStyle(2, 0x8B6914, 1);
+        speakerBorder.strokeRoundedRect(badgeX, badgeY, badgeW, badgeH,
+            { tl: 12, tr: 12, bl: 0, br: 0 });
+
+        const speakerText = this.add.text(badgeX + badgeW / 2, badgeY + badgeH / 2, line.speaker, {
+            fontSize: '21px', fontFamily: 'Arial Black', color: '#1a0a02',
+            stroke: '#FFE873', strokeThickness: 1.5
         }).setOrigin(0.5);
-        const text = this.add.text(0, -10, '', {
-            fontSize: '24px', fontFamily: 'Arial',
-            color: '#FFFFFF', align: 'center', wordWrap: { width: 1300 }
+
+        // Dialogue text
+        const text = this.add.text(0, boxCY + 10, '', {
+            fontSize: '25px', fontFamily: 'Arial',
+            color: '#F2F2F2', align: 'center',
+            wordWrap: { width: bw - 70 },
+            lineSpacing: 11,
+            stroke: '#000000', strokeThickness: 2
         }).setOrigin(0.5);
-        const continueIndicator = this.add.text(0, 52, '▼ Click to continue', {
-            fontSize: '18px', fontFamily: 'Arial', color: '#FFD700'
+
+        // Continue indicator with pill background
+        const ciY = by + bh - 22;
+        const ciBg = this.add.graphics();
+        ciBg.fillStyle(0x000000, 0.5);
+        ciBg.fillRoundedRect(-115, ciY - 13, 230, 28, 6);
+        ciBg.setAlpha(0);
+
+        const continueIndicator = this.add.text(0, ciY, '▼  click to continue', {
+            fontSize: '15px', fontFamily: 'Arial', fontStyle: 'italic',
+            color: '#FFE135', stroke: '#000000', strokeThickness: 2
         }).setOrigin(0.5).setAlpha(0);
 
-        dc.add([shadow1, shadow2, mainBox, innerHighlight, border, speakerBg, speakerText, text, continueIndicator]);
+        dc.add([
+            outerGlow, shadow1, shadow2,
+            boxBase, mainBox, gradientMid, gradientBottom,
+            innerHighlight, border,
+            leftBar, cTL, cTR, cBL, cBR,
+            speakerBgShadow, speakerBg, speakerHighlight, speakerBorder, speakerText,
+            text, ciBg, continueIndicator
+        ]);
         dc.setDepth(27).setAlpha(0);
         this.tweens.add({ targets: dc, alpha: 1, duration: 400 });
 
@@ -479,10 +688,10 @@ class Scene5 extends Phaser.Scene {
                     this.showDialogueSequence(lines, index + 1, onComplete);
                 }
             });
-        });
+        }, ciBg);
     }
 
-    typewriterText(textObject, fullText, continueIndicator, onContinue) {
+    typewriterText(textObject, fullText, continueIndicator, onContinue, indicatorBg) {
         this.isTyping = true;
         let currentIndex = 0;
         if (this.typewriterEvent) { this.typewriterEvent.remove(); this.typewriterEvent = null; }
@@ -496,7 +705,7 @@ class Scene5 extends Phaser.Scene {
                     this.typewriterEvent.remove();
                     this.typewriterEvent = null;
                     this.isTyping = false;
-                    this.showContinueIndicator(continueIndicator, onContinue);
+                    this.showContinueIndicator(continueIndicator, onContinue, indicatorBg);
                 }
             },
             loop: true
@@ -504,17 +713,22 @@ class Scene5 extends Phaser.Scene {
 
         this.input.once('pointerdown', () => {
             if (this.isTyping) {
-                // Skip typewriter
                 if (this.typewriterEvent) { this.typewriterEvent.remove(); this.typewriterEvent = null; }
                 textObject.setText(fullText);
                 this.isTyping = false;
-                this.showContinueIndicator(continueIndicator, onContinue);
+                this.showContinueIndicator(continueIndicator, onContinue, indicatorBg);
             }
         });
     }
 
-    showContinueIndicator(indicator, onContinue) {
-        this.tweens.add({ targets: indicator, alpha: 1, duration: 400, yoyo: true, repeat: -1 });
+    showContinueIndicator(indicator, onContinue, indicatorBg) {
+        const targets = indicatorBg ? [indicator, indicatorBg] : [indicator];
+        this.tweens.add({ targets, alpha: 1, duration: 300 });
+        // Gentle bounce on the text
+        this.tweens.add({
+            targets: indicator, y: '+=4', duration: 550,
+            yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+        });
         this.input.once('pointerdown', () => {
             this.tweens.killTweensOf(indicator);
             if (onContinue) onContinue();
