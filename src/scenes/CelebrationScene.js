@@ -35,11 +35,11 @@ class CelebrationScene extends Phaser.Scene {
 
         // Grid layout: 3 across, 2 rows
         const cols = 3;
-        const cardW = 195;
-        const cardH = 200;
+        const cardW = 290;
+        const cardH = 295;
         const padX = (width - cols * cardW) / (cols + 1);
-        const startY = 145;
-        const rowGap = cardH + 28;
+        const startY = 120;
+        const rowGap = cardH + 50;
 
         memories.forEach((mem, i) => {
             const col = i % cols;
@@ -156,15 +156,15 @@ class CelebrationScene extends Phaser.Scene {
         this.drawIcon(container, mem.icon, 0, iconY, mem.color);
 
         // Title text
-        const titleText = this.add.text(0, cardH / 2 - 52, mem.title, {
-            fontSize: '17px',
+        const titleText = this.add.text(0, cardH / 2 - 72, mem.title, {
+            fontSize: '22px',
             fontFamily: 'Arial Black',
             color: '#3D1F00'
         }).setOrigin(0.5);
 
         // Sub text
-        const subText = this.add.text(0, cardH / 2 - 28, mem.sub, {
-            fontSize: '11px',
+        const subText = this.add.text(0, cardH / 2 - 38, mem.sub, {
+            fontSize: '15px',
             fontFamily: 'Arial',
             color: '#886655',
             fontStyle: 'italic'
@@ -277,30 +277,30 @@ class CelebrationScene extends Phaser.Scene {
         this.tweens.add({ targets: overlay, fillAlpha: 0.72, duration: 700, ease: 'Power2' });
 
         this.time.delayedCall(500, () => {
-            const msg = this.add.container(width / 2, height / 2 + 30);
+            const msg = this.add.container(width / 2, height / 2 + 20);
             msg.setAlpha(0);
             msg.setScale(0.8);
 
             const bg = this.add.graphics();
             bg.fillStyle(0x000000, 0.2);
-            bg.fillRoundedRect(-238, -108, 476, 224, 24);
+            bg.fillRoundedRect(-295, -141, 590, 282, 28);
             bg.fillStyle(0xFFFFFF, 0.96);
-            bg.fillRoundedRect(-242, -112, 484, 224, 24);
+            bg.fillRoundedRect(-300, -145, 600, 290, 28);
             bg.fillStyle(0xFF88BB, 0.22);
-            bg.fillRoundedRect(-242, -112, 484, 60, 24);
-            bg.fillRect(-242, -112 + 48, 484, 12);
+            bg.fillRoundedRect(-300, -145, 600, 74, 28);
+            bg.fillRect(-300, -145 + 60, 600, 14);
             bg.lineStyle(2.5, 0xFF88BB, 0.8);
-            bg.strokeRoundedRect(-242, -112, 484, 224, 24);
+            bg.strokeRoundedRect(-300, -145, 600, 290, 28);
 
-            const topLine = this.add.text(0, -80, '...and so many more to come', {
-                fontSize: '16px',
+            const topLine = this.add.text(0, -110, '...and so many more to come', {
+                fontSize: '18px',
                 fontFamily: 'Arial',
                 fontStyle: 'italic',
                 color: '#CC4488'
             }).setOrigin(0.5);
 
-            const mainMsg = this.add.text(0, -18, "Can't wait to make\nmore memories with you", {
-                fontSize: '28px',
+            const mainMsg = this.add.text(0, -22, "Can't wait to make\nmore memories with you", {
+                fontSize: '34px',
                 fontFamily: 'Arial Black',
                 color: '#3D1020',
                 align: 'center'
@@ -308,10 +308,10 @@ class CelebrationScene extends Phaser.Scene {
 
             const heartG = this.add.graphics();
             heartG.fillStyle(0xFF4488, 1);
-            this.drawHeartShape(heartG, 0, 74, 20);
+            this.drawHeartShape(heartG, 0, 96, 24);
 
-            const hint = this.add.text(0, 104, 'tap anywhere to close', {
-                fontSize: '13px',
+            const hint = this.add.text(0, 130, 'tap anywhere to close', {
+                fontSize: '14px',
                 fontFamily: 'Arial',
                 fontStyle: 'italic',
                 color: '#993366'
@@ -343,7 +343,7 @@ class CelebrationScene extends Phaser.Scene {
 
             overlay.setInteractive({ useHandCursor: true });
             overlay.once('pointerdown', () => dismiss());
-            msg.setSize(484, 224);
+            msg.setSize(600, 290);
             msg.setInteractive({ useHandCursor: true });
             msg.once('pointerdown', () => dismiss());
 

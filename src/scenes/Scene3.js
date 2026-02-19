@@ -1451,7 +1451,7 @@ class Scene3 extends Phaser.Scene {
 
         this.tweens.add({ targets: dialogueContainer, alpha: 1, duration: 500 });
 
-        const dialogueText = "Bello! All plants are healthy again! Minion learned: plants need water, light, space, and grooming to thrive... but what tiny helpers live in the soil? Minion must investigate!";
+        const dialogueText = "Bello! Plants are saved! Oh! Minion just received mysterious message: 'If you want to save the world, look at what you cannot see.' To the laboratory! QUICKLY!";
         this.typewriterText(text, dialogueText, continueIndicator);
     }
 

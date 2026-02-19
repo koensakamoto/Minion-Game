@@ -495,7 +495,7 @@ class TitleScene extends Phaser.Scene {
         });
 
         // Gentle pulse animation
-        this.tweens.add({
+        this.buttonPulseTween = this.tweens.add({
             targets: buttonContainer,
             scaleX: 1.02,
             scaleY: 1.02,
@@ -530,6 +530,8 @@ class TitleScene extends Phaser.Scene {
 
         // Hover effects
         buttonZone.on('pointerover', () => {
+            if (this.buttonPulseTween) this.buttonPulseTween.stop();
+
             this.tweens.add({
                 targets: buttonContainer,
                 scale: 1.06,
@@ -537,7 +539,6 @@ class TitleScene extends Phaser.Scene {
                 ease: 'Back.easeOut'
             });
 
-            // Brighten button
             buttonMain.clear();
             buttonMain.fillStyle(0xFFE135, 1);
             buttonMain.fillRoundedRect(-165, -40, 330, 80, 14);
@@ -547,10 +548,21 @@ class TitleScene extends Phaser.Scene {
             this.tweens.add({
                 targets: buttonContainer,
                 scale: 1,
-                duration: 200
+                duration: 200,
+                ease: 'Power2.easeOut',
+                onComplete: () => {
+                    this.buttonPulseTween = this.tweens.add({
+                        targets: buttonContainer,
+                        scaleX: 1.02,
+                        scaleY: 1.02,
+                        duration: 1500,
+                        yoyo: true,
+                        repeat: -1,
+                        ease: 'Sine.easeInOut'
+                    });
+                }
             });
 
-            // Restore original color
             buttonMain.clear();
             buttonMain.fillStyle(0xFFD700, 1);
             buttonMain.fillRoundedRect(-165, -40, 330, 80, 14);
@@ -558,20 +570,41 @@ class TitleScene extends Phaser.Scene {
 
         // Click handler
         buttonZone.on('pointerdown', () => {
-            this.createButtonBurst(buttonCenterX, buttonY);
+            buttonZone.disableInteractive();
+            if (this.buttonPulseTween) this.buttonPulseTween.stop();
+            this.tweens.killTweensOf(buttonContainer);
 
+            // Step 1: quick press-down
             this.tweens.add({
                 targets: buttonContainer,
-                scale: 0.85,
-                alpha: 0,
-                duration: 300,
-                ease: 'Back.easeIn'
-            });
+                scale: 0.93,
+                duration: 80,
+                ease: 'Power2.easeIn',
+                onComplete: () => {
+                    // Step 2: bounce back + burst
+                    this.createButtonBurst(buttonCenterX, buttonY);
 
-            this.cameras.main.fadeOut(500, 0, 0, 0);
-
-            this.time.delayedCall(500, () => {
-                this.scene.start('Scene1');
+                    this.tweens.add({
+                        targets: buttonContainer,
+                        scale: 1.08,
+                        duration: 140,
+                        ease: 'Power2.easeOut',
+                        onComplete: () => {
+                            // Step 3: fade out scene
+                            this.cameras.main.fadeOut(600, 0, 0, 0);
+                            this.tweens.add({
+                                targets: buttonContainer,
+                                alpha: 0,
+                                scale: 1.12,
+                                duration: 500,
+                                ease: 'Power2.easeIn'
+                            });
+                            this.time.delayedCall(600, () => {
+                                this.scene.start('Scene1');
+                            });
+                        }
+                    });
+                }
             });
         });
     }

@@ -739,7 +739,7 @@ class Scene5 extends Phaser.Scene {
 
     startOpeningDialogue() {
         const openingLines = [
-            { speaker: 'Minion', text: "Minion sorted trash in polluted forest. Minion restored coral reef. Minion identified microorganisms in lab. Not bad for one day." },
+            { speaker: 'Minion', text: "Minion sorted trash in polluted forest. Minion nursed sick plants back to health. Minion identified microorganisms in lab. Not bad for one day." },
             { speaker: 'Minion', text: "But... who sent Minion on all these missions? Every single one was about protecting the planet." },
             { speaker: 'Minion', text: "And there is an envelope. Right there on the desk. It say... 'To: My Minion'." },
         ];
