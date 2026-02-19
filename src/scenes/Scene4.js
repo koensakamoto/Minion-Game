@@ -790,8 +790,8 @@ class Scene4 extends Phaser.Scene {
         const BM = 0x3A3A42;   // medium dark metal
         const BL = 0x4A4A52;   // lighter dark metal accent
 
-        // aperture / condenser x-center (aligned with body tube center-ish)
-        const npX = ox - 22;
+        // aperture / condenser x-center (aligned with body tube center)
+        const npX = ox - 34;
 
         // ── MIRROR — dark cylinder viewed from the side, sits flush on base ──
         // Looks like a short dark disc/puck: wider than tall, flat top, rounded corners
@@ -816,7 +816,7 @@ class Scene4 extends Phaser.Scene {
 
         // ── STAGE — horizontal platform with clips and focus knob ──────────────
         const stageCX = npX;                     // center on optical axis
-        const stageY = oy - 5;                   // vertical position of stage
+        const stageY = oy - 35;                  // vertical position of stage
         const stageW = 60;                       // stage width
         const stageH = 12;                       // stage thickness
         const stageHoleW = 20;                   // center hole width for light
@@ -942,45 +942,45 @@ class Scene4 extends Phaser.Scene {
 
         g.fillStyle(W, 1);
         g.beginPath();
-        // Start from the left edge of body tube
+        // Start from the left edge of body tube - WIDE CONNECTION
         g.moveTo(tubeLeftEdge, armTopY);       // connect flush to tube edge
-        g.lineTo(tubeLeftEdge + 5, armTopY + 20);  // curve out gradually from top
+        g.lineTo(tubeLeftEdge + 8, armTopY + 45);  // curve out gradually from top
         // Outer curved edge - smooth C-curve with more outward bulge
-        g.lineTo(tubeLeftEdge + 25, armTopY + 60); // curve out more
-        g.lineTo(armCurveOut + 5, armTopY + 120);  // widest point upper
-        g.lineTo(armCurveOut + 8, armTopY + 160);  // widest point (middle)
-        g.lineTo(armCurveOut + 4, armTopY + 200);  // start curving back in
-        g.lineTo(armCurveOut - 8, armTopY + 240);  // curve in sharply
-        g.lineTo(armCurveOut - 20, armTopY + 270); // continue straight down to base
-        g.lineTo(armBaseX + 8, oy + 58);           // connect to fin base left corner
-        g.lineTo(armBaseX, oy + 58);               // inner edge at base
+        g.lineTo(tubeLeftEdge + 28, armTopY + 75); // curve out more
+        g.lineTo(armCurveOut + 5, armTopY + 130);  // widest point upper (skinny section starts)
+        g.lineTo(armCurveOut + 8, armTopY + 170);  // widest point (middle - skinny)
+        g.lineTo(armCurveOut + 4, armTopY + 210);  // start curving back in (skinny)
+        g.lineTo(armCurveOut - 8, armTopY + 250);  // curve in (getting wider)
+        g.lineTo(armCurveOut - 15, armTopY + 270); // wider for base connection
+        g.lineTo(armBaseX + 25, oy + 58);          // connect to fin base - WIDE outer edge
+        g.lineTo(armBaseX, oy + 58);               // inner edge at base - WIDE CONNECTION
         // Inner edge going back up - parallel to outer curve
-        g.lineTo(armCurveOut - 25, armTopY + 265); // inner curve lower
-        g.lineTo(armCurveOut - 13, armTopY + 235); // inner curve lower-middle
-        g.lineTo(armCurveOut - 2, armTopY + 195);  // inner curve middle
-        g.lineTo(armCurveOut + 1, armTopY + 155);  // widest point inner
-        g.lineTo(armCurveOut - 2, armTopY + 115);  // inner curve middle-upper
-        g.lineTo(tubeLeftEdge + 18, armTopY + 65); // curve back in
-        g.lineTo(tubeLeftEdge + 10, armTopY + 25); // transition back to tube
-        g.lineTo(tubeLeftEdge + 10, armTopY);      // connect flush to inner tube edge
+        g.lineTo(armCurveOut - 20, armTopY + 268); // inner curve lower - wider base
+        g.lineTo(armCurveOut - 13, armTopY + 245); // transition from wide to skinny
+        g.lineTo(armCurveOut - 2, armTopY + 205);  // inner curve middle (skinny)
+        g.lineTo(armCurveOut + 1, armTopY + 165);  // widest point inner (skinny)
+        g.lineTo(armCurveOut - 2, armTopY + 125);  // inner curve middle-upper (skinny)
+        g.lineTo(tubeLeftEdge + 21, armTopY + 72); // curve back in
+        g.lineTo(tubeLeftEdge + 28, armTopY + 50); // transition back to tube - WIDE connection
+        g.lineTo(tubeLeftEdge + 28, armTopY);      // connect flush to inner tube edge - WIDE connection
         g.closePath();
         g.fillPath();
 
         // Highlight
         g.fillStyle(WL, 0.25);
         g.beginPath();
-        g.moveTo(tubeLeftEdge + 8, armTopY + 5);
-        g.lineTo(tubeLeftEdge + 20, armTopY + 55);
-        g.lineTo(armCurveOut + 3, armTopY + 115);
-        g.lineTo(armCurveOut + 6, armTopY + 155);
-        g.lineTo(armCurveOut + 2, armTopY + 195);
-        g.lineTo(armCurveOut - 10, armTopY + 238);
-        g.lineTo(armCurveOut - 22, armTopY + 268);
-        g.lineTo(armCurveOut - 23, armTopY + 263);
-        g.lineTo(armCurveOut - 11, armTopY + 233);
-        g.lineTo(armCurveOut - 1, armTopY + 190);
-        g.lineTo(armCurveOut - 1, armTopY + 110);
-        g.lineTo(tubeLeftEdge + 15, armTopY + 62);
+        g.moveTo(tubeLeftEdge + 10, armTopY + 5);
+        g.lineTo(tubeLeftEdge + 23, armTopY + 68);
+        g.lineTo(armCurveOut + 3, armTopY + 125);
+        g.lineTo(armCurveOut + 6, armTopY + 165);
+        g.lineTo(armCurveOut + 2, armTopY + 205);
+        g.lineTo(armCurveOut - 10, armTopY + 248);
+        g.lineTo(armCurveOut - 17, armTopY + 268);
+        g.lineTo(armCurveOut - 18, armTopY + 266);
+        g.lineTo(armCurveOut - 11, armTopY + 243);
+        g.lineTo(armCurveOut - 1, armTopY + 200);
+        g.lineTo(armCurveOut - 1, armTopY + 120);
+        g.lineTo(tubeLeftEdge + 18, armTopY + 69);
         g.closePath();
         g.fillPath();
 
@@ -988,14 +988,14 @@ class Scene4 extends Phaser.Scene {
         g.lineStyle(1.5, WD, 0.65);
         g.beginPath();
         g.moveTo(tubeLeftEdge, armTopY);
-        g.lineTo(tubeLeftEdge + 5, armTopY + 20);
-        g.lineTo(tubeLeftEdge + 25, armTopY + 60);
-        g.lineTo(armCurveOut + 5, armTopY + 120);
-        g.lineTo(armCurveOut + 8, armTopY + 160);
-        g.lineTo(armCurveOut + 4, armTopY + 200);
-        g.lineTo(armCurveOut - 8, armTopY + 240);
-        g.lineTo(armCurveOut - 20, armTopY + 270);
-        g.lineTo(armBaseX + 8, oy + 58);
+        g.lineTo(tubeLeftEdge + 8, armTopY + 45);
+        g.lineTo(tubeLeftEdge + 28, armTopY + 75);
+        g.lineTo(armCurveOut + 5, armTopY + 130);
+        g.lineTo(armCurveOut + 8, armTopY + 170);
+        g.lineTo(armCurveOut + 4, armTopY + 210);
+        g.lineTo(armCurveOut - 8, armTopY + 250);
+        g.lineTo(armCurveOut - 15, armTopY + 270);
+        g.lineTo(armBaseX + 25, oy + 58);
         g.strokePath();
 
         // ── SHARK FIN / INCLINATION BRACE ─────────────────────────────────────
