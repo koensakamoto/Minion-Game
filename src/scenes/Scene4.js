@@ -410,8 +410,8 @@ class Scene4 extends Phaser.Scene {
             { x: 1460, y: 748, agar: 0xAA2828, agarDark: 0x771818, colonyColor: 0xE8B800, colonyAlpha: 1.0, colonies: 'staph'   },
         ];
         dishPositions.forEach(d => {
-            const rw = 44;   // half-width (reduced for smaller dishes)
-            const rh = 25;   // half-height — rounder for realism (reduced)
+            const rw = 38;   // half-width (reduced for smaller dishes)
+            const rh = 22;   // half-height — rounder for realism (reduced)
             const cx = d.x, cy = d.y;
 
             // ── 1. Soft drop shadow ──────────────────────────────────────────
@@ -434,88 +434,211 @@ class Scene4 extends Phaser.Scene {
             g.fillStyle(0xCCCCCC, 0.5);
             g.fillEllipse(cx, cy, rw * 2 + 3, rh * 2 + 3);
 
-            // ── 5. Agar surface ──────────────────────────────────────────────
-            g.fillStyle(d.agar, 1);
+            // ── 5. Agar surface (translucent jelly-like appearance) ───────────
+            g.fillStyle(d.agar, 0.35);  // Translucent like tinted glass
             g.fillEllipse(cx, cy, rw * 2, rh * 2);
 
-            // ── 6. Agar meniscus — dark ring at edge where gel meets glass ───
-            g.lineStyle(4, d.agarDark, 0.55);
+            // ── 6. Agar meniscus — subtle ring at edge where gel meets glass ─
+            g.lineStyle(3, d.agarDark, 0.45);
             g.strokeEllipse(cx, cy, rw * 2 - 2, rh * 2 - 2);
-            g.lineStyle(2, d.agarDark, 0.3);
+            g.lineStyle(1.5, d.agarDark, 0.25);
             g.strokeEllipse(cx, cy, rw * 2 - 6, rh * 2 - 6);
+
+            // Add subtle shine to show gel-like surface
+            g.lineStyle(1, 0xFFFFFF, 0.15);
+            g.strokeEllipse(cx - 2, cy - 1, rw * 2 - 8, rh * 2 - 8);
+
+            // ── 6.5. Quadrant streaking pattern (standard lab technique) ─────
+            // Streaks are lighter/fainter versions of colony color
+            const streakColor = d.colonyColor;
+            const streakAlpha = d.colonyAlpha * 0.4;
+
+            // Quadrant 1: Dense initial inoculation streak (top)
+            g.lineStyle(1.8, streakColor, streakAlpha);
+            g.beginPath();
+            g.moveTo(cx - rw * 0.8, cy - rh * 0.6);
+            g.lineTo(cx - rw * 0.5, cy - rh * 0.7);
+            g.lineTo(cx - rw * 0.2, cy - rh * 0.6);
+            g.lineTo(cx + rw * 0.1, cy - rh * 0.7);
+            g.lineTo(cx + rw * 0.4, cy - rh * 0.6);
+            g.lineTo(cx + rw * 0.7, cy - rh * 0.65);
+            g.strokePath();
+
+            // Quadrant 2: Medium density (right side)
+            g.lineStyle(1.5, streakColor, streakAlpha * 0.85);
+            g.beginPath();
+            g.moveTo(cx + rw * 0.6, cy - rh * 0.4);
+            g.lineTo(cx + rw * 0.7, cy - rh * 0.1);
+            g.lineTo(cx + rw * 0.65, cy + rh * 0.2);
+            g.lineTo(cx + rw * 0.75, cy + rh * 0.4);
+            g.strokePath();
+
+            // Quadrant 3: Lower density (bottom)
+            g.lineStyle(1.2, streakColor, streakAlpha * 0.7);
+            g.beginPath();
+            g.moveTo(cx + rw * 0.5, cy + rh * 0.5);
+            g.lineTo(cx + rw * 0.2, cy + rh * 0.6);
+            g.lineTo(cx - rw * 0.1, cy + rh * 0.55);
+            g.lineTo(cx - rw * 0.4, cy + rh * 0.65);
+            g.strokePath();
+
+            // Quadrant 4: Lightest density (left side - most diluted)
+            g.lineStyle(1.0, streakColor, streakAlpha * 0.6);
+            g.beginPath();
+            g.moveTo(cx - rw * 0.6, cy + rh * 0.3);
+            g.lineTo(cx - rw * 0.7, cy + rh * 0.05);
+            g.lineTo(cx - rw * 0.65, cy - rh * 0.25);
+            g.strokePath();
 
             // ── 7. Bacterial colonies ────────────────────────────────────────
             g.fillStyle(d.colonyColor, d.colonyAlpha);
 
             if (d.colonies === 'ecoli') {
-                // E. coli — many small, distinct circular colonies scattered across plate
-                const pts = [[-28,-8],[20,-14],[-6,-18],[32,4],[14,16],[-22,12],[4,4],
-                             [-14,-2],[26,-6],[-34,2],[8,-10],[22,10],[-18,18],[0,-22]];
-                pts.forEach(([ox, oy]) => {
-                    g.fillCircle(cx + ox * 0.88, cy + oy * 0.72, 3.5);
-                    // Slight shadow edge on each colony for 3D look
-                    g.fillStyle(d.agarDark, 0.25);
-                    g.fillCircle(cx + ox * 0.88 + 1, cy + oy * 0.72 + 1, 3.5);
-                    g.fillStyle(d.colonyColor, d.colonyAlpha);
+                // E. coli — irregular clusters of tiny dots (realistic colony morphology)
+                const clusterCenters = [[-28,-8],[20,-14],[-6,-18],[32,4],[14,16],[-22,12],
+                                        [-14,-2],[26,-6],[-34,2],[8,-10],[22,10],[-18,18]];
+                clusterCenters.forEach(([ox, oy]) => {
+                    const clx = cx + ox * 0.88;
+                    const cly = cy + oy * 0.72;
+
+                    // Each "colony" is actually a cluster of tiny individual bacteria dots
+                    const numDots = 8 + Math.floor(Math.random() * 6);
+                    for (let i = 0; i < numDots; i++) {
+                        const dotX = clx + (Math.random() - 0.5) * 5;
+                        const dotY = cly + (Math.random() - 0.5) * 3.5;
+                        const dotSize = 0.6 + Math.random() * 0.8;
+                        g.fillStyle(d.colonyColor, d.colonyAlpha - Math.random() * 0.15);
+                        g.fillCircle(dotX, dotY, dotSize);
+                    }
                 });
             } else if (d.colonies === 'lacto') {
-                // Lactobacillus — tiny punctate colonies, very small and dense
-                const pts = [[-30,-6],[24,-12],[-8,-20],[34,2],[16,14],[-24,10],[2,6],
-                             [-16,0],[28,-8],[-36,4],[10,-12],[20,12],[-10,20],[-2,-16],
-                             [38,-2],[12,4],[-28,16],[6,-4],[30,8],[-18,-14]];
-                pts.forEach(([ox, oy]) => g.fillCircle(cx + ox * 0.88, cy + oy * 0.72, 2));
+                // Lactobacillus — tiny irregular clusters, very small and dense
+                const clusterCenters = [[-30,-6],[24,-12],[-8,-20],[34,2],[16,14],[-24,10],
+                                        [-16,0],[28,-8],[-36,4],[10,-12],[20,12],[-10,20]];
+                clusterCenters.forEach(([ox, oy]) => {
+                    const clx = cx + ox * 0.88;
+                    const cly = cy + oy * 0.72;
+
+                    // Tiny clustered dots for lactobacillus
+                    const numDots = 5 + Math.floor(Math.random() * 4);
+                    for (let i = 0; i < numDots; i++) {
+                        const dotX = clx + (Math.random() - 0.5) * 3;
+                        const dotY = cly + (Math.random() - 0.5) * 2.2;
+                        const dotSize = 0.4 + Math.random() * 0.5;
+                        g.fillStyle(d.colonyColor, d.colonyAlpha - Math.random() * 0.1);
+                        g.fillCircle(dotX, dotY, dotSize);
+                    }
+                });
             } else if (d.colonies === 'salmon') {
-                // Salmonella on XLD — pink colonies with jet-black H2S centers
-                const pts = [[-24,-6],[18,-14],[0,-4],[28,6],[10,18],[-18,14],[-8,-16],[22,-2]];
-                pts.forEach(([ox, oy]) => {
-                    // Pink colony body
-                    g.fillStyle(0xFFCCCC, 0.95);
-                    g.fillCircle(cx + ox * 0.88, cy + oy * 0.72, 5);
+                // Salmonella on XLD — pink irregular clusters with jet-black H2S centers
+                const clusterCenters = [[-24,-6],[18,-14],[0,-4],[28,6],[10,18],[-18,14],[-8,-16],[22,-2]];
+                clusterCenters.forEach(([ox, oy]) => {
+                    const clx = cx + ox * 0.88;
+                    const cly = cy + oy * 0.72;
+
+                    // Pink colony cluster
+                    const numDots = 10 + Math.floor(Math.random() * 6);
+                    for (let i = 0; i < numDots; i++) {
+                        const dotX = clx + (Math.random() - 0.5) * 6;
+                        const dotY = cly + (Math.random() - 0.5) * 4.5;
+                        const dotSize = 0.7 + Math.random() * 0.9;
+                        g.fillStyle(0xFFCCCC, 0.9 - Math.random() * 0.1);
+                        g.fillCircle(dotX, dotY, dotSize);
+                    }
+
                     // Black H2S precipitate center (characteristic of Salmonella)
-                    g.fillStyle(0x111111, 0.9);
-                    g.fillCircle(cx + ox * 0.88, cy + oy * 0.72, 2.2);
+                    const numBlackDots = 4 + Math.floor(Math.random() * 3);
+                    for (let i = 0; i < numBlackDots; i++) {
+                        const dotX = clx + (Math.random() - 0.5) * 2.5;
+                        const dotY = cly + (Math.random() - 0.5) * 1.8;
+                        const dotSize = 0.5 + Math.random() * 0.6;
+                        g.fillStyle(0x111111, 0.9);
+                        g.fillCircle(dotX, dotY, dotSize);
+                    }
                     g.fillStyle(d.colonyColor, d.colonyAlpha);
                 });
             } else if (d.colonies === 'penici') {
-                // Penicillium — large central mold colony, blue-green powdery center, white margin
-                // White outer margin (mycelium)
-                g.fillStyle(0xF5F0E0, 0.9);
-                g.fillEllipse(cx, cy, rw * 1.3, rh * 1.3);
-                // Blue-green conidial zone
-                g.fillStyle(0x3A7A80, 0.85);
-                g.fillEllipse(cx, cy, rw * 1.0, rh * 1.0);
-                // Darker blue-green center (sporulating mass)
-                g.fillStyle(0x1A5055, 1.0);
-                g.fillEllipse(cx, cy, rw * 0.6, rh * 0.6);
-                // Powdery texture dots
-                g.fillStyle(0x5AACB2, 0.6);
-                for (let i = 0; i < 14; i++) {
-                    const a = (i / 14) * Math.PI * 2;
-                    g.fillCircle(cx + Math.cos(a) * 22 * 0.88, cy + Math.sin(a) * 22 * 0.72, 3);
+                // Penicillium — fuzzy irregular mold colony with powdery spore clusters
+
+                // White outer margin (mycelium) - irregular fuzzy edge, kept within dish
+                const outerDots = 35 + Math.floor(Math.random() * 15);
+                for (let i = 0; i < outerDots; i++) {
+                    const a = (i / outerDots) * Math.PI * 2;
+                    const radiusVar = 0.7 + Math.random() * 0.25;  // Reduced to stay within bounds
+                    const px = cx + Math.cos(a) * rw * 0.95 * radiusVar;  // Reduced multiplier
+                    const py = cy + Math.sin(a) * rh * 0.95 * radiusVar;
+                    const dotSize = 1.2 + Math.random() * 1.5;
+                    g.fillStyle(0xF5F0E0, 0.8 - Math.random() * 0.2);
+                    g.fillCircle(px, py, dotSize);
                 }
-                // Radial growth lines (hyphae direction)
-                g.lineStyle(1, 0x2A6065, 0.4);
-                for (let i = 0; i < 12; i++) {
-                    const a = (i / 12) * Math.PI * 2;
+
+                // Blue-green conidial zone - irregular clusters
+                const midDots = 45 + Math.floor(Math.random() * 20);
+                for (let i = 0; i < midDots; i++) {
+                    const a = (Math.random()) * Math.PI * 2;
+                    const r = Math.random() * rw * 0.9;
+                    const px = cx + Math.cos(a) * r * 0.88;
+                    const py = cy + Math.sin(a) * r * 0.72;
+                    const dotSize = 0.8 + Math.random() * 1.8;
+                    g.fillStyle(0x3A7A80, 0.75 - Math.random() * 0.2);
+                    g.fillCircle(px, py, dotSize);
+                }
+
+                // Darker blue-green center (dense sporulating mass)
+                const centerDots = 30 + Math.floor(Math.random() * 15);
+                for (let i = 0; i < centerDots; i++) {
+                    const a = (Math.random()) * Math.PI * 2;
+                    const r = Math.random() * rw * 0.5;
+                    const px = cx + Math.cos(a) * r * 0.88;
+                    const py = cy + Math.sin(a) * r * 0.72;
+                    const dotSize = 0.6 + Math.random() * 1.2;
+                    g.fillStyle(0x1A5055, 0.9 - Math.random() * 0.15);
+                    g.fillCircle(px, py, dotSize);
+                }
+
+                // Radial growth lines (hyphae extending outward)
+                g.lineStyle(0.8, 0x2A6065, 0.35);
+                for (let i = 0; i < 16; i++) {
+                    const a = (i / 16) * Math.PI * 2 + Math.random() * 0.2;
+                    const innerR = 8 + Math.random() * 4;
+                    const outerR = 24 + Math.random() * 6;  // Reduced to stay within bounds
                     g.beginPath();
-                    g.moveTo(cx + Math.cos(a) * 8 * 0.88,  cy + Math.sin(a) * 8 * 0.72);
-                    g.lineTo(cx + Math.cos(a) * 32 * 0.88, cy + Math.sin(a) * 32 * 0.72);
+                    g.moveTo(cx + Math.cos(a) * innerR * 0.88, cy + Math.sin(a) * innerR * 0.72);
+                    g.lineTo(cx + Math.cos(a) * outerR * 0.88, cy + Math.sin(a) * outerR * 0.72);
                     g.strokePath();
                 }
             } else if (d.colonies === 'staph') {
-                // S. aureus on blood agar — golden glistening colonies + beta-hemolysis clearing halos
-                const pts = [[-24,-8],[20,-12],[0,-2],[26,8],[8,18],[-18,12],[36,-4],[-8,-18]];
-                pts.forEach(([ox, oy]) => {
-                    const bx = cx + ox * 0.88, by = cy + oy * 0.72;
-                    // Hemolysis halo (clearing zone in blood agar — lighter red)
-                    g.fillStyle(0xCC5555, 0.6);
-                    g.fillCircle(bx, by, 9);
-                    // Golden colony
-                    g.fillStyle(0xE8B800, 1.0);
-                    g.fillCircle(bx, by, 5);
-                    // Specular shine on colony
-                    g.fillStyle(0xFFEE66, 0.8);
-                    g.fillCircle(bx - 1.5, by - 1.5, 2);
+                // S. aureus on blood agar — golden irregular clusters + beta-hemolysis clearing halos
+                const clusterCenters = [[-24,-8],[20,-12],[0,-2],[26,8],[8,18],[-18,12],[36,-4],[-8,-18]];
+                clusterCenters.forEach(([ox, oy]) => {
+                    const clx = cx + ox * 0.88;
+                    const cly = cy + oy * 0.72;
+
+                    // Hemolysis halo (clearing zone in blood agar — lighter red, larger than colony)
+                    const haloNumDots = 15 + Math.floor(Math.random() * 8);
+                    for (let i = 0; i < haloNumDots; i++) {
+                        const dotX = clx + (Math.random() - 0.5) * 12;
+                        const dotY = cly + (Math.random() - 0.5) * 8.5;
+                        const dotSize = 1.0 + Math.random() * 1.2;
+                        g.fillStyle(0xCC5555, 0.5 - Math.random() * 0.15);
+                        g.fillCircle(dotX, dotY, dotSize);
+                    }
+
+                    // Golden colony cluster (characteristic "grape-like" clusters)
+                    const numDots = 12 + Math.floor(Math.random() * 7);
+                    for (let i = 0; i < numDots; i++) {
+                        const dotX = clx + (Math.random() - 0.5) * 6.5;
+                        const dotY = cly + (Math.random() - 0.5) * 4.5;
+                        const dotSize = 0.8 + Math.random() * 1.0;
+                        g.fillStyle(0xE8B800, 0.95 - Math.random() * 0.1);
+                        g.fillCircle(dotX, dotY, dotSize);
+
+                        // Add specular shine to some dots
+                        if (Math.random() > 0.6) {
+                            g.fillStyle(0xFFEE66, 0.7);
+                            g.fillCircle(dotX - 0.3, dotY - 0.3, dotSize * 0.4);
+                        }
+                    }
                 });
             }
 
@@ -748,7 +871,7 @@ class Scene4 extends Phaser.Scene {
     // ─── MICROSCOPE ──────────────────────────────────────────────────────────
 
     createMicroscope() {
-        const mx = 700;
+        const mx = 750;
         const my = 700;
         this.microscopeContainer = this.add.container(mx, my);
 
@@ -1451,14 +1574,43 @@ class Scene4 extends Phaser.Scene {
     createDishSelector(panelCenterX, dishY) {
         const spacing    = 100;
         const startX     = panelCenterX - spacing * 2;
-        const agarColors = [0xFFEEDD, 0xDDEEFF, 0xEEFFDD, 0xFFDDEE, 0xDDDDFF];
         const dishLabels = ['E. coli', 'Lacto.', 'Salm.', 'Penic.', 'Staph.'];
+
+        // Define realistic organism characteristics based on microbiology
+        const organisms = [
+            {
+                // E. coli - greyish-white, smooth, opaque colonies
+                agarColor: 0xFFE8D8, colonyColor: 0xE8DDD0,
+                colonySize: 1.8, opacity: 0.9, sheen: true
+            },
+            {
+                // Lactobacillus - white/cream, small colonies
+                agarColor: 0xF5F0E8, colonyColor: 0xF8F5F0,
+                colonySize: 1.3, opacity: 0.85, sheen: false
+            },
+            {
+                // Salmonella - pink/red with some black centers on XLD agar
+                agarColor: 0xFFD8D8, colonyColor: 0xFF9999,
+                colonySize: 1.6, opacity: 0.88, blackCenter: true
+            },
+            {
+                // Penicillium - blue-green fuzzy mold
+                agarColor: 0xE8F5E8, colonyColor: 0x6B9B7B,
+                colonySize: 2.5, opacity: 0.75, fuzzy: true
+            },
+            {
+                // Staphylococcus aureus - golden yellow, smooth, shiny
+                agarColor: 0xFFF5E8, colonyColor: 0xFFCC66,
+                colonySize: 2.0, opacity: 0.92, shiny: true
+            }
+        ];
 
         this.dishButtons = [];
 
         this.organisms.forEach((_org, i) => {
             const bx = startX + i * spacing;
             const dc = this.add.container(bx, dishY);
+            const orgData = organisms[i];
 
             const dishBg = this.add.graphics();
             dishBg.fillStyle(0x1A1A2E, 1);
@@ -1467,8 +1619,74 @@ class Scene4 extends Phaser.Scene {
             dishBg.strokeCircle(0, 0, 36);
 
             const agar = this.add.graphics();
-            agar.fillStyle(agarColors[i], 0.75);
+
+            // Translucent agar base (jelly-like appearance)
+            agar.fillStyle(orgData.agarColor, 0.4);
             agar.fillCircle(0, 0, 26);
+
+            // Add subtle gradient rim for depth (like real agar)
+            agar.lineStyle(1.5, orgData.agarColor, 0.6);
+            agar.strokeCircle(0, 0, 26);
+            agar.lineStyle(0.5, 0xFFFFFF, 0.2);
+            agar.strokeCircle(0, 0, 25);
+
+            // QUADRANT STREAKING PATTERN (standard microbiology technique)
+            // Quadrant 1: Dense initial streak
+            agar.lineStyle(1.2, orgData.colonyColor, 0.5);
+            agar.beginPath();
+            agar.moveTo(-20, -18);
+            agar.lineTo(-12, -20);
+            agar.lineTo(-4, -18);
+            agar.lineTo(4, -20);
+            agar.lineTo(12, -18);
+            agar.strokePath();
+
+            // Quadrant 2: Medium density
+            agar.lineStyle(1.0, orgData.colonyColor, 0.4);
+            agar.beginPath();
+            agar.moveTo(15, -12);
+            agar.lineTo(20, -6);
+            agar.lineTo(18, 2);
+            agar.lineTo(22, 8);
+            agar.strokePath();
+
+            // Quadrant 3: Lower density
+            agar.lineStyle(0.8, orgData.colonyColor, 0.35);
+            agar.beginPath();
+            agar.moveTo(12, 14);
+            agar.lineTo(6, 18);
+            agar.lineTo(-2, 16);
+            agar.lineTo(-8, 20);
+            agar.strokePath();
+
+            // Quadrant 4: Isolated colonies (most diluted)
+            agar.lineStyle(0.6, orgData.colonyColor, 0.3);
+            agar.beginPath();
+            agar.moveTo(-14, 12);
+            agar.lineTo(-18, 6);
+            agar.lineTo(-16, -2);
+            agar.strokePath();
+
+            // Draw discrete colonies along streaks
+            // Quadrant 1: Many colonies
+            this.drawColonies(agar, orgData, [
+                [-18, -16], [-10, -18], [-2, -16], [6, -18], [10, -16]
+            ]);
+
+            // Quadrant 2: Fewer colonies
+            this.drawColonies(agar, orgData, [
+                [18, -10], [20, -2], [19, 4], [21, 10]
+            ]);
+
+            // Quadrant 3: Even fewer
+            this.drawColonies(agar, orgData, [
+                [10, 16], [2, 18], [-6, 18]
+            ]);
+
+            // Quadrant 4: Isolated individual colonies (ideal for picking)
+            this.drawColonies(agar, orgData, [
+                [-16, 10], [-18, 2], [-15, -4]
+            ]);
 
             const numLabel = this.add.text(0, 46, dishLabels[i], {
                 fontSize: '12px', fontFamily: 'Arial Black',
@@ -1488,6 +1706,42 @@ class Scene4 extends Phaser.Scene {
         });
 
         this.highlightDish(0);
+    }
+
+    // Helper method to draw realistic bacterial/fungal colonies
+    drawColonies(graphics, orgData, positions) {
+        positions.forEach(([x, y]) => {
+            const size = orgData.colonySize;
+
+            if (orgData.fuzzy) {
+                // Penicillium - fuzzy mold appearance
+                graphics.fillStyle(orgData.colonyColor, orgData.opacity);
+                graphics.fillCircle(x, y, size);
+                // Add fuzzy edges
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    const fx = x + Math.cos(angle) * size * 0.8;
+                    const fy = y + Math.sin(angle) * size * 0.8;
+                    graphics.fillCircle(fx, fy, size * 0.3);
+                }
+            } else if (orgData.blackCenter) {
+                // Salmonella - pink with black center
+                graphics.fillStyle(orgData.colonyColor, orgData.opacity);
+                graphics.fillCircle(x, y, size);
+                graphics.fillStyle(0x000000, 0.7);
+                graphics.fillCircle(x, y, size * 0.4);
+            } else {
+                // Standard smooth colony (E. coli, Staph, Lacto)
+                graphics.fillStyle(orgData.colonyColor, orgData.opacity);
+                graphics.fillCircle(x, y, size);
+
+                // Add sheen/shine for metallic or shiny colonies
+                if (orgData.sheen || orgData.shiny) {
+                    graphics.fillStyle(0xFFFFFF, 0.3);
+                    graphics.fillCircle(x - size * 0.3, y - size * 0.3, size * 0.4);
+                }
+            }
+        });
     }
 
     highlightDish(index) {
@@ -1774,7 +2028,7 @@ class Scene4 extends Phaser.Scene {
         const quoteText = this.add.text(-305, -46, `Minion: "${org.minionQuote}"`, {
             fontSize: '19px', fontFamily: 'Arial',
             color: '#FFFFFF', align: 'left',
-            wordWrap: { width: 670 }
+            wordWrap: { width: 640 }
         }).setOrigin(0, 0);
 
         const factText = this.add.text(0, 56, org.fact, {
@@ -1836,8 +2090,15 @@ class Scene4 extends Phaser.Scene {
 
         // Cork texture dots (adjusted for smaller board)
         for (let i = 0; i < 40; i++) {
-            const tx = cx - bw / 2 + (i % 8) * 36 + Phaser.Math.Between(-6, 6);
-            const ty = cy - bh / 2 + Math.floor(i / 8) * 46 + Phaser.Math.Between(-7, 7);
+            const baseX = cx - bw / 2 + (i % 8) * 36;
+            const baseY = cy - bh / 2 + Math.floor(i / 8) * 46;
+            const offsetX = Phaser.Math.Between(-6, 6);
+            const offsetY = Phaser.Math.Between(-7, 7);
+
+            // Clamp positions to stay within cork surface bounds
+            const tx = Phaser.Math.Clamp(baseX + offsetX, cx - bw / 2 + 6, cx + bw / 2 - 6);
+            const ty = Phaser.Math.Clamp(baseY + offsetY, cy - bh / 2 + 6, cy + bh / 2 - 6);
+
             g.fillStyle(0xB07838, Phaser.Math.FloatBetween(0.2, 0.45));
             g.fillCircle(tx, ty, Phaser.Math.Between(3, 6));
         }

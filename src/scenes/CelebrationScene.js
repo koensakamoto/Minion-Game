@@ -4,51 +4,23 @@ class CelebrationScene extends Phaser.Scene {
         super({ key: 'CelebrationScene' });
     }
 
+    preload() {
+        // Load the photobooth picture
+        this.load.image('photobooth', 'assets/images/photobooth.jpg');
+    }
+
     create() {
         const { width, height } = this.cameras.main;
 
         this.createBackground(width, height);
         this.createFloatingPetals(width, height);
 
-        // Title fades in first
-        const title = this.add.text(width / 2, 52, 'OUR STORY SO FAR...', {
-            fontSize: '30px',
-            fontFamily: 'Arial Black',
-            color: '#FFFFFF',
-            stroke: '#B03060',
-            strokeThickness: 6
-        }).setOrigin(0.5).setAlpha(0);
-        this.tweens.add({ targets: title, alpha: 1, duration: 900, ease: 'Power2' });
+        // Show photobooth picture immediately
+        this.time.delayedCall(500, () => this.showPhotoboothCard(width, height));
 
-        const memories = [
-            { icon: 'wave',     title: 'First Hello',       sub: 'The very beginning',       color: 0xFFB3C6 },
-            { icon: 'laugh',    title: 'First Laugh',        sub: 'You have the best laugh',  color: 0xFFD580 },
-            { icon: 'film',     title: 'Movie Night',        sub: 'Too many to count',         color: 0xB5EAEA },
-            { icon: 'walk',     title: 'That One Walk',      sub: 'Let\'s keep walking',       color: 0xC8F7C5 },
-            { icon: 'stars',    title: 'Late Night Talks',   sub: 'Lost track of time',        color: 0xD5AEFF },
-            { icon: 'heart',    title: 'Every Small Thing',  sub: 'That made me fall for you', color: 0xFFAFCC },
-        ];
-
-        // Final message after all cards
-        const finalDelay = 500 + memories.length * 420 + 800;
+        // Final message after photobooth
+        const finalDelay = 2500;
         this.time.delayedCall(finalDelay, () => this.showFinalMessage(width, height));
-
-        // Grid layout: 3 across, 2 rows
-        const cols = 3;
-        const cardW = 290;
-        const cardH = 295;
-        const padX = (width - cols * cardW) / (cols + 1);
-        const startY = 120;
-        const rowGap = cardH + 50;
-
-        memories.forEach((mem, i) => {
-            const col = i % cols;
-            const row = Math.floor(i / cols);
-            const cx = padX + col * (cardW + padX) + cardW / 2;
-            const cy = startY + row * rowGap + cardH / 2;
-            const delay = 500 + i * 420;
-            this.spawnCard(cx, cy, cardW, cardH, mem, delay);
-        });
 
     }
 
@@ -79,21 +51,6 @@ class CelebrationScene extends Phaser.Scene {
             g.fillStyle((r << 16) | (gv << 8) | b, 1);
             g.fillRect(0, i * bandH, width, bandH + 1);
         }
-
-        // Decorative title banner
-        const bw = 520;
-        const bh = 58;
-        const bx = width / 2 - bw / 2;
-        const by = 22;
-        const bg = this.add.graphics();
-        bg.fillStyle(0x000000, 0.12);
-        bg.fillRoundedRect(bx + 4, by + 4, bw, bh, 14);
-        bg.fillStyle(0xCC2266, 0.82);
-        bg.fillRoundedRect(bx, by, bw, bh, 14);
-        bg.fillStyle(0xFF88BB, 0.28);
-        bg.fillRoundedRect(bx + 6, by + 5, bw - 12, bh / 2 - 2, 8);
-        bg.lineStyle(2.5, 0xFF44AA, 0.9);
-        bg.strokeRoundedRect(bx, by, bw, bh, 14);
     }
 
     createFloatingPetals(width, height) {
@@ -200,6 +157,193 @@ class CelebrationScene extends Phaser.Scene {
         });
     }
 
+    showPhotoboothCard(width, height) {
+        const container = this.add.container(width / 2, height / 2);
+        container.setAlpha(0);
+        container.setScale(0.7);
+
+        // Large polaroid-style card
+        const cardW = 600;
+        const cardH = 540;  // Reduced height since no text below
+        const photoW = 520;
+        const photoH = 390; // 4:3 aspect ratio
+
+        const g = this.add.graphics();
+
+        // Drop shadow
+        g.fillStyle(0x000000, 0.22);
+        g.fillRoundedRect(-cardW/2 + 8, -cardH/2 + 8, cardW, cardH, 16);
+
+        // White polaroid card
+        g.fillStyle(0xFFFFFF, 0.98);
+        g.fillRoundedRect(-cardW/2, -cardH/2, cardW, cardH, 16);
+
+        // Photo frame area (top section)
+        const photoY = -cardH/2 + 60;
+        g.fillStyle(0xF8F8F8, 1);
+        g.fillRoundedRect(-photoW/2 - 10, photoY - 10, photoW + 20, photoH + 20, 10);
+
+        // Inner photo border
+        g.lineStyle(1.5, 0xDDDDDD, 0.7);
+        g.strokeRoundedRect(-photoW/2 - 5, photoY - 5, photoW + 10, photoH + 10, 8);
+
+        // Outer card border
+        g.lineStyle(2, 0xDDCCCC, 0.8);
+        g.strokeRoundedRect(-cardW/2, -cardH/2, cardW, cardH, 16);
+
+        container.add(g);
+
+        // Load and display the photobooth image
+        const photo = this.add.image(0, photoY + photoH/2, 'photobooth');
+
+        // Scale photo to fit frame (maintain aspect ratio)
+        const scaleX = photoW / photo.width;
+        const scaleY = photoH / photo.height;
+        const scale = Math.min(scaleX, scaleY);
+        photo.setScale(scale);
+
+        // Clip photo to frame
+        const photoMask = this.add.graphics();
+        photoMask.fillStyle(0xFFFFFF, 1);
+        photoMask.fillRoundedRect(-photoW/2, photoY, photoW, photoH, 6);
+        const mask = photoMask.createGeometryMask();
+        photo.setMask(mask);
+
+        container.add([photoMask, photo]);
+
+        // ── WASHI TAPE AT CORNERS ────────────────────────────────────────
+        const washiColors = [
+            { base: 0xFFB3D9, pattern: 0xFFCCE5 },  // Pink
+            { base: 0xFFD4B3, pattern: 0xFFE8CC },  // Peach
+        ];
+
+        const tapeW = 100;
+        const tapeH = 35;
+
+        // Top-left washi tape
+        const tlWashi = this.add.graphics();
+        const tlColor = washiColors[0];
+
+        tlWashi.fillStyle(tlColor.base, 0.88);
+        tlWashi.fillRect(-tapeW/2, -tapeH/2, tapeW, tapeH);
+        // Pattern stripes
+        tlWashi.fillStyle(tlColor.pattern, 0.65);
+        for (let i = 0; i < 4; i++) {
+            tlWashi.fillRect(-tapeW/2 + i * 24, -tapeH/2, 12, tapeH);
+        }
+        // Add subtle edge shadow
+        tlWashi.fillStyle(0x000000, 0.1);
+        tlWashi.fillRect(-tapeW/2, tapeH/2 - 2, tapeW, 2);
+
+        tlWashi.setAngle(-40);
+        tlWashi.setPosition(-photoW/2 + 30, photoY - 5);
+
+        // Top-right washi tape
+        const trWashi = this.add.graphics();
+        const trColor = washiColors[1];
+
+        trWashi.fillStyle(trColor.base, 0.88);
+        trWashi.fillRect(-tapeW/2, -tapeH/2, tapeW, tapeH);
+        // Dot pattern (constrained to stay within tape bounds)
+        trWashi.fillStyle(trColor.pattern, 0.65);
+        const dotRadius = 3;
+        for (let dx = 5; dx < tapeW - 5; dx += 15) {
+            for (let dy = 5; dy < tapeH - 4; dy += 11) {
+                trWashi.fillCircle(-tapeW/2 + dx, -tapeH/2 + dy, dotRadius);
+            }
+        }
+        // Add subtle edge shadow
+        trWashi.fillStyle(0x000000, 0.1);
+        trWashi.fillRect(-tapeW/2, tapeH/2 - 2, tapeW, 2);
+
+        trWashi.setAngle(40);
+        trWashi.setPosition(photoW/2 - 30, photoY - 5);
+
+        container.add([tlWashi, trWashi]);
+
+        // ── SCATTERED HEARTS & SPARKLES ──────────────────────────────────
+        const decorPositions = [
+            // Around the polaroid
+            { x: -cardW/2 - 40, y: -cardH/2 - 30, type: 'heart', size: 16, color: 0xFFB3D9 },
+            { x: cardW/2 + 35, y: -cardH/2 - 35, type: 'heart', size: 14, color: 0xFF85C2 },
+            { x: -cardW/2 - 50, y: cardH/2 + 20, type: 'heart', size: 18, color: 0xFF69B4 },
+            { x: cardW/2 + 45, y: cardH/2 + 25, type: 'heart', size: 15, color: 0xFFAACC },
+            { x: -cardW/2 - 30, y: 0, type: 'heart', size: 12, color: 0xFFCCE5 },
+            { x: cardW/2 + 30, y: 0, type: 'heart', size: 13, color: 0xFF88BB },
+
+            // Sparkles
+            { x: -cardW/2 + 30, y: -cardH/2 - 15, type: 'sparkle', size: 10, color: 0xFFD700 },
+            { x: cardW/2 - 25, y: -cardH/2 - 20, type: 'sparkle', size: 8, color: 0xFFE5B3 },
+            { x: -cardW/2 + 25, y: cardH/2 - 20, type: 'sparkle', size: 9, color: 0xFFCC99 },
+            { x: cardW/2 - 30, y: cardH/2 - 15, type: 'sparkle', size: 7, color: 0xFFD4B3 },
+        ];
+
+        decorPositions.forEach(pos => {
+            const decor = this.add.graphics();
+
+            if (pos.type === 'heart') {
+                // Draw small heart
+                decor.fillStyle(pos.color, 0.85);
+                this.drawHeartShape(decor, pos.x, pos.y, pos.size);
+            } else if (pos.type === 'sparkle') {
+                // Draw 4-point sparkle/star
+                decor.fillStyle(pos.color, 0.9);
+                const pts = [];
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+                    const radius = i % 2 === 0 ? pos.size : pos.size * 0.35;
+                    pts.push({
+                        x: pos.x + Math.cos(angle) * radius,
+                        y: pos.y + Math.sin(angle) * radius
+                    });
+                }
+                decor.fillPoints(pts, true);
+            }
+
+            container.add(decor);
+
+            // Add twinkle animation to sparkles
+            if (pos.type === 'sparkle') {
+                this.time.delayedCall(1000 + Math.random() * 1000, () => {
+                    this.tweens.add({
+                        targets: decor,
+                        alpha: 0.3,
+                        duration: 800,
+                        yoyo: true,
+                        repeat: -1,
+                        ease: 'Sine.easeInOut',
+                        delay: Math.random() * 500
+                    });
+                });
+            }
+        });
+
+        // Random tilt for scrapbook feel
+        container.setAngle(Phaser.Math.Between(-3, 3));
+
+        // Animate in
+        this.tweens.add({
+            targets: container,
+            alpha: 1,
+            scaleX: 1,
+            scaleY: 1,
+            duration: 800,
+            ease: 'Back.Out'
+        });
+
+        // Gentle float animation
+        this.time.delayedCall(900, () => {
+            this.tweens.add({
+                targets: container,
+                y: height / 2 - 8,
+                duration: 2800,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut'
+            });
+        });
+    }
+
     drawIcon(container, type, x, y, bgColor) {
         const ig = this.add.graphics();
 
@@ -292,13 +436,6 @@ class CelebrationScene extends Phaser.Scene {
             bg.lineStyle(2.5, 0xFF88BB, 0.8);
             bg.strokeRoundedRect(-300, -145, 600, 290, 28);
 
-            const topLine = this.add.text(0, -110, '...and so many more to come', {
-                fontSize: '18px',
-                fontFamily: 'Arial',
-                fontStyle: 'italic',
-                color: '#CC4488'
-            }).setOrigin(0.5);
-
             const mainMsg = this.add.text(0, -22, "Can't wait to make\nmore memories with you", {
                 fontSize: '34px',
                 fontFamily: 'Arial Black',
@@ -317,7 +454,7 @@ class CelebrationScene extends Phaser.Scene {
                 color: '#993366'
             }).setOrigin(0.5).setAlpha(0);
 
-            msg.add([bg, topLine, mainMsg, heartG, hint]);
+            msg.add([bg, mainMsg, heartG, hint]);
 
             this.tweens.add({
                 targets: msg,
