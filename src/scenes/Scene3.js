@@ -30,10 +30,10 @@ class Scene3 extends Phaser.Scene {
 
         // Tool definitions
         this.toolDefs = [
-            { id: 'water',   label: 'Watering Can',   color: 0x3366CC },
             { id: 'sunlight', label: 'Grow Light',    color: 0xFFCC00 },
-            { id: 'repot',   label: 'Bigger Pot',     color: 0xBB6622 },
             { id: 'prune',   label: 'Pruning Shears', color: 0x888888 },
+            { id: 'water',   label: 'Watering Can',   color: 0x3366CC },
+            { id: 'repot',   label: 'Bigger Pot',     color: 0xBB6622 },
         ];
     }
 
@@ -292,7 +292,7 @@ class Scene3 extends Phaser.Scene {
 
             // Pot
             const potGraphic = this.add.graphics();
-            this.drawPot(potGraphic, def.id === 'cactus');
+            this.drawPot(potGraphic);
 
             // Sick plant
             const sickGraphic = this.add.graphics();
@@ -303,13 +303,7 @@ class Scene3 extends Phaser.Scene {
             this.drawHealthyPlant(healthyGraphic, def.id);
             healthyGraphic.setAlpha(0);
 
-            // Plant name label (below pot)
-            const nameLabel = this.add.text(0, 78, def.label, {
-                fontSize: '18px', fontFamily: 'Arial Black',
-                color: '#3A2010', stroke: '#FFDDAA', strokeThickness: 2
-            }).setOrigin(0.5);
-
-            container.add([potGraphic, sickGraphic, healthyGraphic, nameLabel]);
+            container.add([potGraphic, sickGraphic, healthyGraphic]);
 
             // Plants are not directly interactive — tool must be dragged onto them
 
@@ -338,7 +332,7 @@ class Scene3 extends Phaser.Scene {
         });
     }
 
-    drawPot(g, isCracked) {
+    drawPot(g) {
         // Pot body (trapezoid) — bottom at y=0, rim at y=-68
         g.fillStyle(0xC07040, 1);
         g.fillPoints([
@@ -367,12 +361,6 @@ class Scene3 extends Phaser.Scene {
         // Rim highlight
         g.lineStyle(1.5, 0xEAA070, 0.55);
         g.strokeEllipse(0, -68, 84, 20);
-
-        if (isCracked) {
-            // Crack for cactus (pot is too small)
-            g.lineStyle(2, 0x884422, 0.75);
-            g.beginPath(); g.moveTo(26, -20); g.lineTo(35, -5); g.lineTo(30, 10); g.strokePath();
-        }
     }
 
     drawSickPlant(g, id) {
@@ -499,6 +487,9 @@ class Scene3 extends Phaser.Scene {
                 g.beginPath(); g.moveTo(-28, -50); g.lineTo(-38, -35); g.lineTo(-30, -18); g.strokePath();
                 // Crack at bottom
                 g.beginPath(); g.moveTo(-15, -8); g.lineTo(-8, 0); g.lineTo(5, -4); g.strokePath();
+                // Additional crack visible in pot body
+                g.lineStyle(2, 0x884422, 0.75);
+                g.beginPath(); g.moveTo(26, -20); g.lineTo(35, -5); g.lineTo(30, 10); g.strokePath();
 
                 // Thick roots exploding out of pot in all directions
                 g.lineStyle(6, 0x7A4A20, 0.92);
@@ -711,21 +702,35 @@ class Scene3 extends Phaser.Scene {
         const barStartY = 858;
         const toolY = height - 88;
 
-        // Dark panel background
+        // Dark panel background with gradient
         const barBg = this.add.graphics();
-        barBg.fillStyle(0x111111, 0.9);
+        barBg.fillGradientStyle(0x1A1A1A, 0x1A1A1A, 0x0A0A0A, 0x0A0A0A, 0.95);
         barBg.fillRect(0, barStartY, width, height - barStartY);
-        barBg.lineStyle(3, 0x7A6040, 0.65);
+
+        // Top border with glow effect
+        barBg.lineStyle(4, 0x8B7355, 0.8);
         barBg.beginPath();
         barBg.moveTo(0, barStartY);
         barBg.lineTo(width, barStartY);
         barBg.strokePath();
+
+        barBg.lineStyle(2, 0xCCAA77, 0.5);
+        barBg.beginPath();
+        barBg.moveTo(0, barStartY + 1);
+        barBg.lineTo(width, barStartY + 1);
+        barBg.strokePath();
+
         barBg.setDepth(15);
 
-        // Bar instruction label
-        this.add.text(width / 2, barStartY + 17, 'GARDEN TOOLS  —  Pick up a tool and drag it to the plant that needs it!', {
+        // Bar instruction label with better styling
+        const instructionText = this.add.text(width / 2, barStartY + 18, 'GARDEN TOOLS', {
+            fontSize: '22px', fontFamily: 'Arial Black',
+            color: '#E8D4A0', stroke: '#2A1A0A', strokeThickness: 4
+        }).setOrigin(0.5).setDepth(16);
+
+        const subText = this.add.text(width / 2, barStartY + 46, 'Pick up a tool and drag it to the plant that needs it!', {
             fontSize: '17px', fontFamily: 'Arial',
-            color: '#CCAA66', stroke: '#000', strokeThickness: 2
+            color: '#B8A87A', stroke: '#000', strokeThickness: 2
         }).setOrigin(0.5).setDepth(16);
 
         // Tool spacing
@@ -737,24 +742,44 @@ class Scene3 extends Phaser.Scene {
             const container = this.add.container(tx, toolY);
             container.setDepth(16);
 
-            // Background circle
+            // Shadow for depth
+            const shadow = this.add.graphics();
+            shadow.fillStyle(0x000000, 0.4);
+            shadow.fillCircle(3, 3, 52);
+
+            // Outer glow ring
+            const outerGlow = this.add.graphics();
+            outerGlow.lineStyle(3, 0x6A5A3A, 0.4);
+            outerGlow.strokeCircle(0, 0, 56);
+
+            // Background circle with gradient effect
             const bgCircle = this.add.graphics();
-            bgCircle.fillStyle(0x2A2A2A, 0.96);
+            bgCircle.fillStyle(0x3A3A3A, 1);
             bgCircle.fillCircle(0, 0, 50);
-            bgCircle.lineStyle(2.5, 0x554433, 0.75);
+
+            // Inner circle for depth
+            bgCircle.fillStyle(0x2A2A2A, 1);
+            bgCircle.fillCircle(0, 0, 48);
+
+            // Highlight arc
+            bgCircle.fillStyle(0x4A4A4A, 0.6);
+            bgCircle.fillCircle(-8, -8, 32);
+
+            // Border
+            bgCircle.lineStyle(3, 0x6A5A3A, 0.9);
             bgCircle.strokeCircle(0, 0, 50);
 
             // Tool icon
             const toolGraphic = this.add.graphics();
             this.drawToolGraphic(toolGraphic, def.id);
 
-            // Tool label
-            const label = this.add.text(0, 60, def.label, {
-                fontSize: '14px', fontFamily: 'Arial Black',
-                color: '#CCBB88', stroke: '#000', strokeThickness: 2
+            // Tool label with better styling
+            const label = this.add.text(0, 65, def.label, {
+                fontSize: '15px', fontFamily: 'Arial Black',
+                color: '#E8D4A0', stroke: '#1A0A00', strokeThickness: 3
             }).setOrigin(0.5);
 
-            container.add([bgCircle, toolGraphic, label]);
+            container.add([shadow, outerGlow, bgCircle, toolGraphic, label]);
             container.setInteractive(
                 new Phaser.Geom.Circle(0, 0, 53),
                 Phaser.Geom.Circle.Contains
@@ -772,7 +797,7 @@ class Scene3 extends Phaser.Scene {
 
             container.on('pointerover', () => {
                 if (!this.carriedTool) {
-                    this.tweens.add({ targets: container, scale: 1.12, duration: 120, ease: 'Power2' });
+                    this.tweens.add({ targets: container, scale: 1.15, duration: 150, ease: 'Back.easeOut' });
                 }
             });
             container.on('pointerout', () => {
@@ -1269,22 +1294,31 @@ class Scene3 extends Phaser.Scene {
         const { width } = this.cameras.main;
         const uiContainer = this.add.container(width / 2, 50);
 
+        // Background panel
         const bg = this.add.graphics();
-        bg.fillStyle(0x1A1A1A, 0.86);
-        bg.fillRoundedRect(-195, -26, 390, 52, 10);
-        bg.lineStyle(2, 0xFFD700, 0.62);
-        bg.strokeRoundedRect(-195, -26, 390, 52, 10);
+        bg.fillStyle(0x1a1a1a, 0.85);
+        bg.fillRoundedRect(-225, -33, 450, 66, 12);
 
+        // Gold border
+        bg.lineStyle(3, 0xFFD700, 0.8);
+        bg.strokeRoundedRect(-225, -33, 450, 66, 12);
+
+        // Progress bar track
         this.progressBarBg = this.add.graphics();
-        this.progressBarBg.fillStyle(0x2E2E2E, 1);
-        this.progressBarBg.fillRoundedRect(-172, -11, 216, 22, 5);
+        this.progressBarBg.fillStyle(0x333333, 0.8);
+        this.progressBarBg.fillRoundedRect(-145, 2, 290, 20, 9);
 
+        // Progress bar fill
         this.progressBarFill = this.add.graphics();
         this.progressBarFill.setDepth(1);
 
-        this.progressText = this.add.text(105, 0, 'Healed: 0/4', {
-            fontSize: '18px', fontFamily: 'Arial Black',
-            color: '#FFD700', stroke: '#000', strokeThickness: 3
+        // Counter text (centered above bar)
+        this.progressText = this.add.text(0, -18, 'Healed: 0 / 4', {
+            fontSize: '19px',
+            fontFamily: 'Arial Black',
+            color: '#FFD700',
+            stroke: '#000',
+            strokeThickness: 4
         }).setOrigin(0.5);
 
         uiContainer.add([bg, this.progressBarBg, this.progressBarFill, this.progressText]);
@@ -1296,14 +1330,14 @@ class Scene3 extends Phaser.Scene {
         const progress = n / this.totalPlants;
 
         this.progressBarFill.clear();
-        const fw = 216 * progress;
+        const fw = 290 * progress;
         if (fw > 0) {
             this.progressBarFill.fillStyle(0x22AA22, 1);
-            this.progressBarFill.fillRoundedRect(-172, -11, fw, 22, 5);
-            this.progressBarFill.fillStyle(0x55FF55, 0.38);
-            this.progressBarFill.fillRoundedRect(-172, -11, fw, 9, 5);
+            this.progressBarFill.fillRoundedRect(-145, 2, fw, 20, 9);
+            this.progressBarFill.fillStyle(0x55FF55, 0.4);
+            this.progressBarFill.fillRoundedRect(-145, 2, fw, 8, 9);
         }
-        this.progressText.setText(`Healed: ${n}/${this.totalPlants}`);
+        this.progressText.setText(`Healed: ${n} / ${this.totalPlants}`);
 
         if (n === this.totalPlants) {
             this.time.delayedCall(600, () => this.playCompletionSequence());
@@ -1412,47 +1446,69 @@ class Scene3 extends Phaser.Scene {
     showMinionDialogue() {
         const { width, height } = this.cameras.main;
 
-        const dialogueContainer = this.add.container(width / 2, height - 160);
+        const dialogueContainer = this.add.container(width / 2, height - 100);
 
-        const shadow1        = this.add.rectangle(0, 0, 1400, 150, 0x000000, 0.3);
-        const shadow2        = this.add.rectangle(0, -2, 1400, 150, 0x000000, 0.2);
-        const mainBox        = this.add.rectangle(0, -4, 1400, 150, 0x1a1a1a, 0.96);
-        const innerHighlight = this.add.rectangle(0, -6, 1380, 130, 0x2a2a2a, 0.5);
+        // Shadows
+        const shadow1 = this.add.rectangle(0, 4, 1400, 150, 0x000000, 0.3);
+        const shadow2 = this.add.rectangle(0, 2, 1400, 150, 0x000000, 0.2);
 
+        // Main box background
+        const mainBox = this.add.rectangle(0, 0, 1400, 150, 0x1a1a1a, 0.96);
+
+        // Inner highlight
+        const innerHighlight = this.add.rectangle(0, 0, 1360, 130, 0x2a2a2a, 0.5);
+
+        // Triple border
         const border = this.add.graphics();
         border.lineStyle(3, 0xFFD700, 1);
-        border.strokeRect(-700, -79, 1400, 150);
-        border.strokeRect(-695, -74, 1390, 140);
-        border.strokeRect(-690, -69, 1380, 130);
+        border.strokeRect(-700, -75, 1400, 150);
+        border.lineStyle(2.5, 0xFFD700, 1);
+        border.strokeRect(-695, -70, 1390, 140);
+        border.lineStyle(2, 0xFFD700, 1);
+        border.strokeRect(-690, -65, 1380, 130);
 
+        // Speaker name background
         const speakerBg = this.add.graphics();
         speakerBg.fillStyle(0xFFD700, 1);
-        speakerBg.fillRoundedRect(-682, -78, 190, 44, 10);
+        speakerBg.fillRoundedRect(-680, -75, 180, 38, 8);
 
-        const speakerText = this.add.text(-588, -56, 'Minion', {
-            fontSize: '20px', fontFamily: 'Arial Black', color: '#2a1a0a'
+        // Speaker name text
+        const speakerText = this.add.text(-590, -56, 'Minion', {
+            fontSize: '22px', fontFamily: 'Arial Black', color: '#2a1a0a'
         }).setOrigin(0.5);
 
-        const text = this.add.text(0, -10, '', {
+        // Dialogue text
+        const text = this.add.text(0, -8, '', {
             fontSize: '24px', fontFamily: 'Arial',
             color: '#FFFFFF', align: 'center',
-            wordWrap: { width: 1300 }
+            wordWrap: { width: 1300 },
+            lineSpacing: 6
         }).setOrigin(0.5);
 
-        const continueIndicator = this.add.text(0, 52, '▼ Click to continue', {
-            fontSize: '18px', fontFamily: 'Arial', color: '#FFD700'
+        // Continue indicator background
+        const continueIndicatorBg = this.add.graphics();
+        continueIndicatorBg.fillStyle(0x000000, 0.7);
+        continueIndicatorBg.fillRoundedRect(490, 52, 200, 32, 6);
+        continueIndicatorBg.lineStyle(2, 0xFFD700, 0.9);
+        continueIndicatorBg.strokeRoundedRect(490, 52, 200, 32, 6);
+        continueIndicatorBg.setAlpha(0);
+
+        // Continue indicator
+        const continueIndicator = this.add.text(590, 68, '▼ Click to continue', {
+            fontSize: '18px', fontFamily: 'Arial Bold', color: '#FFD700',
+            stroke: '#000000', strokeThickness: 3
         }).setOrigin(0.5).setAlpha(0);
 
         dialogueContainer.add([
             shadow1, shadow2, mainBox, innerHighlight, border,
-            speakerBg, speakerText, text, continueIndicator
+            speakerBg, speakerText, text, continueIndicatorBg, continueIndicator
         ]);
         dialogueContainer.setDepth(27).setAlpha(0);
 
         this.tweens.add({ targets: dialogueContainer, alpha: 1, duration: 500 });
 
         const dialogueText = "Bello! Plants are saved! Oh! Minion just received mysterious message: 'If you want to save the world, look at what you cannot see.' To the laboratory! QUICKLY!";
-        this.typewriterText(text, dialogueText, continueIndicator);
+        this.typewriterText(text, dialogueText, continueIndicator, continueIndicatorBg);
     }
 
     showTransitionText() {
@@ -1484,7 +1540,7 @@ class Scene3 extends Phaser.Scene {
 
     // ─── UTILITIES ────────────────────────────────────────────────────────────
 
-    typewriterText(textObject, fullText, continueIndicator) {
+    typewriterText(textObject, fullText, continueIndicator, continueIndicatorBg) {
         this.isTyping = true;
         let currentIndex = 0;
 
@@ -1496,7 +1552,7 @@ class Scene3 extends Phaser.Scene {
                 if (currentIndex >= fullText.length) {
                     this.typewriterEvent.remove();
                     this.isTyping = false;
-                    this.showContinueIndicator(continueIndicator);
+                    this.showContinueIndicator(continueIndicator, continueIndicatorBg);
                 }
             },
             loop: true
@@ -1507,21 +1563,38 @@ class Scene3 extends Phaser.Scene {
                 this.typewriterEvent.remove();
                 textObject.setText(fullText);
                 this.isTyping = false;
-                this.showContinueIndicator(continueIndicator);
+                this.showContinueIndicator(continueIndicator, continueIndicatorBg);
             } else {
                 this.showTransitionText();
+                this.input.off('pointerdown', skipHandler);
             }
-            this.input.off('pointerdown', skipHandler);
         };
 
         this.input.on('pointerdown', skipHandler);
     }
 
-    showContinueIndicator(indicator) {
-        this.tweens.add({ targets: indicator, alpha: 1, duration: 300, ease: 'Power2' });
+    showContinueIndicator(indicator, indicatorBg) {
+        // Fade in both elements
+        this.tweens.add({ targets: [indicator, indicatorBg], alpha: 1, duration: 300, ease: 'Power2' });
+
+        // Pulsing alpha animation
         this.tweens.add({
-            targets: indicator, alpha: 0.4,
-            duration: 800, yoyo: true, repeat: -1,
+            targets: indicator, alpha: 0.6,
+            duration: 500, yoyo: true, repeat: -1,
+            ease: 'Sine.easeInOut'
+        });
+
+        // Background pulse
+        this.tweens.add({
+            targets: indicatorBg, alpha: 0.5,
+            duration: 500, yoyo: true, repeat: -1,
+            ease: 'Sine.easeInOut'
+        });
+
+        // Vertical bounce animation
+        this.tweens.add({
+            targets: indicator, y: indicator.y + 4,
+            duration: 500, yoyo: true, repeat: -1,
             ease: 'Sine.easeInOut'
         });
     }

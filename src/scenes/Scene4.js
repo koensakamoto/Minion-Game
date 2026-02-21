@@ -25,6 +25,8 @@ class Scene4 extends Phaser.Scene {
         this.microscopeViewContainer = null;
         this.labOverlay = null;
         this.feedbackBox = null;
+        this.completionTimer = null;
+        this.completionInProgress = false;
 
         // Organism definitions
         this.organisms = [
@@ -621,11 +623,6 @@ class Scene4 extends Phaser.Scene {
                 px + 4, rackTopY + rackH + 26
             );
         }
-
-        // "PIPETTES" label on rack
-        this.add.text(rackX + rackW / 2, rackTopY + rackH / 2 + 6, 'PIPETTES', {
-            fontSize: '7px', fontFamily: 'Arial Black', color: '#555555'
-        }).setOrigin(0.5).setDepth(7);
 
         // Wall clock
         const clkX = width - 175, clkY = 278, clkR = 44;
@@ -1381,7 +1378,7 @@ class Scene4 extends Phaser.Scene {
 
         // ── Back button ──
         const backBtn = this.add.text(
-            -width / 2 + 80, -height / 2 + 38,
+            -width / 2 + 100, -height / 2 + 50,
             '← Back to Lab', {
                 fontSize: '20px', fontFamily: 'Arial Black',
                 color: '#FFD700', stroke: '#000', strokeThickness: 3,
@@ -1393,7 +1390,9 @@ class Scene4 extends Phaser.Scene {
         backBtn.on('pointerover', () => this.tweens.add({ targets: backBtn, scale: 1.06, duration: 100 }));
         backBtn.on('pointerout',  () => this.tweens.add({ targets: backBtn, scale: 1.0,  duration: 100 }));
         backBtn.on('pointerdown', () => {
-            if (this.inMicroscopeView) this.exitMicroscopeView();
+            if (this.inMicroscopeView && !this.completionInProgress) {
+                this.exitMicroscopeView();
+            }
         });
         this.microscopeViewContainer.add(backBtn);
 
@@ -1684,7 +1683,8 @@ class Scene4 extends Phaser.Scene {
             this.playSound('success_sort');
 
             if (this.identifiedCount >= this.totalOrganisms) {
-                this.time.delayedCall(3200, () => this.playCompletionSequence());
+                this.completionInProgress = true;  // Lock completion state
+                this.completionTimer = this.time.delayedCall(1500, () => this.playCompletionSequence());
             } else {
                 this.time.delayedCall(3200, () => {
                     const next = this.organisms.findIndex(o => !o.identified);
@@ -1754,6 +1754,7 @@ class Scene4 extends Phaser.Scene {
 
     exitMicroscopeView() {
         this.inMicroscopeView = false;
+
         this.tweens.add({ targets: [this.microscopeViewContainer, this.labOverlay], alpha: 0, duration: 400 });
         this.time.delayedCall(420, () => {
             if (this.microscopeViewContainer) { this.microscopeViewContainer.destroy(); this.microscopeViewContainer = null; }
@@ -1925,9 +1926,9 @@ class Scene4 extends Phaser.Scene {
 
         // Name badge
         g.fillStyle(0x3344CC, 0.8);
-        g.fillRect(cx - 44, cy - 90, 52, 24);
+        g.fillRect(cx - 50, cy - 90, 64, 24);
         g.lineStyle(1, 0x2233AA, 0.9);
-        g.strokeRect(cx - 44, cy - 90, 52, 24);
+        g.strokeRect(cx - 50, cy - 90, 64, 24);
 
         g.setDepth(4);
 
@@ -1940,41 +1941,51 @@ class Scene4 extends Phaser.Scene {
 
     createProgressUI() {
         const { width } = this.cameras.main;
+        const container = this.add.container(width / 2, 50);
 
+        // Background panel
         const bg = this.add.graphics();
         bg.fillStyle(0x1a1a1a, 0.85);
-        bg.fillRoundedRect(width / 2 - 225, 18, 450, 58, 12);
-        bg.lineStyle(2, 0xFFD700, 0.6);
-        bg.strokeRoundedRect(width / 2 - 225, 18, 450, 58, 12);
-        bg.setDepth(20);
+        bg.fillRoundedRect(-225, -33, 450, 66, 12);
 
-        // Track
-        const track = this.add.graphics();
-        track.fillStyle(0x333333, 0.8);
-        track.fillRoundedRect(width / 2 - 145, 35, 290, 20, 9);
-        track.setDepth(21);
+        // Gold border
+        bg.lineStyle(3, 0xFFD700, 0.8);
+        bg.strokeRoundedRect(-225, -33, 450, 66, 12);
 
-        this.progressBarFill = this.add.graphics().setDepth(22);
+        // Progress bar track
+        this.progressBarBg = this.add.graphics();
+        this.progressBarBg.fillStyle(0x333333, 0.8);
+        this.progressBarBg.fillRoundedRect(-145, 2, 290, 20, 9);
 
-        this.progressText = this.add.text(width / 2, 27, 'Organisms Identified: 0 / 5', {
-            fontSize: '18px', fontFamily: 'Arial Black',
-            color: '#FFD700', stroke: '#000', strokeThickness: 3
-        }).setOrigin(0.5).setDepth(23);
+        // Progress bar fill
+        this.progressBarFill = this.add.graphics();
+        this.progressBarFill.setDepth(1);
+
+        // Counter text (centered above bar)
+        this.progressText = this.add.text(0, -18, 'Organisms Identified: 0 / 5', {
+            fontSize: '19px',
+            fontFamily: 'Arial Black',
+            color: '#FFD700',
+            stroke: '#000',
+            strokeThickness: 4
+        }).setOrigin(0.5);
+
+        container.add([bg, this.progressBarBg, this.progressBarFill, this.progressText]);
+        container.setDepth(20);
 
         this.updateProgressBar(0);
     }
 
     updateProgressBar(count) {
-        const { width } = this.cameras.main;
         this.progressBarFill.clear();
         const fillW = (count / this.totalOrganisms) * 290;
         if (fillW > 0) {
             this.progressBarFill.fillStyle(0x44DD88, 1);
-            this.progressBarFill.fillRoundedRect(width / 2 - 145, 35, fillW, 20, 9);
+            this.progressBarFill.fillRoundedRect(-145, 2, fillW, 20, 9);
 
             // Highlight on top
             this.progressBarFill.fillStyle(0x88FFBB, 0.4);
-            this.progressBarFill.fillRoundedRect(width / 2 - 145, 35, fillW, 8, 9);
+            this.progressBarFill.fillRoundedRect(-145, 2, fillW, 8, 9);
         }
         this.progressText.setText(`Organisms Identified: ${count} / ${this.totalOrganisms}`);
     }

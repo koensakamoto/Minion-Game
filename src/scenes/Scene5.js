@@ -661,11 +661,11 @@ class Scene5 extends Phaser.Scene {
         const ciY = by + bh - 22;
         const ciBg = this.add.graphics();
         ciBg.fillStyle(0x000000, 0.5);
-        ciBg.fillRoundedRect(-115, ciY - 13, 230, 28, 6);
+        ciBg.fillRoundedRect(-125, ciY - 15, 250, 32, 6);
         ciBg.setAlpha(0);
 
         const continueIndicator = this.add.text(0, ciY, '▼  click to continue', {
-            fontSize: '15px', fontFamily: 'Arial', fontStyle: 'italic',
+            fontSize: '20px', fontFamily: 'Arial', fontStyle: 'italic',
             color: '#FFE135', stroke: '#000000', strokeThickness: 2
         }).setOrigin(0.5).setAlpha(0);
 

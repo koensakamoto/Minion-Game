@@ -438,14 +438,14 @@ class Scene2 extends Phaser.Scene {
         // Bins are at: Recyclable (480, 900), Compostable (960, 900), Hazardous (1440, 900)
         // Items positioned to avoid being too close to bins and create natural distribution
         const trashItemsConfig = [
-            { id: 'arkansas', type: 'hazardous', x: 240, y: 360, color: 0x006400, shape: 'sign', label: 'ARKANSAS' },
-            { id: 'bottle1', type: 'recyclable', x: 350, y: 450, color: 0x4169E1, shape: 'cylinder', label: 'Plastic\nBottle' },
-            { id: 'paper', type: 'recyclable', x: 680, y: 520, color: 0xF5F5DC, shape: 'rectangle', label: 'Paper' },
-            { id: 'banana', type: 'compostable', x: 900, y: 420, color: 0xFFFF00, shape: 'curve', label: 'Banana\nPeel' },
-            { id: 'foodscrap', type: 'compostable', x: 1120, y: 560, color: 0x8B4513, shape: 'blob', label: 'Food\nScraps' },
-            { id: 'batteries', type: 'hazardous', x: 1350, y: 440, color: 0x2F4F4F, shape: 'rectangle', label: 'Batteries' },
-            { id: 'paintcan', type: 'hazardous', x: 1600, y: 580, color: 0xC0C0C0, shape: 'cylinder', label: 'Paint\nCan' },
-            { id: 'bottle2', type: 'recyclable', x: 520, y: 660, color: 0x87CEEB, shape: 'cylinder', label: 'Plastic\nBottle' }
+            { id: 'arkansas', type: 'hazardous', x: 220, y: 340, color: 0x006400, shape: 'sign', label: 'ARKANSAS' },
+            { id: 'bottle1', type: 'recyclable', x: 380, y: 680, color: 0x4169E1, shape: 'cylinder', label: 'Plastic\nBottle' },
+            { id: 'paper', type: 'recyclable', x: 520, y: 500, color: 0xF5F5DC, shape: 'rectangle', label: 'Paper' },
+            { id: 'banana', type: 'compostable', x: 910, y: 560, color: 0xFFFF00, shape: 'curve', label: 'Banana\nPeel' },
+            { id: 'foodscrap', type: 'compostable', x: 1340, y: 600, color: 0x8B4513, shape: 'blob', label: 'Food\nScraps' },
+            { id: 'batteries', type: 'hazardous', x: 1150, y: 380, color: 0x2F4F4F, shape: 'rectangle', label: 'Batteries' },
+            { id: 'paintcan', type: 'hazardous', x: 750, y: 430, color: 0xC0C0C0, shape: 'cylinder', label: 'Paint\nCan' },
+            { id: 'bottle2', type: 'recyclable', x: 1600, y: 540, color: 0x87CEEB, shape: 'cylinder', label: 'Plastic\nBottle' }
         ];
 
         trashItemsConfig.forEach((config, index) => {
@@ -1364,28 +1364,28 @@ class Scene2 extends Phaser.Scene {
         // Background panel
         const bg = this.add.graphics();
         bg.fillStyle(0x1a1a1a, 0.85);
-        bg.fillRoundedRect(-225, -29, 450, 58, 12);
+        bg.fillRoundedRect(-225, -33, 450, 66, 12);
 
         // Gold border
-        bg.lineStyle(2, 0xFFD700, 0.6);
-        bg.strokeRoundedRect(-225, -29, 450, 58, 12);
+        bg.lineStyle(3, 0xFFD700, 0.8);
+        bg.strokeRoundedRect(-225, -33, 450, 66, 12);
 
         // Progress bar track
         this.progressBarBg = this.add.graphics();
         this.progressBarBg.fillStyle(0x333333, 0.8);
-        this.progressBarBg.fillRoundedRect(-145, -11, 290, 20, 9);
+        this.progressBarBg.fillRoundedRect(-145, 2, 290, 20, 9);
 
         // Progress bar fill
         this.progressBarFill = this.add.graphics();
         this.progressBarFill.setDepth(1);
 
         // Counter text (centered above bar)
-        this.progressText = this.add.text(0, -19, 'Sorted: 0 / 8', {
-            fontSize: '18px',
+        this.progressText = this.add.text(0, -18, 'Sorted: 0 / 8', {
+            fontSize: '19px',
             fontFamily: 'Arial Black',
             color: '#FFD700',
             stroke: '#000',
-            strokeThickness: 3
+            strokeThickness: 4
         }).setOrigin(0.5);
 
         container.add([bg, this.progressBarBg, this.progressBarFill, this.progressText]);
@@ -1400,11 +1400,11 @@ class Scene2 extends Phaser.Scene {
         const fillWidth = 290 * progress;
         if (fillWidth > 0) {
             this.progressBarFill.fillStyle(0x44DD88, 1);
-            this.progressBarFill.fillRoundedRect(-145, -11, fillWidth, 20, 9);
+            this.progressBarFill.fillRoundedRect(-145, 2, fillWidth, 20, 9);
 
             // Highlight on top
             this.progressBarFill.fillStyle(0x88FFBB, 0.4);
-            this.progressBarFill.fillRoundedRect(-145, -11, fillWidth, 8, 9);
+            this.progressBarFill.fillRoundedRect(-145, 2, fillWidth, 8, 9);
         }
 
         // Update text
@@ -2345,11 +2345,11 @@ class Scene2 extends Phaser.Scene {
         const ciY = by + bh - 22;
         const ciBg = this.add.graphics();
         ciBg.fillStyle(0x000000, 0.5);
-        ciBg.fillRoundedRect(-115, ciY - 13, 230, 28, 6);
+        ciBg.fillRoundedRect(-125, ciY - 15, 250, 32, 6);
         ciBg.setAlpha(0);
 
         const continueIndicator = this.add.text(0, ciY, '▼  click to continue', {
-            fontSize: '15px', fontFamily: 'Arial', fontStyle: 'italic',
+            fontSize: '20px', fontFamily: 'Arial', fontStyle: 'italic',
             color: '#FFE135', stroke: '#000000', strokeThickness: 2
         }).setOrigin(0.5).setAlpha(0);
 
