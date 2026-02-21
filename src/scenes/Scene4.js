@@ -932,70 +932,53 @@ class Scene4 extends Phaser.Scene {
         g.fillRoundedRect(ox + 42, oy + 78, 18, 7, 3);
 
 
-        // ── C-ARM — curved arm connecting body tube to shark fin ──────────────
-        // Connects from LEFT edge of body tube (ox-48) which appears RIGHT when flipped
-        // to left side of shark fin (ox+48, appears LEFT when flipped)
-        const tubeLeftEdge = ox - 48;          // left edge of body tube in code (right visually)
-        const armTopY = oy - 225;              // connect from near top of body tube (tube: -235 to -141)
-        const armCurveOut = ox + 65;           // max outward curve (LEFT when flipped) - increased
-        const armBaseX = ox + 48;              // base: left side of shark fin
+        // ── C-ARM — three-segment C-shape matching blue outline ──────────────
+        // Body tube center is at ox-34, edges at ox-48 (left) and ox-20 (right)
+        const armStartX = ox - 48;             // start at left edge of body tube
+        const armStartY = oy - 190;            // upper area of tube
+        const armOutX = ox + 65;               // extend out left (when flipped)
+        const corner1Y = oy - 130;             // first corner (end of diagonal)
+        const corner2Y = oy - 40;              // second corner (end of vertical)
+        const armEndX = ox - 20;               // end near stage (right edge of tube)
+        const armThickness = 8;                // arm thickness
 
         g.fillStyle(W, 1);
         g.beginPath();
-        // Start from the left edge of body tube - WIDE CONNECTION
-        g.moveTo(tubeLeftEdge, armTopY);       // connect flush to tube edge
-        g.lineTo(tubeLeftEdge + 8, armTopY + 45);  // curve out gradually from top
-        // Outer curved edge - smooth C-curve with more outward bulge
-        g.lineTo(tubeLeftEdge + 28, armTopY + 75); // curve out more
-        g.lineTo(armCurveOut + 5, armTopY + 130);  // widest point upper (skinny section starts)
-        g.lineTo(armCurveOut + 8, armTopY + 170);  // widest point (middle - skinny)
-        g.lineTo(armCurveOut + 4, armTopY + 210);  // start curving back in (skinny)
-        g.lineTo(armCurveOut - 8, armTopY + 250);  // curve in (getting wider)
-        g.lineTo(armCurveOut - 15, armTopY + 270); // wider for base connection
-        g.lineTo(armBaseX + 25, oy + 58);          // connect to fin base - WIDE outer edge
-        g.lineTo(armBaseX, oy + 58);               // inner edge at base - WIDE CONNECTION
-        // Inner edge going back up - parallel to outer curve
-        g.lineTo(armCurveOut - 20, armTopY + 268); // inner curve lower - wider base
-        g.lineTo(armCurveOut - 13, armTopY + 245); // transition from wide to skinny
-        g.lineTo(armCurveOut - 2, armTopY + 205);  // inner curve middle (skinny)
-        g.lineTo(armCurveOut + 1, armTopY + 165);  // widest point inner (skinny)
-        g.lineTo(armCurveOut - 2, armTopY + 125);  // inner curve middle-upper (skinny)
-        g.lineTo(tubeLeftEdge + 21, armTopY + 72); // curve back in
-        g.lineTo(tubeLeftEdge + 28, armTopY + 50); // transition back to tube - WIDE connection
-        g.lineTo(tubeLeftEdge + 28, armTopY);      // connect flush to inner tube edge - WIDE connection
+        // OUTER EDGE (clockwise)
+        g.moveTo(armStartX, armStartY);              // start at tube top
+        g.lineTo(armOutX, corner1Y);                 // diagonal down-left
+        g.lineTo(armOutX, corner2Y);                 // vertical down
+        g.lineTo(armEndX, corner2Y);                 // horizontal right to stage
+        g.lineTo(armEndX, corner2Y - armThickness);  // thickness at end
+        // INNER EDGE (back up)
+        g.lineTo(armOutX - armThickness, corner2Y - armThickness);  // horizontal left
+        g.lineTo(armOutX - armThickness, corner1Y + 15);            // vertical up
+        g.lineTo(armStartX + 20, armStartY + 10);                   // diagonal back to tube
+        g.lineTo(armStartX + 25, armStartY);                        // close at tube
         g.closePath();
         g.fillPath();
 
         // Highlight
-        g.fillStyle(WL, 0.25);
+        g.fillStyle(WL, 0.35);
         g.beginPath();
-        g.moveTo(tubeLeftEdge + 10, armTopY + 5);
-        g.lineTo(tubeLeftEdge + 23, armTopY + 68);
-        g.lineTo(armCurveOut + 3, armTopY + 125);
-        g.lineTo(armCurveOut + 6, armTopY + 165);
-        g.lineTo(armCurveOut + 2, armTopY + 205);
-        g.lineTo(armCurveOut - 10, armTopY + 248);
-        g.lineTo(armCurveOut - 17, armTopY + 268);
-        g.lineTo(armCurveOut - 18, armTopY + 266);
-        g.lineTo(armCurveOut - 11, armTopY + 243);
-        g.lineTo(armCurveOut - 1, armTopY + 200);
-        g.lineTo(armCurveOut - 1, armTopY + 120);
-        g.lineTo(tubeLeftEdge + 18, armTopY + 69);
+        g.moveTo(armStartX + 10, armStartY + 3);
+        g.lineTo(armOutX - 4, corner1Y + 5);
+        g.lineTo(armOutX - 4, corner2Y - 5);
+        g.lineTo(armEndX - 5, corner2Y - 5);
+        g.lineTo(armEndX - 5, corner2Y - armThickness + 2);
+        g.lineTo(armOutX - armThickness + 2, corner2Y - armThickness + 2);
+        g.lineTo(armOutX - armThickness + 2, corner1Y + 18);
+        g.lineTo(armStartX + 18, armStartY + 8);
         g.closePath();
         g.fillPath();
 
         // Outline
-        g.lineStyle(1.5, WD, 0.65);
+        g.lineStyle(1.5, WD, 0.7);
         g.beginPath();
-        g.moveTo(tubeLeftEdge, armTopY);
-        g.lineTo(tubeLeftEdge + 8, armTopY + 45);
-        g.lineTo(tubeLeftEdge + 28, armTopY + 75);
-        g.lineTo(armCurveOut + 5, armTopY + 130);
-        g.lineTo(armCurveOut + 8, armTopY + 170);
-        g.lineTo(armCurveOut + 4, armTopY + 210);
-        g.lineTo(armCurveOut - 8, armTopY + 250);
-        g.lineTo(armCurveOut - 15, armTopY + 270);
-        g.lineTo(armBaseX + 25, oy + 58);
+        g.moveTo(armStartX, armStartY);
+        g.lineTo(armOutX, corner1Y);
+        g.lineTo(armOutX, corner2Y);
+        g.lineTo(armEndX, corner2Y);
         g.strokePath();
 
         // ── SHARK FIN / INCLINATION BRACE ─────────────────────────────────────
