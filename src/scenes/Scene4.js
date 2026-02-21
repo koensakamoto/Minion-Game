@@ -989,6 +989,24 @@ class Scene4 extends Phaser.Scene {
         g.lineTo(armEndX, corner3Y);
         g.strokePath();
 
+        // ── VERTICAL SUPPORT PILLAR — connects stage/condenser area to base ──────────────
+        // Runs from below condenser down to base, connects directly to shark fin
+        const pillarX = ox + 6;                // positioned to connect with shark fin (right edge at ox+10)
+        const pillarTop = oy - 15;             // start higher, at condenser level
+        const pillarBot = oy + 58;             // end at base level
+        const pillarW = 8;                     // pillar width
+
+        g.fillStyle(W, 1);
+        g.fillRoundedRect(pillarX - pillarW/2, pillarTop, pillarW, pillarBot - pillarTop, 2);
+
+        // Highlight on left side
+        g.fillStyle(WL, 0.4);
+        g.fillRect(pillarX - pillarW/2 + 1, pillarTop + 2, 2, pillarBot - pillarTop - 4);
+
+        // Outline
+        g.lineStyle(1.5, WD, 0.7);
+        g.strokeRoundedRect(pillarX - pillarW/2, pillarTop, pillarW, pillarBot - pillarTop, 2);
+
         // ── SHARK FIN / INCLINATION BRACE ─────────────────────────────────────
         // Triangular gusset to the LEFT of mirror (when flipped).
         // Since microscope is flipped with scaleX:-1, use POSITIVE x to appear left.
