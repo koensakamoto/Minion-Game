@@ -945,7 +945,7 @@ class Scene4 extends Phaser.Scene {
         const armEndX = ox + 10;               // end before condenser
         const armThickness = 8;                // arm thickness
 
-        // C-ARM INNER OUTLINE ONLY (4 segments following colored outline)
+        // C-ARM INNER OUTLINE (4 segments following colored outline)
         g.lineStyle(8, W, 1);
         g.beginPath();
         g.moveTo(armStartX, armStartY);              // start at nosepiece
@@ -955,23 +955,29 @@ class Scene4 extends Phaser.Scene {
         g.lineTo(armEndX, corner3Y);                 // horizontal right to end
         g.strokePath();
 
+        // C-ARM OUTER OUTLINE (following pink lines - creates arm thickness)
+        g.lineStyle(8, W, 1);
+        g.beginPath();
+        g.moveTo(armStartX - 5, armStartY - 60);     // start higher up, near body tube
+        g.lineTo(armOutX + 10, corner1Y);            // diagonal down-left (outer) - end at same Y as inner
+        g.lineTo(armOutX + 10, corner2Y);            // vertical down (outer) - same Y coordinates as inner
+        g.lineTo(corner3X + 15, corner3Y + 45);      // diagonal down-right (outer) - extended much farther lower
+        g.lineTo(armEndX + 8, corner3Y + 45);        // horizontal right (outer) - extended much farther lower
+        g.strokePath();
+
         // ── VERTICAL SUPPORT PILLAR — connects stage/condenser area to base ──────────────
-        // Runs from below condenser down to base, connects directly to shark fin
+        // Runs from stage bottom down to base, connects directly to shark fin
         const pillarX = ox + 6;                // positioned to connect with shark fin (right edge at ox+10)
-        const pillarTop = oy + 10;             // start at condenser bottom (stageY -20 + stageH 12 + condH 18 = oy + 10)
+        const pillarTop = stageY + stageH;     // start at stage bottom (connected to condenser)
         const pillarBot = oy + 58;             // end at base level
         const pillarW = 8;                     // pillar width
 
-        g.fillStyle(W, 1);
-        g.fillRoundedRect(pillarX - pillarW/2, pillarTop, pillarW, pillarBot - pillarTop, 2);
-
-        // Highlight on left side
-        g.fillStyle(WL, 0.4);
-        g.fillRect(pillarX - pillarW/2 + 1, pillarTop + 2, 2, pillarBot - pillarTop - 4);
-
-        // Outline
-        g.lineStyle(1.5, WD, 0.7);
-        g.strokeRoundedRect(pillarX - pillarW/2, pillarTop, pillarW, pillarBot - pillarTop, 2);
+        // Draw pillar as stroke to match C-arm style
+        g.lineStyle(8, W, 1);
+        g.beginPath();
+        g.moveTo(pillarX, pillarTop);
+        g.lineTo(pillarX, pillarBot);
+        g.strokePath();
 
         // ── SHARK FIN / INCLINATION BRACE ─────────────────────────────────────
         // Triangular gusset to the LEFT of mirror (when flipped).
@@ -981,7 +987,7 @@ class Scene4 extends Phaser.Scene {
         const finTop   = oy - 15;              // top of curve
         const finBaseLeft = ox + 48;           // left extent at base (wide)
 
-        g.fillStyle(W, 1);
+        g.fillStyle(0xE0E0E0, 1);              // light gray to distinguish from white pillar
         g.beginPath();
         g.moveTo(finRight, finTop + 10);       // start on right side, below top
         g.lineTo(finRight, oy + 58);           // straight down to base (RIGHT EDGE - STRAIGHT)
@@ -995,7 +1001,7 @@ class Scene4 extends Phaser.Scene {
         g.fillPath();
 
         // Subtle highlight on the fin's face
-        g.fillStyle(WL, 0.22);
+        g.fillStyle(0xF0F0F0, 0.22);           // lighter gray for highlight
         g.beginPath();
         g.moveTo(finRight + 4, finTop + 14);
         g.lineTo(finRight + 4, oy + 50);
