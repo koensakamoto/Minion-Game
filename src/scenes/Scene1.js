@@ -268,15 +268,15 @@ class Scene1 extends Phaser.Scene {
         }).setOrigin(0.5);
 
         // Continue indicator — centered at bottom of box with pill background
-        const ciY = by + bh - 22;
+        const ciY = by + bh - 32;
 
         this.continueIndicatorBg = this.add.graphics();
         this.continueIndicatorBg.fillStyle(0x000000, 0.5);
-        this.continueIndicatorBg.fillRoundedRect(boxCX - 115, ciY - 13, 230, 28, 6);
+        this.continueIndicatorBg.fillRoundedRect(boxCX - 125, ciY - 15, 250, 32, 6);
         this.continueIndicatorBg.setAlpha(0);
 
         this.continueIndicator = this.add.text(boxCX, ciY, '▼  click to continue', {
-            fontSize: '15px',
+            fontSize: '20px',
             fontFamily: 'Arial',
             fontStyle: 'italic',
             color: '#FFE135',

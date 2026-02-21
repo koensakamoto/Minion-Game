@@ -410,8 +410,8 @@ class Scene4 extends Phaser.Scene {
             { x: 1460, y: 748, agar: 0xAA2828, agarDark: 0x771818, colonyColor: 0xE8B800, colonyAlpha: 1.0, colonies: 'staph'   },
         ];
         dishPositions.forEach(d => {
-            const rw = 52;   // half-width
-            const rh = 30;   // half-height — rounder for realism
+            const rw = 44;   // half-width (reduced for smaller dishes)
+            const rh = 25;   // half-height — rounder for realism (reduced)
             const cx = d.x, cy = d.y;
 
             // ── 1. Soft drop shadow ──────────────────────────────────────────
@@ -942,6 +942,24 @@ class Scene4 extends Phaser.Scene {
         const armEndX = ox + 10;               // end before condenser
         const armThickness = 8;                // arm thickness
 
+        // C-ARM FILL (white fill between inner and outer outlines)
+        g.fillStyle(W, 1);
+        g.beginPath();
+        // Follow inner outline
+        g.moveTo(armStartX, armStartY);              // start at nosepiece
+        g.lineTo(armOutX - 10, corner1Y);            // diagonal down-left
+        g.lineTo(armOutX - 10, corner2Y);            // vertical down
+        g.lineTo(corner3X - 5, corner3Y);            // diagonal down-right
+        g.lineTo(armEndX, corner3Y);                 // horizontal right to end
+        // Connect to outer outline and follow it in reverse
+        g.lineTo(armEndX + 8, corner3Y + 45);        // connect to outer end
+        g.lineTo(corner3X + 15, corner3Y + 45);      // outer horizontal (reversed)
+        g.lineTo(armOutX + 10, corner2Y);            // outer diagonal (reversed)
+        g.lineTo(armOutX + 10, corner1Y);            // outer vertical (reversed)
+        g.lineTo(armStartX - 5, armStartY - 60);     // outer diagonal to start (reversed)
+        g.closePath();
+        g.fillPath();
+
         // C-ARM INNER OUTLINE (4 segments following colored outline)
         g.lineStyle(8, W, 1);
         g.beginPath();
@@ -961,6 +979,36 @@ class Scene4 extends Phaser.Scene {
         g.lineTo(corner3X + 15, corner3Y + 45);      // diagonal down-right (outer) - extended much farther lower
         g.lineTo(armEndX + 8, corner3Y + 45);        // horizontal right (outer) - extended much farther lower
         g.strokePath();
+
+        // ── FOCUS KNOBS — coarse and fine adjustment knobs on C-arm ──────────────
+        // Position knobs spread out along upper diagonal section of arm
+        // Coarse knob: positioned away from body tube, very high on arm (near body tube level)
+        const coarseKnobX = armStartX + (armOutX - 10 - armStartX) * 0.30;  // 30% along X (a bit more left)
+        const coarseKnobY = armStartY - 15;                                 // Positioned high, at body tube level
+        // Fine knob: further down the diagonal with more spacing
+        const fineKnobX = armStartX + (armOutX - 10 - armStartX) * 0.60;    // 60% along X
+        const fineKnobY = armStartY + (corner1Y - armStartY) * 0.30;        // 30% along Y (higher vertically)
+        const knobR = 6;                             // knob radius
+
+        // Coarse focus knob (upper) - solid dark circle like reference
+        g.fillStyle(BD, 1);
+        g.fillCircle(coarseKnobX, coarseKnobY, knobR);
+        // Subtle highlight for 3D effect
+        g.fillStyle(BL, 0.35);
+        g.fillCircle(coarseKnobX - 2, coarseKnobY - 2, 2.5);
+        // Dark outline
+        g.lineStyle(1.5, 0x000000, 0.6);
+        g.strokeCircle(coarseKnobX, coarseKnobY, knobR);
+
+        // Fine focus knob (lower) - lighter gray circle like reference
+        g.fillStyle(BM, 1);
+        g.fillCircle(fineKnobX, fineKnobY, knobR - 1);  // slightly smaller
+        // Subtle highlight for 3D effect
+        g.fillStyle(WL, 0.6);
+        g.fillCircle(fineKnobX - 1.5, fineKnobY - 1.5, 2);
+        // Light outline
+        g.lineStyle(1.5, BD, 0.8);
+        g.strokeCircle(fineKnobX, fineKnobY, knobR - 1);
 
         // ── VERTICAL SUPPORT PILLAR — connects stage/condenser area to base ──────────────
         // Runs from stage bottom down to base, connects directly to shark fin
@@ -1385,7 +1433,7 @@ class Scene4 extends Phaser.Scene {
                 backgroundColor: '#00000099',
                 padding: { x: 14, y: 8 }
             }
-        ).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
+        ).setOrigin(0, 0.5).setInteractive({ cursor: 'pointer' });
 
         backBtn.on('pointerover', () => this.tweens.add({ targets: backBtn, scale: 1.06, duration: 100 }));
         backBtn.on('pointerout',  () => this.tweens.add({ targets: backBtn, scale: 1.0,  duration: 100 }));
@@ -1714,25 +1762,25 @@ class Scene4 extends Phaser.Scene {
         const bgColor     = correct ? 0x001A0A : 0x1A0000;
         const borderColor = correct ? 0x44FF88 : 0xFF4444;
 
-        const boxBg = this.add.rectangle(0, 0, 640, 165, bgColor, 0.97);
+        const boxBg = this.add.rectangle(0, 0, 820, 210, bgColor, 0.97);
         const boxBorder = this.add.graphics();
-        boxBorder.lineStyle(3, borderColor, 1);
-        boxBorder.strokeRect(-320, -82, 640, 165);
+        boxBorder.lineStyle(4, borderColor, 1);
+        boxBorder.strokeRect(-410, -105, 820, 210);
 
-        const statusIcon = this.add.text(-285, -22, correct ? '✓' : '✗', {
-            fontSize: '42px', color: correct ? '#44FF88' : '#FF4444'
+        const statusIcon = this.add.text(-365, -28, correct ? '✓' : '✗', {
+            fontSize: '54px', color: correct ? '#44FF88' : '#FF4444'
         }).setOrigin(0.5);
 
-        const quoteText = this.add.text(-240, -36, `Minion: "${org.minionQuote}"`, {
-            fontSize: '15px', fontFamily: 'Arial',
+        const quoteText = this.add.text(-305, -46, `Minion: "${org.minionQuote}"`, {
+            fontSize: '19px', fontFamily: 'Arial',
             color: '#FFFFFF', align: 'left',
-            wordWrap: { width: 520 }
+            wordWrap: { width: 670 }
         }).setOrigin(0, 0);
 
-        const factText = this.add.text(0, 44, org.fact, {
-            fontSize: '14px', fontFamily: 'Arial',
+        const factText = this.add.text(0, 56, org.fact, {
+            fontSize: '18px', fontFamily: 'Arial',
             color: correct ? '#88FFBB' : '#FF8888',
-            align: 'center', wordWrap: { width: 610 }
+            align: 'center', wordWrap: { width: 780 }
         }).setOrigin(0.5);
 
         this.feedbackBox.add([boxBg, boxBorder, statusIcon, quoteText, factText]);

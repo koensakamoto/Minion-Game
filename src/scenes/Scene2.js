@@ -2698,7 +2698,7 @@ class Scene2 extends Phaser.Scene {
         const { width, height } = this.cameras.main;
 
         // Create transition text
-        const transitionText = this.add.text(width / 2, height / 2, 'Next stop: The Ocean!', {
+        const transitionText = this.add.text(width / 2, height / 2, 'Next stop: The Garden!', {
             fontSize: '48px',
             fontFamily: 'Arial Black',
             color: '#FFD700',

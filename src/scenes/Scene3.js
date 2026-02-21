@@ -1446,69 +1446,109 @@ class Scene3 extends Phaser.Scene {
     showMinionDialogue() {
         const { width, height } = this.cameras.main;
 
-        const dialogueContainer = this.add.container(width / 2, height - 100);
+        const dialogueContainer = this.add.container(width / 2, height - 230);
 
-        // Shadows
-        const shadow1 = this.add.rectangle(0, 4, 1400, 150, 0x000000, 0.3);
-        const shadow2 = this.add.rectangle(0, 2, 1400, 150, 0x000000, 0.2);
+        // Box dimensions (centered)
+        const bw = width - 70, bh = 180;
+        const bx = -bw / 2, by = -5;
+        const boxCY = by + bh / 2;
 
-        // Main box background
-        const mainBox = this.add.rectangle(0, 0, 1400, 150, 0x1a1a1a, 0.96);
+        // Ambient outer glow
+        const outerGlow = this.add.rectangle(0, boxCY, bw + 30, bh + 28, 0xFFE135, 0.07);
 
-        // Inner highlight
-        const innerHighlight = this.add.rectangle(0, 0, 1360, 130, 0x2a2a2a, 0.5);
+        // Drop shadows
+        const shadow1 = this.add.rectangle(7, boxCY + 5, bw + 10, bh + 8, 0x000000, 0.55);
+        const shadow2 = this.add.rectangle(3, boxCY + 2, bw + 5, bh + 4, 0x000000, 0.3);
 
-        // Triple border
+        // Gradient background layers
+        const boxBase = this.add.rectangle(0, boxCY, bw, bh, 0x05050d, 1);
+        const mainBox = this.add.rectangle(0, boxCY, bw - 2, bh - 2, 0x0e0e1c, 0.98);
+        const gradientMid = this.add.rectangle(0, boxCY - 12, bw - 6, bh * 0.5, 0x161626, 0.65);
+        const gradientBottom = this.add.rectangle(0, by + bh - 22, bw - 6, 44, 0x050510, 0.75);
+
+        // Inner top-edge shine
+        const innerHighlight = this.add.rectangle(0, by + 10, bw - 16, 16, 0x22224a, 0.5);
+
+        // Triple gold border
         const border = this.add.graphics();
-        border.lineStyle(3, 0xFFD700, 1);
-        border.strokeRect(-700, -75, 1400, 150);
+        border.lineStyle(3, 0xB8860B, 0.9);
+        border.strokeRect(bx, by, bw, bh);
         border.lineStyle(2.5, 0xFFD700, 1);
-        border.strokeRect(-695, -70, 1390, 140);
-        border.lineStyle(2, 0xFFD700, 1);
-        border.strokeRect(-690, -65, 1380, 130);
+        border.strokeRect(bx + 2, by + 2, bw - 4, bh - 4);
+        border.lineStyle(1, 0xFFE873, 0.5);
+        border.strokeRect(bx + 5, by + 5, bw - 10, bh - 10);
 
-        // Speaker name background
+        // Left accent bar (speaker color)
+        const leftBar = this.add.rectangle(bx + 7, boxCY, 4, bh - 16, 0xFFD700, 1);
+
+        // Corner accent squares
+        const cs = 7;
+        const cTL = this.add.rectangle(bx + cs / 2, by + cs / 2, cs, cs, 0xFFD700, 1);
+        const cTR = this.add.rectangle(bx + bw - cs / 2, by + cs / 2, cs, cs, 0xFFD700, 1);
+        const cBL = this.add.rectangle(bx + cs / 2, by + bh - cs / 2, cs, cs, 0xFFD700, 1);
+        const cBR = this.add.rectangle(bx + bw - cs / 2, by + bh - cs / 2, cs, cs, 0xFFD700, 1);
+
+        // Speaker badge tab (straddles the top border)
+        const badgeX = bx + 12, badgeW = 200, badgeH = 48, badgeY = by - 36;
+        const speakerBgShadow = this.add.graphics();
+        speakerBgShadow.fillStyle(0x000000, 0.45);
+        speakerBgShadow.fillRoundedRect(badgeX + 3, badgeY + 4, badgeW, badgeH,
+            { tl: 12, tr: 12, bl: 0, br: 0 });
+
         const speakerBg = this.add.graphics();
         speakerBg.fillStyle(0xFFD700, 1);
-        speakerBg.fillRoundedRect(-680, -75, 180, 38, 8);
+        speakerBg.fillRoundedRect(badgeX, badgeY, badgeW, badgeH,
+            { tl: 12, tr: 12, bl: 0, br: 0 });
 
-        // Speaker name text
-        const speakerText = this.add.text(-590, -56, 'Minion', {
-            fontSize: '22px', fontFamily: 'Arial Black', color: '#2a1a0a'
+        const speakerHighlight = this.add.graphics();
+        speakerHighlight.fillStyle(0xFFFFFF, 0.32);
+        speakerHighlight.fillRoundedRect(badgeX + 4, badgeY + 4, badgeW - 8, 16, 7);
+
+        const speakerBorder = this.add.graphics();
+        speakerBorder.lineStyle(2, 0x8B6914, 1);
+        speakerBorder.strokeRoundedRect(badgeX, badgeY, badgeW, badgeH,
+            { tl: 12, tr: 12, bl: 0, br: 0 });
+
+        const speakerText = this.add.text(badgeX + badgeW / 2, badgeY + badgeH / 2, 'Minion', {
+            fontSize: '21px', fontFamily: 'Arial Black', color: '#1a0a02',
+            stroke: '#FFE873', strokeThickness: 1.5
         }).setOrigin(0.5);
 
         // Dialogue text
-        const text = this.add.text(0, -8, '', {
-            fontSize: '24px', fontFamily: 'Arial',
-            color: '#FFFFFF', align: 'center',
-            wordWrap: { width: 1300 },
-            lineSpacing: 6
+        const text = this.add.text(0, boxCY + 10, '', {
+            fontSize: '25px', fontFamily: 'Arial',
+            color: '#F2F2F2', align: 'center',
+            wordWrap: { width: bw - 70 },
+            lineSpacing: 11,
+            stroke: '#000000', strokeThickness: 2
         }).setOrigin(0.5);
 
-        // Continue indicator background
-        const continueIndicatorBg = this.add.graphics();
-        continueIndicatorBg.fillStyle(0x000000, 0.7);
-        continueIndicatorBg.fillRoundedRect(490, 52, 200, 32, 6);
-        continueIndicatorBg.lineStyle(2, 0xFFD700, 0.9);
-        continueIndicatorBg.strokeRoundedRect(490, 52, 200, 32, 6);
-        continueIndicatorBg.setAlpha(0);
+        // Continue indicator with pill background
+        const ciY = by + bh - 22;
+        const ciBg = this.add.graphics();
+        ciBg.fillStyle(0x000000, 0.5);
+        ciBg.fillRoundedRect(-125, ciY - 15, 250, 32, 6);
+        ciBg.setAlpha(0);
 
-        // Continue indicator
-        const continueIndicator = this.add.text(590, 68, '▼ Click to continue', {
-            fontSize: '18px', fontFamily: 'Arial Bold', color: '#FFD700',
-            stroke: '#000000', strokeThickness: 3
+        const continueIndicator = this.add.text(0, ciY, '▼  click to continue', {
+            fontSize: '20px', fontFamily: 'Arial', fontStyle: 'italic',
+            color: '#FFE135', stroke: '#000000', strokeThickness: 2
         }).setOrigin(0.5).setAlpha(0);
 
         dialogueContainer.add([
-            shadow1, shadow2, mainBox, innerHighlight, border,
-            speakerBg, speakerText, text, continueIndicatorBg, continueIndicator
+            outerGlow, shadow1, shadow2,
+            boxBase, mainBox, gradientMid, gradientBottom,
+            innerHighlight, border,
+            leftBar, cTL, cTR, cBL, cBR,
+            speakerBgShadow, speakerBg, speakerHighlight, speakerBorder, speakerText,
+            text, ciBg, continueIndicator
         ]);
         dialogueContainer.setDepth(27).setAlpha(0);
 
-        this.tweens.add({ targets: dialogueContainer, alpha: 1, duration: 500 });
+        this.tweens.add({ targets: dialogueContainer, alpha: 1, duration: 400 });
 
         const dialogueText = "Bello! Plants are saved! Oh! Minion just received mysterious message: 'If you want to save the world, look at what you cannot see.' To the laboratory! QUICKLY!";
-        this.typewriterText(text, dialogueText, continueIndicator, continueIndicatorBg);
+        this.typewriterText(text, dialogueText, continueIndicator, ciBg);
     }
 
     showTransitionText() {
@@ -1575,26 +1615,12 @@ class Scene3 extends Phaser.Scene {
 
     showContinueIndicator(indicator, indicatorBg) {
         // Fade in both elements
-        this.tweens.add({ targets: [indicator, indicatorBg], alpha: 1, duration: 300, ease: 'Power2' });
+        this.tweens.add({ targets: [indicator, indicatorBg], alpha: 1, duration: 300 });
 
-        // Pulsing alpha animation
+        // Gentle bounce on the text (matching Scene 5)
         this.tweens.add({
-            targets: indicator, alpha: 0.6,
-            duration: 500, yoyo: true, repeat: -1,
-            ease: 'Sine.easeInOut'
-        });
-
-        // Background pulse
-        this.tweens.add({
-            targets: indicatorBg, alpha: 0.5,
-            duration: 500, yoyo: true, repeat: -1,
-            ease: 'Sine.easeInOut'
-        });
-
-        // Vertical bounce animation
-        this.tweens.add({
-            targets: indicator, y: indicator.y + 4,
-            duration: 500, yoyo: true, repeat: -1,
+            targets: indicator, y: '+=4',
+            duration: 550, yoyo: true, repeat: -1,
             ease: 'Sine.easeInOut'
         });
     }
