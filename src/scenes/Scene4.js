@@ -817,7 +817,7 @@ class Scene4 extends Phaser.Scene {
 
         // ── STAGE — horizontal platform with clips and focus knob ──────────────
         const stageCX = npX;                     // center on optical axis
-        const stageY = oy - 35;                  // vertical position of stage
+        const stageY = oy - 20;                  // vertical position - moved down
         const stageW = 60;                       // stage width
         const stageH = 12;                       // stage thickness
         const stageHoleW = 20;                   // center hole width for light
@@ -936,63 +936,29 @@ class Scene4 extends Phaser.Scene {
         // ── C-ARM — four-segment C-shape: diagonal, vertical, diagonal, horizontal ──────
         // Body tube center is now at npX, width is 28, so edges at npX±14
         const armStartX = npX + 14;            // start at right edge of body tube (left visually when flipped)
-        const armStartY = oy - 145;            // mid-body tube level
-        const armOutX = ox + 65;               // extend out left (when flipped)
-        const corner1Y = oy - 130;             // first corner (end of upper diagonal)
-        const corner2Y = oy - 50;              // second corner (end of vertical)
-        const corner3X = ox + 20;              // third corner (end of lower diagonal - pink)
+        const armStartY = oy - 127;            // at top of nosepiece trapezoid
+        const armOutX = ox + 48;               // extend out left (when flipped)
+        const corner1Y = oy - 90;              // first corner (end of upper diagonal) - below start
+        const corner2Y = oy - 35;              // second corner (end of vertical)
+        const corner3X = ox + 20;              // third corner (end of lower diagonal)
         const corner3Y = oy - 15;              // at condenser level
-        const armEndX = ox + 5;                // end before condenser (shortened)
+        const armEndX = ox + 10;               // end before condenser
         const armThickness = 8;                // arm thickness
 
-        g.fillStyle(W, 1);
+        // C-ARM INNER OUTLINE ONLY (4 segments following colored outline)
+        g.lineStyle(8, W, 1);
         g.beginPath();
-        // OUTER EDGE (clockwise)
-        g.moveTo(armStartX, armStartY);              // start at tube top
-        g.lineTo(armOutX, corner1Y);                 // diagonal down-left (blue)
-        g.lineTo(armOutX, corner2Y);                 // vertical down (blue)
-        g.lineTo(corner3X, corner3Y);                // diagonal down-right (pink)
-        g.lineTo(armEndX, corner3Y);                 // horizontal right to stage (blue)
-        g.lineTo(armEndX, corner3Y - armThickness);  // thickness at end
-        // INNER EDGE (back up)
-        g.lineTo(corner3X - 15, corner3Y - armThickness);       // horizontal left
-        g.lineTo(armOutX - armThickness, corner2Y + 10);        // diagonal back up
-        g.lineTo(armOutX - armThickness, corner1Y + 15);        // vertical up
-        g.lineTo(armStartX + 20, armStartY + 10);               // diagonal back to tube
-        g.lineTo(armStartX + 25, armStartY);                    // close at tube
-        g.closePath();
-        g.fillPath();
-
-        // Highlight
-        g.fillStyle(WL, 0.35);
-        g.beginPath();
-        g.moveTo(armStartX + 10, armStartY + 3);
-        g.lineTo(armOutX - 4, corner1Y + 5);
-        g.lineTo(armOutX - 4, corner2Y + 3);
-        g.lineTo(corner3X - 5, corner3Y - 3);
-        g.lineTo(armEndX - 5, corner3Y - 3);
-        g.lineTo(armEndX - 5, corner3Y - armThickness + 2);
-        g.lineTo(corner3X - 12, corner3Y - armThickness + 2);
-        g.lineTo(armOutX - armThickness + 2, corner2Y + 8);
-        g.lineTo(armOutX - armThickness + 2, corner1Y + 18);
-        g.lineTo(armStartX + 18, armStartY + 8);
-        g.closePath();
-        g.fillPath();
-
-        // Outline
-        g.lineStyle(1.5, WD, 0.7);
-        g.beginPath();
-        g.moveTo(armStartX, armStartY);
-        g.lineTo(armOutX, corner1Y);
-        g.lineTo(armOutX, corner2Y);
-        g.lineTo(corner3X, corner3Y);
-        g.lineTo(armEndX, corner3Y);
+        g.moveTo(armStartX, armStartY);              // start at nosepiece
+        g.lineTo(armOutX - 10, corner1Y);            // diagonal down-left
+        g.lineTo(armOutX - 10, corner2Y);            // vertical down
+        g.lineTo(corner3X - 5, corner3Y);            // diagonal down-right
+        g.lineTo(armEndX, corner3Y);                 // horizontal right to end
         g.strokePath();
 
         // ── VERTICAL SUPPORT PILLAR — connects stage/condenser area to base ──────────────
         // Runs from below condenser down to base, connects directly to shark fin
         const pillarX = ox + 6;                // positioned to connect with shark fin (right edge at ox+10)
-        const pillarTop = oy - 15;             // start higher, at condenser level
+        const pillarTop = oy + 10;             // start at condenser bottom (stageY -20 + stageH 12 + condH 18 = oy + 10)
         const pillarBot = oy + 58;             // end at base level
         const pillarW = 8;                     // pillar width
 
@@ -1072,8 +1038,8 @@ class Scene4 extends Phaser.Scene {
         // Aligned with optical axis (mirror, condenser, stage)
         const tubeX = npX;             // center x - aligned with optical axis
         const tubeW = 28;              // width
-        const tubeTop = oy - 235;      // top (moved down)
-        const tubeBot = oy - 141;      // bottom (connects to nosepiece)
+        const tubeTop = oy - 215;      // top (shifted down a bit more)
+        const tubeBot = oy - 121;      // bottom (shifted down, maintains tube length)
 
         // ── EYEPIECE — two-cylinder shape matching reference ───────────
         const epCX = tubeX;  // center x = center of body tube
@@ -1099,8 +1065,8 @@ class Scene4 extends Phaser.Scene {
         // WIDE at the top (disc platform at body-tube bottom),
         // NARROWS toward the bottom where objectives attach.
         const rnpCX    = tubeX;      // same centre as body tube
-        const rnpTop   = oy - 141;   // flush with body tube bottom
-        const rnpBot   = oy - 123;   // 18px lower
+        const rnpTop   = tubeBot;    // flush with body tube bottom
+        const rnpBot   = tubeBot + 18;   // 18px lower
         const rnpTopHW = 14;         // half-width at top  — matches body tube (28px total)
         const rnpBotHW = 10;         // half-width at bottom — narrow neck (20px total)
 
