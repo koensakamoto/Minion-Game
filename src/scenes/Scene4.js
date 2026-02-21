@@ -791,7 +791,8 @@ class Scene4 extends Phaser.Scene {
         const BL = 0x4A4A52;   // lighter dark metal accent
 
         // aperture / condenser x-center (aligned with body tube center)
-        const npX = ox - 34;
+        // Moved further left and all components centered on same optical axis
+        const npX = ox - 20;
 
         // ── MIRROR — dark cylinder viewed from the side, sits flush on base ──
         // Looks like a short dark disc/puck: wider than tall, flat top, rounded corners
@@ -932,29 +933,33 @@ class Scene4 extends Phaser.Scene {
         g.fillRoundedRect(ox + 42, oy + 78, 18, 7, 3);
 
 
-        // ── C-ARM — three-segment C-shape matching blue outline ──────────────
-        // Body tube center is at ox-34, edges at ox-48 (left) and ox-20 (right)
-        const armStartX = ox - 48;             // start at left edge of body tube
-        const armStartY = oy - 190;            // upper area of tube
+        // ── C-ARM — four-segment C-shape: diagonal, vertical, diagonal, horizontal ──────
+        // Body tube center is now at npX, width is 28, so edges at npX±14
+        const armStartX = npX + 14;            // start at right edge of body tube (left visually when flipped)
+        const armStartY = oy - 145;            // mid-body tube level
         const armOutX = ox + 65;               // extend out left (when flipped)
-        const corner1Y = oy - 130;             // first corner (end of diagonal)
-        const corner2Y = oy - 40;              // second corner (end of vertical)
-        const armEndX = ox - 20;               // end near stage (right edge of tube)
+        const corner1Y = oy - 130;             // first corner (end of upper diagonal)
+        const corner2Y = oy - 50;              // second corner (end of vertical)
+        const corner3X = ox + 20;              // third corner (end of lower diagonal - pink)
+        const corner3Y = oy - 15;              // at condenser level
+        const armEndX = ox + 5;                // end before condenser (shortened)
         const armThickness = 8;                // arm thickness
 
         g.fillStyle(W, 1);
         g.beginPath();
         // OUTER EDGE (clockwise)
         g.moveTo(armStartX, armStartY);              // start at tube top
-        g.lineTo(armOutX, corner1Y);                 // diagonal down-left
-        g.lineTo(armOutX, corner2Y);                 // vertical down
-        g.lineTo(armEndX, corner2Y);                 // horizontal right to stage
-        g.lineTo(armEndX, corner2Y - armThickness);  // thickness at end
+        g.lineTo(armOutX, corner1Y);                 // diagonal down-left (blue)
+        g.lineTo(armOutX, corner2Y);                 // vertical down (blue)
+        g.lineTo(corner3X, corner3Y);                // diagonal down-right (pink)
+        g.lineTo(armEndX, corner3Y);                 // horizontal right to stage (blue)
+        g.lineTo(armEndX, corner3Y - armThickness);  // thickness at end
         // INNER EDGE (back up)
-        g.lineTo(armOutX - armThickness, corner2Y - armThickness);  // horizontal left
-        g.lineTo(armOutX - armThickness, corner1Y + 15);            // vertical up
-        g.lineTo(armStartX + 20, armStartY + 10);                   // diagonal back to tube
-        g.lineTo(armStartX + 25, armStartY);                        // close at tube
+        g.lineTo(corner3X - 15, corner3Y - armThickness);       // horizontal left
+        g.lineTo(armOutX - armThickness, corner2Y + 10);        // diagonal back up
+        g.lineTo(armOutX - armThickness, corner1Y + 15);        // vertical up
+        g.lineTo(armStartX + 20, armStartY + 10);               // diagonal back to tube
+        g.lineTo(armStartX + 25, armStartY);                    // close at tube
         g.closePath();
         g.fillPath();
 
@@ -963,10 +968,12 @@ class Scene4 extends Phaser.Scene {
         g.beginPath();
         g.moveTo(armStartX + 10, armStartY + 3);
         g.lineTo(armOutX - 4, corner1Y + 5);
-        g.lineTo(armOutX - 4, corner2Y - 5);
-        g.lineTo(armEndX - 5, corner2Y - 5);
-        g.lineTo(armEndX - 5, corner2Y - armThickness + 2);
-        g.lineTo(armOutX - armThickness + 2, corner2Y - armThickness + 2);
+        g.lineTo(armOutX - 4, corner2Y + 3);
+        g.lineTo(corner3X - 5, corner3Y - 3);
+        g.lineTo(armEndX - 5, corner3Y - 3);
+        g.lineTo(armEndX - 5, corner3Y - armThickness + 2);
+        g.lineTo(corner3X - 12, corner3Y - armThickness + 2);
+        g.lineTo(armOutX - armThickness + 2, corner2Y + 8);
         g.lineTo(armOutX - armThickness + 2, corner1Y + 18);
         g.lineTo(armStartX + 18, armStartY + 8);
         g.closePath();
@@ -978,7 +985,8 @@ class Scene4 extends Phaser.Scene {
         g.moveTo(armStartX, armStartY);
         g.lineTo(armOutX, corner1Y);
         g.lineTo(armOutX, corner2Y);
-        g.lineTo(armEndX, corner2Y);
+        g.lineTo(corner3X, corner3Y);
+        g.lineTo(armEndX, corner3Y);
         g.strokePath();
 
         // ── SHARK FIN / INCLINATION BRACE ─────────────────────────────────────
@@ -1043,8 +1051,8 @@ class Scene4 extends Phaser.Scene {
         g.strokeCircle(ijX, ijY, 7);
 
         // Define body tube position (used by eyepiece and nosepiece)
-        // Positioned to the right (when flipped)
-        const tubeX = ox - 34;         // center x
+        // Aligned with optical axis (mirror, condenser, stage)
+        const tubeX = npX;             // center x - aligned with optical axis
         const tubeW = 28;              // width
         const tubeTop = oy - 235;      // top (moved down)
         const tubeBot = oy - 141;      // bottom (connects to nosepiece)
